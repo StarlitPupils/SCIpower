@@ -1,15 +1,29 @@
 # SCIpower · Orbit Atlas
 
-[中文版](README.md) · [Download for Windows](https://github.com/StarlitPupils/SCIpower/releases/latest) · [v1.0.0 release notes](releases/v1.0.0.md)
+[中文版](README.md) · [Download for Windows](https://github.com/StarlitPupils/SCIpower/releases/latest) · [v1.0.1 release notes](releases/v1.0.1.md)
 
-Orbit Atlas is a local-first Windows desktop study planner with a Chinese interface. Its Computer Science and Artificial Intelligence template spans 8 dimensions, 39 branches and 242 topics, each with a task for checking understanding. You can also create a subject with your own dimensions.
+Orbit Atlas is a local-first Windows desktop study planner with a Chinese interface. Its Computer Science and Artificial Intelligence template spans 8 dimensions, 55 branches and 306 topics, each with a task for checking understanding. You can also create a subject with your own dimensions.
 
 ## Get started
 
 1. Download the Windows ZIP from Releases, extract it and open `SCIpower.exe`. The application requires Windows 10 or 11 with .NET Framework 4.8 or later.
 2. Open a subject and add books, courses or projects to the completed, active or planned shelf. Review any title-based topic suggestions against the chapters you actually studied.
-3. Open the roadmap to explore the interactive mind map. Click a dimension, branch or topic, search the catalog, zoom, or use Back or Alt+Left. A topic view shows required prerequisites, helpful background and downstream applications. Export the current view or the full map as SVG.
+3. Open Roadmap for the horizontal learning route. Columns advance from prerequisites to applications. Fields at the same depth can progress in parallel. Hover over a group to inspect its links or click it to see its topics and related fields. Switch to all topics or enable all connections for the full detail.
 4. Open the next-step recommendations to compare six directions. You can choose a goal from the candidates or from any remaining topic. The panel compares the baseline and goal-adjusted shares within the same candidate set. With fewer than six topics left, it shows all of them.
+5. In Mind Map, drill into areas, branches and topics. The map redistributes nodes across the available width and height when the window is resized or restored. The map toolbar has its own Back button for retracing searches and cross-branch visits. Fit to Window brings the whole current neighborhood into view.
+6. Knowledge Points, the sixth subject module, includes planned, active and completed topics. Filter by area and study stage, sort difficulty in either direction or sort by prerequisite depth. The filtered list can be exported.
+
+## Horizontal routes and completion
+
+The first column holds topics with no required prerequisites. Each subsequent topic sits one column beyond its deepest required parent. Solid lines show requirements and dashed lines show helpful links, including links between parallel fields. The overview highlights representative connections between neighboring columns and within a layer. Hover or focus a group to reveal its enabled connections, then open it to inspect the actual topics.
+
+A node lights up once it and all of its required ancestors have been completed. In A → B → C → D, completing A, B and D illuminates A → B. Once C is finished, the beam reaches D. A join needs every required input. Other branches can light up independently. Overview cards count connected topics within each group. The pulsing cyan links become steady when Windows interface animations are disabled. Export the displayed route or the complete topic-level graph to SVG.
+
+## Curriculum stages and research updates
+
+The offline catalog contains 126 undergraduate, 125 master's, 39 doctoral and 16 postdoctoral research topics. All eight dimensions cover all four stages. For example, the spectral graph track links graph Laplacians, sparsification and streaming lower bounds to cross-distribution validation. Postdoctoral tasks emphasize independent replication, external validation and the limits of a result. The stage assignments are study guidance developed for this app. [CS2023 curricular framework](https://csed.acm.org/) · [CMU doctoral research areas](https://www.cs.cmu.edu/education/phd/) · [Stanford CS336](https://cs336.stanford.edu/)
+
+The app checks public arXiv announcements on startup when the local cache is at least 15 minutes old, and every 15 minutes while running. You can refresh manually in Knowledge Points → Research Reading. Eight categories cover algorithms, computer architecture, distributed computing, languages, databases, machine learning, logic and HCI. The cache keeps up to six recent titles per primary category, deduplicates arXiv IDs and prefers newer versions. Updates follow the publisher's announcement batches. Each preprint becomes a research-reading topic in the map, route, recommendations and assessment, with an announcement date, source link, domain prerequisite and research-methods task. L5 describes the study and verification task. Readers can check claims against the cited preprint and later publications. [arXiv feed documentation](https://info.arxiv.org/help/rss.html)
 
 ## Reading records
 
@@ -19,11 +33,11 @@ Changes to page, total, unit or shelf are timestamped. Each history entry preser
 
 ## How directions are ranked
 
-The catalog has 450 required edges and 173 helpful links. The full route follows a topological order over required edges. Helpful background contributes to the ranking without blocking a topic.
+The built-in catalog has 599 required edges and 178 helpful links. The full route follows a topological order over required edges. Helpful background contributes to the ranking without blocking a topic.
 
 | Baseline factor | Weight | Evidence |
 | --- | ---: | --- |
-| Prerequisite readiness | 26% | Completion and progress of direct requirements |
+| Prerequisite readiness | 26% | Continuous completion and progress of direct requirements |
 | Difficulty fit | 16% | Distance from the learner's current level, prioritizing evidence from the same branch |
 | Continuity | 14% | Progress, existing plans and activity with a 30-day half-life |
 | Related learning | 14% | Coverage of graph neighbors and peers in the same branch |
@@ -45,7 +59,7 @@ GPT-6.2 Astra is the reference for 100 points. The default is a record-based est
 
 Books, notes, progress history, chosen goals and assessment results are stored under `%LOCALAPPDATA%\SCIpower`. Each subsequent save retains the previous XML version as a `.bak` file. Charts are exported to the `星序图表` folder in Windows Pictures. To move records to another computer, exit the app and copy the entire study-data directory.
 
-The manual update check requests public release metadata from this project's GitHub Releases API. To update, exit the existing application and replace the executable with the new release. The new version opens the same local records.
+The research feed is cached separately in `frontier.xml`. Offline sessions use the last successful result. A paper linked to a record, goal, custom topic or calibration is also preserved in the local study file. Feed requests use a fixed public URL and carry no learning records. The manual software update check requests public release metadata from this project's GitHub Releases API. To update, exit the existing application and replace the executable with the new release. The new version opens the same local records.
 
 ## Build and package
 
@@ -59,4 +73,4 @@ Run these commands in Windows PowerShell. The build uses the .NET Framework comp
 
 Outputs are written to `dist`. Packaging reads the executable's version, requires the corresponding bilingual release notes and generates a ZIP with a SHA-256 checksum.
 
-The December 2026 curriculum snapshot can be extended locally. [CC2020](https://www.acm.org/binaries/content/assets/education/curricula-recommendations/cc2020.pdf) · [CS2023](https://csed.acm.org/knowledge-areas/) · [AAAI research areas](https://aaai.org/conference/aaai/aaai-27/areas-and-topics/) · [Stanford CS336](https://cs336.stanford.edu/) · [Stanford CS329Z](https://cs329z.stanford.edu/)
+The built-in curriculum uses a December 2026 baseline and supports local additions. [CC2020](https://www.acm.org/binaries/content/assets/education/curricula-recommendations/cc2020.pdf) · [CS2023](https://csed.acm.org/knowledge-areas/) · [AAAI research areas](https://aaai.org/conference/aaai/aaai-27/areas-and-topics/) · [Stanford CS336](https://cs336.stanford.edu/) · [Stanford CS329Z](https://cs329z.stanford.edu/)

@@ -1,7 +1,8 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
+using System.Text;
 using Orbit;
 
 class Regression {
@@ -26,11 +27,61 @@ class Regression {
         }
         return board;
     }
+    static void VerifyLight(){
+        var data=new Library{Custom=true,Dimensions=new List<string>{"A","B","C"}};
+        Action<string,string[]> add=(id,needs)=>data.Extra.Add(new Topic{Id=id,Area="A",Branch="chain",Level=1,Name=id,Needs=needs.ToList()});
+        add("a",new string[0]);add("b",new[]{"a"});add("c",new[]{"b"});add("x",new string[0]);add("y",new[]{"x"});add("join",new[]{"c","y"});
+        data.Extra[2].Helpful.Add("y");
+        Check(new Model(data).Graph.Continuous.Count==0,"Cold graph");
+        var progress=new Entry{State=2,Total=1,Page=1,Topics=new List<string>{"a","c","x","y","join"}};data.Entries.Add(progress);
+        var gap=new Model(data);
+        Check(gap.Graph.Depth["join"]==3&&gap.Graph.Depth["x"]==0,"Horizontal layers");
+        Check(gap.Graph.Continuous.SetEquals(new[]{"a","x","y"}),"Laser crossed a gap, a support link or a missing join input");
+        progress.Topics.Remove("join");var missing=new Model(data).Planner.Get(data.Extra.Last());
+        Check(!missing.Ready&&missing.FirstStep.Id=="b","Plan cannot cross an out-of-order completion");
+        progress.Topics.Add("join");progress.Topics.Add("b");
+        Check(new Model(data).Graph.Continuous.Count==6,"Closed gap should illuminate complete paths");
+    }
+    static FrontierSnapshot Feed(string items,FrontierSnapshot prior){
+        string rss="<rss><channel><lastBuildDate>Thu, 10 Dec 2026 17:55:45 +0000</lastBuildDate>"+items+"</channel></rss>";
+        using(var stream=new MemoryStream(Encoding.UTF8.GetBytes(rss)))return Frontier.Parse(stream,prior,DateTime.UtcNow);
+    }
+    static string Item(string id,string title,string category){
+        return "<item><guid>oai:arXiv.org:"+id+"</guid><category>"+category+"</category><title>"+title+"</title><pubDate>Thu, 10 Dec 2026 00:00:00 -0500</pubDate></item>";
+    }
+    static void VerifyFeed(Model core){
+        var f=Feed(Item("2612.00001v1","A &amp; B","cs.DB")+Item("2612.00002v1","Unmapped","misc"),new FrontierSnapshot());
+        Check(f.Items.Count==1&&f.Items[0].Title=="A & B","Feed parsing");
+        f=Feed(Item("2612.00001v2","Revised","cs.DB"),f);
+        Check(f.Items.Single().Version==2&&f.Items[0].DateUtc.Hour==5,"Revision dedupe / source time");
+        var t=Frontier.Topics(f,core).Single();var lib=new Library{FocusTopicId=t.Id};var m=new Model(lib,new[]{t});
+        Check(m.Graph.Depth[t.Id]>m.Graph.Depth["sql"]&&Frontier.ArticleUrl(t)=="https://arxiv.org/abs/2612.00001v2","Research integration");
+        m.KeepReferencedPapers(lib);Check(new Model(lib).Index.ContainsKey(t.Id)&&lib.Extra.Count==1,"Pinned after cache rotation");
+        foreach(var other in new[]{new Library{Entries=new List<Entry>{new Entry{Topics=new List<string>{t.Id}}}},
+            new Library{Measures=new List<Measure>{new Measure{Topics=new List<string>{t.Id}}}},
+            new Library{Extra=new List<Topic>{new Topic{Id="personal",Area=t.Area,Branch="test",Needs=new List<string>{t.Id}}}}}){
+            m.KeepReferencedPapers(other);Check(new Model(other).Index.ContainsKey(t.Id),"Linked research survives without a feed file");
+        }
+        var legacyMeasure=new Measure{Area="人工智能",Own=1,Reference=1};
+        var legacyData=new Library{Measures=new List<Measure>{legacyMeasure}};
+        new Model(legacyData,new[]{t});Check(legacyMeasure.Topics.Contains("ml")&&!legacyMeasure.Topics.Contains("modelaudit"),"Legacy measurements cannot cover new curriculum automatically");
+        var userOnly=new Library{Custom=true};Check(new Model(userOnly,new[]{t}).Topics.Count==0,"Isolated subjects");
+        var emptyFeed=Feed("",f);Check(emptyFeed.Items.Count==1,"Empty announcement keeps previous readings");
+        string dir=Path.Combine(Path.GetTempPath(),"scipower-feed-"+Guid.NewGuid().ToString("N"));Directory.CreateDirectory(dir);
+        try{
+            string path=Path.Combine(dir,"frontier.xml");Frontier.Save(path,f);Frontier.Save(path,f);
+            Check(Frontier.Load(path).Items.Single().Version==2,"Offline cache");
+            File.WriteAllText(path,"<broken>");Check(Frontier.Load(path).Items.Count==1,"Cache backup recovery");
+        }finally{foreach(var file in Directory.GetFiles(dir))File.Delete(file);Directory.Delete(dir);}
+    }
     static void Main(){
         var data=new Library();var empty=new Model(data);
-        Check(empty.Areas.Length==8&&empty.Topics.Count==242,"Curriculum size");
-        Check(empty.Topics.Sum(t=>t.Needs.Count)==450&&empty.Topics.Sum(t=>t.Helpful.Count)==173,"Edge coverage");
+        Check(empty.Areas.Length==8&&empty.Topics.Count==306,"Curriculum size");
+        Check(empty.Topics.Sum(t=>t.Needs.Count)==599&&empty.Topics.Sum(t=>t.Helpful.Count)==178,"Edge coverage");
         Check(empty.Topics.All(t=>t.Helpful.All(id=>empty.Index.ContainsKey(id)&&id!=t.Id&&!t.Needs.Contains(id))),"Support links");
+        Check(empty.Areas.All(a=>Model.Stages.All(stage=>empty.Topics.Any(t=>t.Area==a&&t.Stage==stage))),"Four stages in each dimension");
+        Check(empty.Topics.Select(t=>t.Area+"|"+t.Branch).Distinct().Count()==55,"Branch coverage");
+        VerifyLight();VerifyFeed(empty);
         ValidateRoute(empty);var baseline=Board(empty);
         Check(baseline.All(d=>d.BeforeTenths==d.AfterTenths),"Cold baseline");
         data.FocusTopicId=baseline[2].Target.Id;
@@ -64,6 +115,6 @@ class Regression {
             custom.Extra.Add(new Topic{Id="one",Name="One",Area="A",Branch="First",Level=1});
             Check(Board(new Model(custom)).Single().AfterTenths==1000,"Single remaining direction");
         }finally{if(File.Exists(path))File.Delete(path);if(Directory.Exists(dir))Directory.Delete(dir);}
-        Console.WriteLine("PASS curriculum, routes, six-way shares, selected goals, readiness, page history and legacy XML.");
+        Console.WriteLine("PASS four academic stages, continuous and broken paths, parallel joins, frontier revisions and offline cache, routes, recommendations, history and legacy XML.");
     }
 }

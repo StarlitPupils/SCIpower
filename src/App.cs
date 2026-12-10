@@ -37,14 +37,15 @@ internal partial class MainWindow:Window {
     Profile subject;
     internal Model M {get{return subject.M;}}
     string page="模板库";
-    readonly string[] pages={"已学习","未学习","正在学习","路线图","能力评估"};
-    readonly string[] symbols={"\uE8F1","\uE8B7","\uE768","\uE8D4","\uE9F9"};
+    readonly string[] pages={"已学习","未学习","正在学习","路线图","能力评估","知识点"};
+    readonly string[] symbols={"\uE8F1","\uE8B7","\uE768","\uE8D4","\uE9F9","\uE82D"};
     Grid shell;StackPanel side,body;Grid top;ScrollViewer scroller;Border note;ColumnDefinition sideWidth;
     DispatcherTimer toastTimer=new DispatcherTimer{Interval=TimeSpan.FromSeconds(7)};
     bool poolMode;
     string selectedTopic,selectedArea,librarySearch="",libraryCategory="全部分类",libraryOrder="难度从低到高",poolSearch="",poolArea="全部维度",treeSearch="";
-    int poolPage,routePage,levelFilter;
-    public MainWindow(string directory){
+    int poolPage,levelFilter;
+    public MainWindow(string directory):this(directory,true){}
+    internal MainWindow(string directory,bool autoRefresh){
         dataDir=directory;Directory.CreateDirectory(directory);
         string pictures=Environment.GetFolderPath(Environment.SpecialFolder.MyPictures);
         chartDir=Path.Combine(string.IsNullOrWhiteSpace(pictures)?directory:pictures,"星序图表");
@@ -53,7 +54,7 @@ internal partial class MainWindow:Window {
             try {profiles.Add(new Profile{Path=path,M=new Model(Repository.Load(path))});}
             catch(Exception ex){throw new InvalidDataException("读取 "+Path.GetFileName(path)+" 失败。可检查同目录的 .bak 备份。\n"+ex.Message,ex);}
         }
-        subject=profiles[0];Title="星序 · 科学学习工作台  "+ReleaseInfo.Tag;
+        subject=profiles[0];InitializeFrontier(autoRefresh);Title="星序 · 科学学习工作台  "+ReleaseInfo.Tag;
         U.SetWindow(this,1240,820,770,525);
         shell=new Grid{Background=U.B(U.Bg)};sideWidth=new ColumnDefinition{Width=new GridLength(203)};
         shell.ColumnDefinitions.Add(sideWidth);shell.ColumnDefinitions.Add(new ColumnDefinition());
@@ -89,15 +90,15 @@ internal partial class MainWindow:Window {
     }
     void NavigateCore(string name){
         page=name;librarySearch="";libraryCategory="全部分类";levelFilter=0;libraryOrder=name=="已学习"?"按分类":"难度从低到高";
-        poolMode=false;poolPage=0;poolSearch="";poolArea="全部维度";treeSearch="";routePage=0;
+        poolMode=false;poolPage=0;poolSearch="";poolArea="全部维度";treeSearch="";
         note.Visibility=Visibility.Collapsed;Render();scroller.ScrollToTop();
     }
     void OpenSubject(Profile p,string tab="正在学习"){
-        Remember();subject=p;mapArea=mapBranch=selectedTopic=selectedArea=null;roadTab=0;mapZoom=1;NavigateCore(tab);
+        Remember();subject=p;mapArea=mapBranch=selectedTopic=selectedArea=null;roadTab=2;mapZoom=1;mapFitAll=false;mapBack=null;routeArea=null;routeLayer=-1;routeOverview=true;routeAllLinks=false;routeSupport=true;ResetCatalog();NavigateCore(tab);
     }
     bool Commit(Action<Library> change,string message){
         try {
-            var next=M.Data.Copy();change(next);var candidate=new Model(next);
+            var next=M.Data.Copy();change(next);M.KeepReferencedPapers(next);var candidate=new Model(next,frontierTopics);
             Repository.Save(next,subject.Path);subject.M=candidate;
         } catch(Exception ex){MessageBox.Show(this,"无法保存本次修改。\n"+ex.Message,"本地存储",MessageBoxButton.OK,MessageBoxImage.Error);return false;}
         Render();Toast(message);return true;
@@ -113,7 +114,7 @@ internal partial class MainWindow:Window {
         b.Padding=new Thickness(12,10,12,10);return U.Margin(b,0,1,0,1);
     }
     void Render(){
-        side.Children.Clear();body.Children.Clear();top.Children.Clear();
+        currentMap=currentRoute=null;refreshFeedLabel=null;side.Children.Clear();body.Children.Clear();top.Children.Clear();
         var brand=U.Row(new OrbitMark(),U.Margin(U.Col(U.T("星序",23,U.Ink,true),U.Number("ORBIT ATLAS",10,U.Muted)),11,0,0,0));
         side.Children.Add(U.Margin(brand,19,25,8,27));var nav=U.Col();nav.Margin=new Thickness(12,0,12,0);side.Children.Add(nav);
         nav.Children.Add(U.Margin(U.T("工作空间",11,U.Muted,true),12,0,0,7));
@@ -132,6 +133,7 @@ internal partial class MainWindow:Window {
         if(page=="模板库")Templates();
         else if(page=="路线图")Roadmap();
         else if(page=="能力评估")Assessment();
+        else if(page=="知识点")CatalogPage();
         else LibraryPage(Array.IndexOf(Model.States,page));
         Motion.Arrive(body);
     }

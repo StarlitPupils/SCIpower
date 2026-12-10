@@ -37,7 +37,7 @@ internal partial class MainWindow {
             body.Children.Add(U.Margin(U.Wrap(Switch("我的计划  "+list.Count,!poolMode,()=>{poolMode=false;Render();}),
                 Switch("待学知识点  "+M.Topics.Count(t=>!M.Done(t)&&!M.Active(t)),poolMode,()=>{poolMode=true;Render();})),0,0,0,15));
             if(poolMode){TopicPool();return;}
-            int ready=list.Count(e=>e.Topics.Count>0&&e.Topics.All(id=>M.Missing(M.Index[id]).Count==0));
+            int ready=list.Count(e=>e.Topics.Count>0&&e.Topics.All(id=>M.Index[id].Needs.All(M.Graph.Continuous.Contains)));
             body.Children.Add(Stats(new[]{"待学记录",list.Count.ToString(),U.Gold},new[]{"先修已就绪",ready.ToString(),U.Mint},
                 new[]{"已有学习计划",list.Count(e=>!string.IsNullOrWhiteSpace(e.Plan)).ToString(),U.Aqua}));
         } else if(state==1) {
@@ -117,9 +117,9 @@ internal partial class MainWindow {
         q.TextChanged+=(s,e)=>{poolPage=0;draw();};area.SelectionChanged+=(s,e)=>{poolPage=0;draw();};draw();
     }
     FrameworkElement TopicRow(Topic t,int? index){
-        var missing=M.Missing(t);string note=missing.Count>0?"待补先修  ·  "+U.Short(U.Join(missing.Select(b=>b.Name)),42):M.Active(t)?"继续当前学习  ·  "+Model.Percent(M.Progress(t)):"先修已就绪";
+        var missing=t.Needs.Where(id=>!M.Graph.Continuous.Contains(id)).Select(id=>M.Index[id]).ToList();string note=missing.Count>0?"待补先修  ·  "+U.Short(U.Join(missing.Select(b=>b.Name+(M.Done(b)?"（前序有缺口）":""))),42):M.Active(t)?"继续当前学习  ·  "+Model.Percent(M.Progress(t)):"先修已就绪";
         var detail=U.Col(U.T((index.HasValue?index.Value.ToString("000")+"    ":"")+t.Name,15,U.Ink,true),
-            U.Margin(U.T(t.Area+"  /  "+t.Branch+"    ·    "+Difficulty(t.Level),12,U.Soft),0,4,0,0),U.Margin(U.T(note,12,missing.Count==0?U.Mint:U.Muted),0,4,0,0));
+            U.Margin(U.T(t.Area+"  /  "+t.Branch+"    ·    "+t.StageName+"    ·    "+Difficulty(t.Level)+(t.PaperId==null?"":"    ·    arXiv "+t.Announced),12,U.Soft),0,4,0,0),U.Margin(U.T(note,12,missing.Count==0?U.Mint:U.Muted),0,4,0,0));
         var action=U.Col(U.Button("查看知识点",()=>TopicDialog(t)),U.Margin(U.T(M.Status(t),11,U.Muted),0,4,0,0));
         return U.Margin(U.Card(U.End(detail,U.Margin(action,8,0,0,0)),12),0,0,0,7);
     }

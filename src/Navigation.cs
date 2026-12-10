@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Windows.Input;
 using System.Windows.Threading;
@@ -9,13 +9,22 @@ internal partial class MainWindow {
     void Remember(){
         var previous=subject;string tab=page,topic=selectedTopic,axis=selectedArea,area=mapArea,branch=mapBranch;
         string search=librarySearch,category=libraryCategory,sort=libraryOrder,poolQ=poolSearch,poolA=poolArea,mapQ=treeSearch;
-        int roadmap=roadTab, poolN=poolPage, routeN=routePage,level=levelFilter;
-        double zoom=mapZoom,scroll=scroller.VerticalOffset;bool pool=poolMode;
+        int roadmap=roadTab, poolN=poolPage, level=levelFilter;
+        double zoom=mapZoom,scroll=scroller.VerticalOffset;bool pool=poolMode,fitAll=mapFitAll;
+        var mapReturn=mapBack;string routeA=routeArea;int layer=routeLayer;bool support=routeSupport,overview=routeOverview,all=routeAllLinks;
+        var catalog=catalogView.Copy();
+        var graphView=currentMap??currentRoute;
+        double x=graphView==null?0:graphView.HorizontalOffset,y=graphView==null?0:graphView.VerticalOffset;
         backStack.Push(()=>{
             subject=previous;page=tab;selectedTopic=topic;selectedArea=axis;mapArea=area;mapBranch=branch;
             librarySearch=search;libraryCategory=category;libraryOrder=sort;poolSearch=poolQ;poolArea=poolA;treeSearch=mapQ;
-            roadTab=roadmap;poolPage=poolN;routePage=routeN;levelFilter=level;mapZoom=zoom;poolMode=pool;
-            Render();Dispatcher.BeginInvoke(DispatcherPriority.Loaded,new Action(()=>scroller.ScrollToVerticalOffset(scroll)));
+            roadTab=roadmap;poolPage=poolN;levelFilter=level;mapZoom=zoom;mapFitAll=fitAll;poolMode=pool;
+            mapBack=mapReturn;routeArea=routeA;routeLayer=layer;routeSupport=support;routeOverview=overview;routeAllLinks=all;catalogView=catalog.Copy();
+            Render();var viewport=currentMap??currentRoute;
+            Dispatcher.BeginInvoke(DispatcherPriority.Loaded,new Action(()=>{
+                scroller.ScrollToVerticalOffset(scroll);
+                if(viewport!=null&&viewport==(currentMap??currentRoute)){viewport.ScrollToHorizontalOffset(x);viewport.ScrollToVerticalOffset(y);}
+            }));
         });
     }
     void GoBack(){if(backStack.Count>0){note.Visibility=System.Windows.Visibility.Collapsed;backStack.Pop()();}}

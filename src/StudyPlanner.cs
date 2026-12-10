@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Linq;
 using System.Collections.Generic;
 
@@ -70,7 +70,7 @@ public sealed class StudyPlanner {
     }
 
     Dictionary<string,int> UnmetChain(string id){
-        return Distances(new[]{id},v=>model.Index[v].Needs.Where(p=>!model.Done(model.Index[p])));
+        return Distances(new[]{id},v=>model.Index[v].Needs.Where(p=>!model.Graph.Continuous.Contains(p)));
     }
     double TypicalLevel(Topic target){
         double numerator=1, denominator=1;
@@ -85,9 +85,9 @@ public sealed class StudyPlanner {
     }
     Direction Evaluate(Topic t,int maxChildren,DateTime now){
         var chain=UnmetChain(t.Id);
-        var missing=chain.Keys.Where(id=>id!=t.Id).Select(id=>model.Index[id]).OrderBy(n=>n.Level).ThenBy(n=>n.Name).ToList();
+        var missing=chain.Keys.Where(id=>id!=t.Id&&!model.Done(model.Index[id])).Select(id=>model.Index[id]).OrderBy(n=>n.Level).ThenBy(n=>n.Name).ToList();
         var d=new Direction{Target=t,Missing=missing};
-        d.Readiness=t.Needs.Count==0?1:t.Needs.Average(id=>model.Done(model.Index[id])?1:.8*progress[id]);
+        d.Readiness=t.Needs.Count==0?1:t.Needs.Average(id=>model.Graph.Continuous.Contains(id)?1:.8*progress[id]);
         double diff=t.Level-TypicalLevel(t);
         d.LevelFit=Math.Exp(-Math.Abs(diff)*(diff>0?.66:.22));
         DateTime last=model.For(t).SelectMany(e=>e.History).Select(h=>h.Utc).DefaultIfEmpty(DateTime.MinValue).Max();

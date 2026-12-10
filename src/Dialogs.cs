@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.IO;
 using System.Linq;
 using System.Collections.Generic;
@@ -144,12 +144,13 @@ internal partial class MainWindow {
     void NewTopic(){
         var d=new FormWindow(this,"添加知识点","新知识点将进入知识树、推荐路线与所属维度的能力评估。",650,650);
         var name=U.Input();var area=U.Select(M.Areas,Array.IndexOf(M.Areas,selectedArea));var branch=U.Input("",40);
-        var level=U.Select(Enumerable.Range(1,5).Select(Difficulty));var task=U.Memo();var needs=new HashSet<string>();var chosen=U.T("可直接开始",12,U.Soft);
+        var stage=U.Select(new[]{"未分级"}.Concat(Model.Stages));var level=U.Select(Enumerable.Range(1,5).Select(Difficulty));var task=U.Memo();var needs=new HashSet<string>();var chosen=U.T("可直接开始",12,U.Soft);
         d.Fields.Children.Add(U.FieldBox("知识点名称",name));d.Fields.Children.Add(U.Parts(U.FieldBox("能力维度",area),U.FieldBox("难度",level)));
         var branchChoices=U.Select(new[]{"新分支"}.Concat(M.Topics.Where(t=>t.Area==Choice(area)).Select(t=>t.Branch).Distinct()));
         Action chooseBranch=()=>{if(branchChoices.SelectedIndex>0)branch.Text=Choice(branchChoices);branch.IsEnabled=branchChoices.SelectedIndex==0;};
         branchChoices.SelectionChanged+=(s,e)=>chooseBranch();area.SelectionChanged+=(s,e)=>{
             branchChoices.Items.Clear();branchChoices.Items.Add("新分支");foreach(var b in M.Topics.Where(t=>t.Area==Choice(area)).Select(t=>t.Branch).Distinct())branchChoices.Items.Add(b);branchChoices.SelectedIndex=0;branch.Clear();};
+        d.Fields.Children.Add(U.FieldBox("研修阶段",stage));
         d.Fields.Children.Add(U.Parts(U.FieldBox("选择分支",branchChoices),U.FieldBox("分支名称",branch)));
         d.Fields.Children.Add(U.FieldBox("先修知识点",U.Card(U.End(chosen,U.Button("选择先修",()=>{if(PickTopics(d,"选择先修知识点",needs))chosen.Text=needs.Count==0?"可直接开始":U.Join(needs.Select(id=>M.Index[id].Name));})),10,U.Field)));
         var helpful=new HashSet<string>();var useful=U.T("未指定",12,U.Soft);
@@ -158,10 +159,10 @@ internal partial class MainWindow {
         d.Fields.Children.Add(U.FieldBox("验证任务",task));
         d.Submit=()=>{if(name.Text.Trim()==""||branch.Text.Trim()==""||task.Text.Trim()=="")return d.Fail("请填写知识点名称、分支名称和可检验的任务。");
             if(M.Topics.Any(t=>t.Area==Choice(area)&&t.Branch==branch.Text.Trim()&&t.Name==name.Text.Trim()))return d.Fail("这个分支已包含同名知识点。");
-            var tnew=new Topic{Id="u"+Guid.NewGuid().ToString("N"),Name=name.Text.Trim(),Area=Choice(area),Branch=branch.Text.Trim(),Level=level.SelectedIndex+1,Outcome=task.Text.Trim(),Needs=M.Topics.Where(t=>needs.Contains(t.Id)).Select(t=>t.Id).ToList()};
-            tnew.Helpful=helpful.Except(needs).ToList();Remember();
-            selectedTopic=tnew.Id;mapArea=tnew.Area;mapBranch=tnew.Branch;treeSearch="";roadTab=0;
-            return Commit(lib=>lib.Extra.Add(tnew),"知识点已纳入知识树与能力评估");};d.ShowDialog();
+            var tnew=new Topic{Id="u"+Guid.NewGuid().ToString("N"),Name=name.Text.Trim(),Area=Choice(area),Branch=branch.Text.Trim(),Stage=Choice(stage),Level=level.SelectedIndex+1,Outcome=task.Text.Trim(),Needs=M.Topics.Where(t=>needs.Contains(t.Id)).Select(t=>t.Id).ToList()};
+            tnew.Helpful=helpful.Except(needs).ToList();
+            if(!Commit(lib=>lib.Extra.Add(tnew),"知识点已纳入目录与能力评估"))return false;
+            FocusTopic(tnew);return true;};d.ShowDialog();
     }
     void CreateProfile(){
         var d=new FormWindow(this,"创建自定义学科","为这门学科设置 3 至 8 个能力维度，每一项会成为雷达图的一个轴。",560,450,"创建并打开");
@@ -200,8 +201,10 @@ internal partial class MainWindow {
         link("AAAI · 人工智能研究主题分类","https://aaai.org/conference/aaai/aaai-27/areas-and-topics/");
         link("Stanford CS336 · 语言模型训练与推理","https://cs336.stanford.edu/");
         link("Stanford CS329Z · 智能体工程","https://cs329z.stanford.edu/");
+        link("CMU · 计算机博士研究方向","https://www.cs.cmu.edu/education/phd/");
+        link("arXiv · 研究公告订阅说明","https://info.arxiv.org/help/rss.html");
         d.Fields.Children.Add(CoveragePanel(d));
-        d.Fields.Children.Add(U.Margin(U.T("目录为离线快照。可在路线图添加新专题、先修关系和验证任务，新增知识点会自动进入分母。",12,U.Muted),0,7,0,17));
+        d.Fields.Children.Add(U.Margin(U.T("内置目录按本科、硕士、博士和博士后研究实践组织。阶段为研修建议。运行时每 15 分钟检查 arXiv 公告，最新预印本作为独立研读知识点进入目录与路线图。",12,U.Muted),0,7,0,17));
         d.Fields.Children.Add(U.T("能力估算与满分参照",17,U.Ink,true));d.Fields.Children.Add(U.Margin(U.T(ScoreMethod,13,U.Soft),0,6,0,8));
         link("OpenAI · GPT-6.2 Astra 模型说明","https://openai.com/index/introducing-gpt-6-2-astra-sol/");
         d.Fields.Children.Add(U.Margin(U.T("每次保存都会写入本地 XML，上一版保存在同目录的 .bak 文件。",12,U.Muted),0,16,0,0));d.ShowDialog();

@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.IO;
 using System.Linq;
 using System.Collections.Generic;
@@ -8,7 +8,10 @@ using System.Xml;
 
 namespace Orbit {
 public class Topic {
-    public string Id, Area, Branch, Name, Outcome;
+    public string Id, Area, Branch, Name, Outcome, Stage;
+    public string PaperId, Announced;
+    public int Revision;
+    public string StageName { get { return string.IsNullOrEmpty(Stage) ? "未分级" : Stage; } }
     public int Level;
     public List<string> Needs = new List<string>();
     public List<string> Helpful = new List<string>();
@@ -91,26 +94,58 @@ public class Model {
     public Dictionary<string,Topic> Index;
     public string[] Areas;
     ILookup<string,Entry> links;
+    LearningGraph graph;
+    public LearningGraph Graph {get{return graph??(graph=new LearningGraph(this));}}
     StudyPlanner planner;
     public StudyPlanner Planner {get{return planner??(planner=new StudyPlanner(this));}}
-    public Model(Library data) {
-        Data=data; string area="",branch="";
-        if(!data.Custom) using(var r=new StreamReader(Assembly.GetExecutingAssembly().GetManifestResourceStream("curriculum"),System.Text.Encoding.UTF8)) {
-            string line;
-            while((line=r.ReadLine())!=null){
-                if(line.Trim().Length==0)continue;
-                if(line.StartsWith("# ")){var p=line.Substring(2).Split('|');area=p[0];branch=p[1];continue;}
-                var v=line.Split('|');
-                Topics.Add(new Topic{Id=v[0],Area=area,Branch=branch,Name=v[1],Level=int.Parse(v[2]),Outcome=v[4],Needs=v[3].Split(new[]{','},StringSplitOptions.RemoveEmptyEntries).ToList(),Helpful=v.Length>5?v[5].Split(new[]{','},StringSplitOptions.RemoveEmptyEntries).ToList():new List<string>()});
+    public static readonly string[] Stages={"本科","硕士","博士","博士后研究"};
+    public Model(Library data):this(data,Enumerable.Empty<Topic>()) {}
+    public Model(Library data,IEnumerable<Topic> papers) {
+        Data=data;
+        if(!data.Custom)Topics.AddRange(ReadTopics("curriculum"));
+        // Unscoped measurements in older files covered only the catalog available then.
+        foreach(var measurement in data.Measures.Where(v=>v.Topics.Count==0))
+            measurement.Topics=Topics.Concat(data.Extra).Where(t=>t.Area==measurement.Area).Select(t=>t.Id).Distinct().ToList();
+        if(!data.Custom)Topics.AddRange(ReadTopics("research"));
+        Topics.AddRange(data.Extra);
+        if(!data.Custom){
+            var known=Topics.ToDictionary(t=>t.Id);
+            foreach(var paper in papers){
+                Topic saved;
+                if(!known.TryGetValue(paper.Id,out saved))Topics.Add(paper);
+                else if(saved.PaperId==paper.PaperId && paper.Revision>=saved.Revision){
+                    // Keep a pinned study's prerequisites stable while updating its citation.
+                    var current=new Topic{Id=saved.Id,Area=saved.Area,Branch=saved.Branch,Level=saved.Level,
+                        Outcome=saved.Outcome,Needs=saved.Needs,Helpful=saved.Helpful,Stage=saved.Stage,
+                        PaperId=paper.PaperId,Name=paper.Name,Announced=paper.Announced,Revision=paper.Revision};
+                    Topics[Topics.IndexOf(saved)]=current;
+                }
             }
         }
-        Topics.AddRange(Data.Extra);
         Index=Topics.ToDictionary(t=>t.Id);
         Areas=data.Custom ? data.Dimensions.ToArray() : Topics.Select(t=>t.Area).Distinct().ToArray();
         links=data.Entries.SelectMany(e=>e.Topics.Distinct().Select(id=>new {id,e})).ToLookup(x=>x.id,x=>x.e);
-        // Earlier whole-dimension measurements did not record a topic list.
-        foreach(var measurement in data.Measures.Where(v=>v.Topics.Count==0))
-            measurement.Topics=Topics.Where(t=>t.Area==measurement.Area).Select(t=>t.Id).ToList();
+    }
+    static IEnumerable<Topic> ReadTopics(string resource){
+        string area="",branch="",line;
+        using(var r=new StreamReader(Assembly.GetExecutingAssembly().GetManifestResourceStream(resource),System.Text.Encoding.UTF8))
+            while((line=r.ReadLine())!=null){
+                if(string.IsNullOrWhiteSpace(line))continue;
+                if(line.StartsWith("# ")){var p=line.Substring(2).Split('|');area=p[0];branch=p[1];continue;}
+                var v=line.Split('|');
+                yield return new Topic{Id=v[0],Area=area,Branch=branch,Name=v[1],Level=int.Parse(v[2]),
+                    Outcome=v[4],Needs=Ids(v[3]),Helpful=Ids(v[5]),Stage=v[6]};
+            }
+    }
+    static List<string> Ids(string csv){return csv.Split(new[]{','},StringSplitOptions.RemoveEmptyEntries).ToList();}
+    public void KeepReferencedPapers(Library next){
+        var used=new HashSet<string>(next.Entries.SelectMany(e=>e.Topics).Concat(next.Measures.SelectMany(m=>m.Topics))
+            .Concat(next.Extra.SelectMany(t=>t.Needs.Concat(t.Helpful))));
+        used.Add(next.FocusTopicId);
+        foreach(var t in Topics.Where(n=>n.PaperId!=null&&used.Contains(n.Id))){
+            int i=next.Extra.FindIndex(x=>x.Id==t.Id);
+            if(i<0)next.Extra.Add(t);else next.Extra[i]=t;
+        }
     }
     public IEnumerable<Entry> For(Topic t) {return links[t.Id];}
     public double Progress(Topic t) { return For(t).Select(e=>e.Progress).DefaultIfEmpty(0).Max(); }

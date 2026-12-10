@@ -12,6 +12,7 @@
 !/src/app.manifest
 !/src/orbit.ico
 !/src/curriculum.txt
+!/src/research.txt
 !/tests/
 !/tests/Regression.cs
 !/releases/

@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Windows;
@@ -54,17 +54,24 @@ internal sealed class MindMap {
         }
         for(int i=0;i<children.Count;i++)(i%2==0?left:right).Add(children[i]);
         var map=new MindMap();
-        int rows=Math.Max(1,Math.Max(left.Count,right.Count));
-        map.Height=Math.Max(272,rows*84+26);
-        root.Center=true;root.Width=202;root.Height=74;root.X=(map.Width-root.Width)/2;root.Y=(map.Height-root.Height)/2;
-        map.Nodes.Add(root);
-        map.AddSide(root,left,14);map.AddSide(root,right,map.Width-226);
+        root.Center=true;root.Width=202;root.Height=74;map.Nodes.Add(root);
+        map.left=left;map.right=right;
+        foreach(var n in left.Concat(right)){map.Nodes.Add(n);map.Edges.Add(new MapEdge{From=root,To=n,Dashed=n.Caption.StartsWith("辅助知识")});}
+        map.Arrange(804,272);
         return map;
     }
-    void AddSide(MapNode root,List<MapNode> side,double x){
-        for(int i=0;i<side.Count;i++){
-            var node=side[i];node.X=x;node.Y=(Height-side.Count*84)/2+i*84+9;
-            Nodes.Add(node);Edges.Add(new MapEdge{From=root,To=node,Dashed=node.Caption.StartsWith("辅助知识")});
+    List<MapNode> left,right;
+    public double MinHeight {get{return Math.Max(160,Math.Max(left.Count,right.Count)*60+16);}}
+    public void Arrange(double width,double height){
+        Width=Math.Max(510,width);Height=Math.Max(MinHeight,height);
+        var root=Nodes[0];
+        root.Width=Math.Min(242,Width*.25);root.X=(Width-root.Width)/2;root.Y=(Height-root.Height)/2;
+        for(int side=0;side<2;side++){
+            var nodes=side==0?left:right;
+            for(int i=0;i<nodes.Count;i++){
+                var n=nodes[i];n.Height=Math.Min(66,(Height-16)/nodes.Count-6);n.Width=Math.Min(274,Width*.27);double inset=Width*.035;
+                n.X=side==0?inset:Width-inset-n.Width;n.Y=(i+.5)*(Height-16)/nodes.Count+8-n.Height/2;
+            }
         }
     }
     public static MindMap Complete(Model m){

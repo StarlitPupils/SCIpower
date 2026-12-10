@@ -1,0 +1,80 @@
+﻿# 数理与理论|谱图理论与大规模算法
+spectrum|图拉普拉斯与谱嵌入|3|graph,linear|从小图的拉普拉斯矩阵解释连通分量与第二特征向量。||本科
+sparsify|有效电阻与谱稀疏化|4|spectrum,rand|比较抽样前后多个向量的二次型，报告误差和边数。|numeric|硕士
+sketchlb|流式草图与空间下界|5|streamalg,circuitth|以通信复杂度归约证明一个流式问题的空间下界。|sparsify|博士
+sketchrep|不同图分布下的近似保证|5|sparsify,sketchlb,research|在真实稀疏图与合成图上复核误差界，提出可区分两种误差来源的新猜想。||博士后研究
+# 数理与理论|科学计算与不确定性
+numint|数值积分与收敛阶|2|calc,code|绘制网格步长与误差的双对数图，估计收敛阶。||本科
+multigrid|多重网格与预条件迭代|4|numeric,numint|实现两层网格求解器，比较平滑前后残差谱。|spectrum|硕士
+uq|不确定性传播与多层估计|5|sim,multigrid|分解离散偏差与抽样方差，为固定误差预算分配样本。||博士
+uqtransfer|跨求解器误差证书|5|uq,research|在两种独立求解器上验证误差证书，发布失效条件与再现实验。||博士后研究
+# 计算机工程|集成电路物理设计
+timing|组合路径与静态时序|3|fsm,circuit|从门延迟报告定位关键路径，计算建立时间余量。||本科
+placement|布局布线与时序收敛|4|timing,vlsi|比较两种布局约束下的线长、拥塞与时序。|integer|硕士
+variation|工艺变异与统计时序|5|placement,stat|在相关工艺扰动下估计时序失效率并检验置信区间。||博士
+siliconrep|跨工艺节点的设计迁移|5|variation,power,research|在两套公开工艺模型上复核面积、功耗与时序的 Pareto 边界。||博士后研究
+# 计算机工程|可重构架构与存储
+datapath|流水数据通路与反压|3|hdl,cpu|设计带反压的小型流水通路并检查输入输出守恒。||本科
+hls|高层综合与数据流调度|4|datapath,fpga|比较两种循环调度的启动间隔、片上资源与吞吐。||硕士
+memorywall|近存计算与带宽建模|5|hls,mem,accel|建立含搬运代价的模型，对照实测吞吐解释瓶颈转移。||博士
+archbench|跨平台加速器评价|5|memorywall,perf,research|统一精度与能耗口径，在不同平台复核结论并公开误差预算。||博士后研究
+# 系统与网络|协调与存储语义
+events|事件日志与因果顺序|2|code,os|从事件轨迹区分本地顺序、并发和消息因果顺序。||本科
+crdt|可合并数据类型与最终收敛|4|events,dist|用交换、结合与幂等性说明一种复制数据类型的收敛条件。||硕士
+transactions|跨地域事务与不变量|5|crdt,ddb,cons|为给定业务不变量判断哪些操作需要协调。||博士
+georep|多地域系统的可重复评测|5|transactions,measureNet,research|比较不同延迟分布下的正确性与尾延迟，给出结论可迁移的范围。||博士后研究
+# 系统与网络|并行数值系统
+locality|任务粒度与数据局部性|2|mem,code|改变分块大小，测量缓存失效与运行时间。||本科
+collective|集合通信与拓扑映射|4|hpc,locality|为两种网络拓扑比较规约算法的通信量与关键路径。||硕士
+resilience|可恢复的并行数值计算|5|collective,numeric|推导检查点间隔与重算代价，测量恢复后的数值误差。||博士
+hpcenergy|异构集群的能耗可复现性|5|resilience,green,research|在不同任务规模复核能耗曲线，同时报告系统边界和测量误差。||博士后研究
+# 软件与信息系统|程序语义与可信编译
+interp|解释器与操作语义|3|paradigm,proof|为小语言编写求值器，手工推导与其一致的求值轨迹。||本科
+logicalrel|逻辑关系与语义等价|4|interp,types|用逻辑关系证明一个小语言变换保持观察等价。||硕士
+verifiedcomp|经验证的编译变换|5|logicalrel,compopt,formal|为一项中间表示优化构造模拟关系，检查语义保持条件。||博士
+compilerreuse|可组合的编译正确性证明|5|verifiedcomp,research|复用证明组件连接两个编译阶段，记录组合失败所需的附加假设。||博士后研究
+# 软件与信息系统|可复现软件工程
+artifact|环境描述与可复现构建|2|build,git|在两个干净环境比较构建产物，定位差异来源。||本科
+softwaretrial|软件工程中的准实验|4|empse,causal|给定一次工具迁移，设计对照组并检查平行趋势。||硕士
+repstudy|跨项目效应异质性|5|softwaretrial,bayes|用分层模型估计不同项目的效应，报告选择偏差。||博士
+artifactlab|多团队软件复现实验|5|artifact,repstudy,research|预先登记多团队重复实验，综合效应并公布失败的重复结果。||博士后研究
+# 数据与知识工程|分析数据库与查询研究
+columnstore|列式存储与向量化执行|3|sql,mem|比较行存与列存在扫描聚合任务中的访存量。||本科
+joinopt|连接枚举与基数估计|4|columnstore,index|测量相关谓词导致的基数误差及其对连接顺序的影响。||硕士
+joinbounds|最坏情况最优连接|5|joinopt,galg|用连接超图推导输出上界并对比两种连接实现。||博士
+dbtransfer|跨工作负载的查询评价|5|joinbounds,stat,research|在分布漂移的查询负载上复核收益，公开反例与复现数据。||博士后研究
+# 数据与知识工程|数据质量与溯源
+metadata|数据字典与质量约束|2|schema,eda|为公开表编制数据字典，验证完整性、单位与键约束。||本科
+semiring|半环溯源与查询解释|4|metadata,lineage,algebra|为一次连接和聚合计算来源表达式，追踪一项输出。||硕士
+driftdata|分布漂移与数据估值|5|semiring,causal|区分采样变化与真实分布变化，估计训练子集对指标的贡献区间。||博士
+databench|数据集跨域复用审计|5|driftdata,privacy,research|对两个公开数据集复核适用人群、覆盖与误差来源，给出复用协议。||博士后研究
+# 人工智能|语言模型计算与评测
+tokenstudy|分词、词表与序列成本|3|nlp,code|在两个文本域比较词表覆盖、序列长度和计算成本。||本科
+lmexp|等算力训练与损失预算|4|tokenstudy,nn,eval|在相同计算量下比较小模型配置，给出实验方差和停止准则。|pretrain|硕士
+specdecode|推测解码与分布保持|5|infer,prob,lmexp|推导接受概率，在同一目标模型下比较输出分布与延迟。||博士
+lmscience|跨模型族的缩放规律检验|5|pretrain,lmexp,research|在独立模型族上检验外推误差，报告等算力对照和不可识别因素。||博士后研究
+# 人工智能|可靠学习与科学推断
+calibration|置信度校准与可靠性图|3|ml,stat|绘制可靠性图并比较两种校准度量对样本量的敏感性。||本科
+conformal|保形预测与覆盖率|4|calibration,prob|构造拆分保形区间，对照名义与经验覆盖率。||硕士
+shiftcover|分布漂移下的预测集合|5|conformal,domain|检验交换性失效时的覆盖率，解释加权方法的前提。||博士
+modelaudit|多机构预测模型外部验证|5|shiftcover,causal,research|预注册跨域验证，报告群体覆盖、误差区间和失效样本。||博士后研究
+# 安全与可信|隐私统计与审计
+datamin|用途限定与数据最小化|2|ethic,schema|为给定业务画出字段用途与保留周期，删减冗余字段。||本科
+dpaccount|差分隐私组合与预算会计|4|privacy,prob|为多次统计发布计算组合预算并测量效用损失。||硕士
+privinfer|隐私约束下的统计推断|5|dpaccount,stat|构造带噪统计量的区间估计并验证经验覆盖率。||博士
+privpractice|跨机构隐私效用复核|5|privinfer,fed,research|在公开汇总数据上比较隐私会计假设，报告不同群体的效用差异。||博士后研究
+# 安全与可信|可靠性论证与形式保障
+assure|安全论证与证据链|3|req,safety|将一条可靠性声明拆成可检验的前提和证据。||本科
+temporal|时序规约与运行时监测|4|assure,modelcheck|对事件轨迹核对安全性与活性规约，解释有限轨迹的结论。||硕士
+probcheck|概率模型检验与风险界|5|temporal,stoch|在带不确定性的转移模型上推导并验证故障概率上界。||博士
+assuretransfer|复杂系统保障案例的复用|5|probcheck,research|在两个运行环境复核同一保障主张，标明证据缺口和外推条件。||博士后研究
+# 交互与应用|包容性交互研究
+inputdesign|多通道输入与反馈|2|ui,access|为同一任务提供键盘与指针路径，测试反馈的可感知性。||本科
+participatory|参与式设计与纵向研究|4|inputdesign,ux,stat|拟定参与式研究方案，记录招募偏差与退出机制。||硕士
+hcilong|长期人机协作效应|5|participatory,hai,causal|构造纵向对照，区分学习效应与工具本身的影响。||博士
+hcireplicate|跨文化交互研究复核|5|hcilong,research|组织独立场景复核量表与任务，分析测量不变性和效果差异。||博士后研究
+# 交互与应用|计算成像与逆问题
+imaging|成像观测与噪声模型|3|image,prob|构造简单前向成像模型，估计观测中的噪声。||本科
+inverse|逆问题与正则化重建|4|imaging,opt|比较不同正则项的重建偏差与噪声放大。||硕士
+diffinverse|可微模拟与参数识别|5|inverse,sci,nn|用伴随梯度检验参数可辨识性，对照自动微分与差分结果。||博士
+simvalidate|跨仪器反演模型验证|5|diffinverse,uq,research|以独立仪器数据复核反演结论，将观测、模型与数值误差分开报告。||博士后研究

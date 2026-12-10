@@ -126,10 +126,10 @@ internal static class Charts {
     }
     public static Plot Route(Model m,List<Topic> route,string title){
         int h=150+route.Count*70;var p=new Plot(1140,h);p.Rect(0,0,1140,h,U.Bg);p.Header(title,m.Data.Name,1140);
-        p.Text(26,106,route.Count+" 个知识点    /    "+(title.Contains("待学")?"按难度排序":"先修优先，再考虑在学进度和已列计划"),13,U.Soft);
+        p.Text(26,106,route.Count+" 个知识点    /    "+(title.Contains("待学")?"按难度排序":"当前筛选与排序"),13,U.Soft);
         int y=148;
         for(int i=0;i<route.Count;i++){var t=route[i];p.Line(50,y+7,50,y+61,U.Edge);p.Dot(new Point(50,y+13),5,m.Active(t)?U.Aqua:U.Mint);
-            p.Text(72,y,(i+1).ToString("000")+"   "+U.Short(t.Name,34),16);p.Text(700,y,t.Area+"   ·   L"+t.Level+"   ·   "+m.Status(t),13,U.Soft);
+            p.Text(72,y,(i+1).ToString("000")+"   "+U.Short(t.Name,34),16);p.Text(700,y,t.Area+"   ·   "+t.StageName+"   ·   L"+t.Level+"   ·   "+m.Status(t),13,U.Soft);
             p.Text(72,y+27,"先修   "+(t.Needs.Count==0?"可直接开始":U.Short(U.Join(t.Needs.Select(id=>m.Index[id].Name)),79)),13,U.Muted);y+=70;
         }return p;
     }

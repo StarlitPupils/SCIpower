@@ -15,11 +15,16 @@ internal partial class MainWindow {
     }
     FrameworkElement TopicDetails(Topic t,Action close){
         var p=U.Col(U.T(t.Area+"   /   "+t.Branch,11,U.Muted),U.Margin(U.T(t.Name,19,U.Ink,true),0,6,0,8),
-            U.Wrap(U.Margin(U.Pill(Difficulty(t.Level),U.Gold,"#373123"),0,0,7,0),U.Pill(M.Status(t),U.Mint)),U.Margin(U.Line(),0,14,0,12),
+            U.Wrap(U.Margin(U.Pill(Difficulty(t.Level),U.Gold,"#373123"),0,0,7,0),U.Margin(U.Pill(t.StageName,U.Aqua),0,0,7,0),U.Pill(M.Status(t),U.Mint)),U.Margin(U.Line(),0,14,0,12),
             U.T("验证任务",13,U.Ink,true),U.Margin(U.T(t.Outcome,13,U.Soft),0,4,0,11),U.T("先修知识",13,U.Ink,true));
+        string url=Frontier.ArticleUrl(t);
+        if(url!=null){
+            var source=U.Flat("arXiv "+t.PaperId+(t.Revision>0?"v"+t.Revision:"")+"   ↗",()=>OpenPath(url),U.Aqua);
+            p.Children.Insert(3,U.Wrap(U.T("预印本公告 "+t.Announced,12,U.Muted),U.Margin(source,6,0,0,0)));
+        }
         if(t.Needs.Count==0)p.Children.Add(U.Margin(U.T("可直接开始",12,U.Mint),0,4,0,7));
         else foreach(string id in t.Needs){var need=M.Index[id];
-            var b=U.Flat(need.Name+"  ·  "+M.Status(need),()=>{if(close!=null)close();FocusTopic(need);},M.Done(need)?U.Mint:U.Aqua);b.HorizontalAlignment=HorizontalAlignment.Left;p.Children.Add(b);}
+            var b=U.Flat(need.Name+"  ·  "+M.Status(need)+(M.Done(need)&&!M.Graph.Continuous.Contains(id)?"（前序有缺口）":""),()=>{if(close!=null)close();FocusTopic(need);},M.Done(need)?U.Mint:U.Aqua);b.HorizontalAlignment=HorizontalAlignment.Left;p.Children.Add(b);}
         var later=M.Topics.Where(n=>n.Needs.Contains(t.Id)).ToList();
         if(t.Helpful.Count>0){p.Children.Add(U.Margin(U.T("有助于学习的知识",13,U.Ink,true),0,9,0,3));p.Children.Add(U.T(U.Join(t.Helpful.Select(id=>M.Index[id].Name)),12,U.Soft));}
         if(later.Count>0){p.Children.Add(U.Margin(U.T("后续知识点",13,U.Ink,true),0,9,0,3));p.Children.Add(U.T(U.Join(later.Select(x=>x.Name)),12,U.Muted));}
@@ -27,7 +32,7 @@ internal partial class MainWindow {
         if(linked.Count>0){p.Children.Add(U.Margin(U.T("关联学习记录",13,U.Ink,true),0,13,0,3));
             foreach(var e in linked){var capture=e;var b=U.Flat(e.Title+"  ·  "+Model.States[e.State],()=>{if(close!=null)close();EditEntry(capture.State,capture);},U.Aqua);b.HorizontalAlignment=HorizontalAlignment.Left;p.Children.Add(b);}}
         var add=U.Button(linked.Count==0?"加入学习计划":"添加关联记录",()=>{if(close!=null)close();EditEntry(0,null,t);},true,"\uE710");add.HorizontalAlignment=HorizontalAlignment.Left;
-        var actions=U.Wrap(U.Margin(add,0,0,8,0));if(!M.Done(t))actions.Children.Add(U.Button("设为下一步",()=>{if(close!=null)close();ChooseGoal(t);}));
+        var actions=U.Wrap(U.Margin(add,0,0,8,0));if(close!=null)actions.Children.Add(U.Flat("定位到思维导图",()=>{close();FocusTopic(t);},U.Aqua));if(!M.Done(t))actions.Children.Add(U.Button("设为下一步",()=>{if(close!=null)close();ChooseGoal(t);}));
         p.Children.Add(U.Margin(actions,0,14,0,0));return p;
     }
     void Assessment(){
