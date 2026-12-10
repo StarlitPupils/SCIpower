@@ -1,0 +1,137 @@
+﻿using System;
+using System.Collections.Generic;
+using System.Globalization;
+using System.IO;
+using System.Linq;
+using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Media;
+using System.Xml.Linq;
+
+namespace Orbit {
+internal class Plot {
+    internal readonly XElement Svg;
+    static readonly XNamespace Ns="http://www.w3.org/2000/svg";
+    readonly DrawingContext dc;
+    public Plot(double w,double h,DrawingContext drawing=null){
+        dc=drawing;
+        if(dc==null)Svg=new XElement(Ns+"svg",new XAttribute("width",w),new XAttribute("height",h),new XAttribute("viewBox","0 0 "+N(w)+" "+N(h)),
+            new XAttribute("font-family","Microsoft YaHei UI, Noto Sans CJK SC, sans-serif"));
+    }
+    static string N(double n){return n.ToString("0.##",CultureInfo.InvariantCulture);}
+    void Add(string element,params object[] args){Svg.Add(new XElement(Ns+element,args));}
+    static XAttribute A(string name,object value){return new XAttribute(name,value);}
+    public void Rect(double x,double y,double w,double h,string color,double radius=0){
+        if(dc!=null)dc.DrawRoundedRectangle(U.B(color),null,new Rect(x,y,w,h),radius,radius);
+        else Add("rect",A("x",x),A("y",y),A("width",w),A("height",h),A("rx",radius),A("fill",color));
+    }
+    public void Line(double x,double y,double x2,double y2,string color,double sw=1){
+        if(dc!=null)dc.DrawLine(new Pen(U.B(color),sw),new Point(x,y),new Point(x2,y2));
+        else Add("line",A("x1",x),A("y1",y),A("x2",x2),A("y2",y2),A("stroke",color),A("stroke-width",sw));
+    }
+    public void Dot(Point p,double r,string color){
+        if(dc!=null)dc.DrawEllipse(U.B(color),null,p,r,r);
+        else Add("circle",A("cx",p.X),A("cy",p.Y),A("r",r),A("fill",color));
+    }
+    public void Curve(double x,double y,double endX,double endY,string color,bool dashed){
+        double middle=(x+endX)/2;
+        Add("path",A("d","M "+N(x)+" "+N(y)+" C "+N(middle)+" "+N(y)+" "+N(middle)+" "+N(endY)+" "+N(endX)+" "+N(endY)),
+            A("fill","none"),A("stroke",color),A("stroke-width",1.6),A("stroke-dasharray",dashed?"5 4":"none"));
+    }
+    public void Polygon(Point[] pts,string stroke,string fill="none",double sw=1,double opacity=1){
+        if(dc!=null){
+            var shape=new StreamGeometry();
+            using(var c=shape.Open()){c.BeginFigure(pts[0],fill!="none",true);c.PolyLineTo(pts.Skip(1).ToList(),true,true);}
+            Brush brush=null;if(fill!="none"){brush=U.B(fill).Clone();brush.Opacity=opacity;}
+            dc.DrawGeometry(brush,new Pen(U.B(stroke),sw),shape);
+        } else Add("polygon",A("points",string.Join(" ",pts.Select(p=>N(p.X)+","+N(p.Y)))),A("stroke",stroke),A("fill",fill),A("fill-opacity",opacity),A("stroke-width",sw));
+    }
+    public void Text(double x,double y,string value,double size=14,string color=U.Ink,string anchor="start",bool bold=false){
+        if(dc!=null){
+            var f=new FormattedText(value,CultureInfo.CurrentUICulture,FlowDirection.LeftToRight,
+                new Typeface(new FontFamily("Microsoft YaHei UI"),FontStyles.Normal,bold?FontWeights.SemiBold:FontWeights.Normal,FontStretches.Normal),size,U.B(color),1.0);
+            dc.DrawText(f,new Point(x-(anchor=="middle"?f.Width/2:anchor=="end"?f.Width:0),y));
+        } else Add("text",A("x",x),A("y",y+size),A("font-size",size),A("fill",color),A("text-anchor",anchor),A("font-weight",bold?"600":"400"),value);
+    }
+    public void Header(string name,string subject,double w){
+        Rect(0,0,w,95,"#16282B");Rect(24,23,4,46,U.Mint,2);
+        Text(42,14,name,25,U.Ink,"start",true);
+        Text(42,56,subject+"  ·  星序  ·  "+DateTime.Now.ToString("yyyy-MM-dd HH:mm"),13,U.Soft);
+    }
+    public void Save(string path){
+        using(var stream=new FileStream(path,FileMode.CreateNew,FileAccess.Write,FileShare.None))
+            new XDocument(new XDeclaration("1.0","utf-8","yes"),Svg).Save(stream);
+    }
+}
+internal class RadarView:FrameworkElement {
+    readonly Model model;
+    public RadarView(Model m){model=m;Width=620;Height=350;}
+    protected override void OnRender(DrawingContext dc){Charts.DrawRadar(new Plot(620,350,dc),model,310,175,104);}
+}
+internal static class Charts {
+    public static void DrawRadar(Plot p,Model m,double cx,double cy,double radius){
+        int n=m.Areas.Length;
+        Func<int,double,Point> point=(i,r)=>{
+            double a=-Math.PI/2+2*Math.PI*i/n;
+            return new Point(cx+Math.Cos(a)*r,cy+Math.Sin(a)*r);};
+        foreach(int v in new[]{25,50,75,100}){
+            p.Polygon(Enumerable.Range(0,n).Select(i=>point(i,radius*v/100)).ToArray(),v==100?"#64868C":"#334E53");
+            var pos=point(0,radius*v/100);p.Text(pos.X+4,pos.Y-9,v.ToString(),9,U.Muted);
+        }
+        for(int i=0;i<n;i++){
+            var end=point(i,radius);p.Line(cx,cy,end.X,end.Y,"#385358");
+            var label=point(i,radius+17);
+            string anchor=Math.Abs(label.X-cx)<1?"middle":label.X<cx?"end":"start";
+            double dy=label.Y<cy-3?-25:label.Y>cy+3?0:-17;
+            p.Text(label.X,label.Y+dy,U.Short(m.Areas[i],12),14,U.Ink,anchor,true);
+            p.Text(label.X,label.Y+dy+19,Model.Points(m.Score(m.Areas[i])),13,U.Mint,anchor);
+        }
+        var trace=Enumerable.Range(0,n).Select(i=>point(i,radius*m.Score(m.Areas[i])/100)).ToArray();
+        p.Polygon(trace,U.Mint,U.Mint,2,.28);
+        foreach(var dot in trace)p.Dot(dot,2.8,U.Mint);
+    }
+    public static Plot Assessment(Model m) {
+        int height=530+m.Areas.Length*36;var p=new Plot(960,height);p.Rect(0,0,960,height,U.Bg);p.Header("专业能力图谱",m.Data.Name,960);
+        DrawRadar(p,m,480,285,110);
+        p.Text(30,451,"维度",14,U.Soft);p.Text(274,451,"能力分 / 100",14,U.Soft);p.Text(469,451,"记录估分",14,U.Soft);
+        p.Text(647,451,"已学知识点",14,U.Soft);p.Text(801,451,"依据",14,U.Soft);
+        int y=490;
+        foreach(var a in m.Areas){var group=m.Topics.Where(t=>t.Area==a).ToList();
+            p.Line(28,y-5,928,y-5,U.Edge);p.Text(30,y,a);p.Text(274,y,Model.Points(m.Score(a)),16,U.Mint);
+            p.Text(469,y,Model.Points(m.Estimate(a)));p.Text(647,y,group.Count(m.Done)+" / "+group.Count);
+            var measure=m.Data.Measures.FirstOrDefault(s=>s.Area==a);
+            p.Text(801,y,measure!=null?"同题校准 "+measure.Topics.Count+" 项":"学习记录估算",13,U.Soft);y+=36;
+        }
+        p.Text(30,y+3,"综合分 "+Model.Points(m.Areas.Average(a=>m.Score(a)))+" / 100    ·    100 分参照 GPT-6.2 Astra    ·    按知识点难度加权、证据折算和幂次压缩。",13,U.Muted);return p;
+    }
+    public static Plot Books(Model m,List<Entry> entries,int state) {
+        int h=160+entries.Count*87;var p=new Plot(1000,h);p.Rect(0,0,1000,h,U.Bg);
+        p.Header(Model.States[state]+(state==1?" · 进度图":" · 分类与难度"),m.Data.Name,1000);
+        var books=entries.Where(e=>e.Kind=="书籍").ToList();long total=books.Sum(e=>(long)e.Total),pages=books.Sum(e=>(long)e.Page);
+        p.Text(28,108,entries.Count+" 条记录    /    "+(state==1?"在读书籍 "+pages+" / "+total+" 页    ·    综合进度 "+Model.Percent(total==0?0:(double)pages/total):"难度由 L1 入门至 L5 研究级"),13,U.Soft);
+        int y=149;
+        foreach(var e in entries){
+            p.Line(28,y,970,y,U.Edge);p.Text(30,y+8,U.Short(e.Title,35),16,U.Ink,"start",true);
+            p.Text(30,y+38,U.Short(e.Category,22)+"   ·   "+e.Kind+"   ·   "+(e.Level>0?"L"+e.Level+" ":"")+Model.Levels[e.Level],12,U.Soft);
+            if(state!=0&&e.Total>0){p.Rect(610,y+20,240,7,U.Edge,3);p.Rect(610,y+20,240*e.Progress,7,U.Mint,3);p.Text(959,y+6,Model.Percent(e.Progress),16,U.Mint,"end");
+                p.Text(610,y+36,e.Page+" / "+e.Total+" "+e.Unit,12,U.Soft);}
+            else {p.Text(600,y+12,state==0?"学习计划":"掌握证据",12,U.Muted);p.Text(600,y+36,U.Short(state==0?e.Plan:Model.Evidence[e.Evidence],23),13,U.Soft);}
+            var latest=e.History.LastOrDefault();
+            if(latest!=null)p.Text(30,y+60,"最近更新   "+latest.LocalTime,12,U.Muted);
+            y+=87;
+        }return p;
+    }
+    public static Plot Tree(Model m){
+        return MindMap.Complete(m).Export("完整专业思维导图",m.Data.Name);
+    }
+    public static Plot Route(Model m,List<Topic> route,string title){
+        int h=150+route.Count*70;var p=new Plot(1140,h);p.Rect(0,0,1140,h,U.Bg);p.Header(title,m.Data.Name,1140);
+        p.Text(26,106,route.Count+" 个知识点    /    "+(title.Contains("待学")?"按难度排序":"先修优先，再考虑在学进度和已列计划"),13,U.Soft);
+        int y=148;
+        for(int i=0;i<route.Count;i++){var t=route[i];p.Line(50,y+7,50,y+61,U.Edge);p.Dot(new Point(50,y+13),5,m.Active(t)?U.Aqua:U.Mint);
+            p.Text(72,y,(i+1).ToString("000")+"   "+U.Short(t.Name,34),16);p.Text(700,y,t.Area+"   ·   L"+t.Level+"   ·   "+m.Status(t),13,U.Soft);
+            p.Text(72,y+27,"先修   "+(t.Needs.Count==0?"可直接开始":U.Short(U.Join(t.Needs.Select(id=>m.Index[id].Name)),79)),13,U.Muted);y+=70;
+        }return p;
+    }
+}
+}

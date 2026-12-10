@@ -1,0 +1,18 @@
+# Only product sources, public documentation and release metadata belong in Git.
+*
+!/.gitignore
+!/README.md
+!/README.en.md
+!/build.ps1
+!/test.ps1
+!/package.ps1
+!/src/
+!/src/*.cs
+!/src/theme.xaml
+!/src/app.manifest
+!/src/orbit.ico
+!/src/curriculum.txt
+!/tests/
+!/tests/Regression.cs
+!/releases/
+!/releases/*.md

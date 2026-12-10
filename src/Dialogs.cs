@@ -1,0 +1,210 @@
+using System;
+using System.IO;
+using System.Linq;
+using System.Collections.Generic;
+using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Media;
+using System.Windows.Input;
+
+namespace Orbit {
+internal class FormWindow:Window {
+    public readonly StackPanel Fields=new StackPanel();
+    public readonly StackPanel Extra=new StackPanel{Orientation=Orientation.Horizontal};
+    public readonly TextBlock Error=U.T("",12,U.Gold);
+    public readonly Button Accept;
+    public Func<bool> Submit;
+    public FormWindow(Window owner,string title,string caption,double width=650,double height=590,string ok="保存"){
+        Owner=owner;Title=title+" · 星序";U.SetWindow(this,width,height,Math.Min(430,width),Math.Min(350,height));WindowStartupLocation=WindowStartupLocation.CenterOwner;ShowInTaskbar=false;
+        var layout=new DockPanel{Background=U.B(U.Bg)};var head=U.Col(U.T(title,22,U.Ink,true),U.Margin(U.T(caption,12,U.Soft),0,6,0,0));
+        var header=U.Margin(head,23,16,23,12);DockPanel.SetDock(header,Dock.Top);layout.Children.Add(header);
+        var cancel=U.Button("取消",()=>DialogResult=false);cancel.IsCancel=true;
+        if(ok=="关闭")cancel.Visibility=Visibility.Collapsed;
+        Accept=U.Button(ok,()=>{if(Submit==null||Submit())DialogResult=true;},true);
+        var actions=U.Row(U.Margin(cancel,0,0,8,0),Accept);
+        var foot=U.Col(U.Line(),U.Margin(Error,20,4,20,0),U.Margin(U.End(Extra,actions),20,6,20,12));
+        DockPanel.SetDock(foot,Dock.Bottom);layout.Children.Add(foot);
+        var scroll=new ScrollViewer{VerticalScrollBarVisibility=ScrollBarVisibility.Auto,Content=U.Margin(Fields,23,1,23,8)};
+        layout.Children.Add(scroll);Content=layout;
+    }
+    public bool Fail(string text){Error.Text=text;return false;}
+}
+internal partial class MainWindow {
+    static string Choice(ComboBox box){return Convert.ToString(box.SelectedItem);}
+    static string Difficulty(int n){return n==0?"待评估":"L"+n+" · "+Model.Levels[n];}
+    bool PickTopics(Window owner,string title,HashSet<string> current,bool reviewOnly=false,string onlyArea=null){
+        var d=new FormWindow(owner,title,"可跨分支多选。搜索与切换维度会保留已勾选的项目。",700,630,"采用选择");
+        var selected=new HashSet<string>(current);var q=U.Input();var area=U.Select(new[]{"全部维度"}.Concat(M.Areas));var count=U.T("",12,U.Mint);
+        if(onlyArea!=null){area.SelectedItem=onlyArea;area.IsEnabled=false;}
+        var selectedOnly=new CheckBox{Content="仅显示当前选择",IsChecked=reviewOnly,Margin=new Thickness(0,9,0,0)};
+        var options=U.Col();var viewport=new ScrollViewer{Height=Math.Max(135,Math.Min(340,SystemParameters.WorkArea.Height-330)),VerticalScrollBarVisibility=ScrollBarVisibility.Auto,Content=options};
+        d.Fields.Children.Add(U.Parts(U.Search(q,"搜索知识点、分支或验证任务"),area,2,1));d.Fields.Children.Add(selectedOnly);d.Fields.Children.Add(U.Margin(count,0,8,0,6));d.Fields.Children.Add(U.Card(viewport,7,U.Field));
+        Action update=()=>{
+            options.Children.Clear();string keyword=q.Text.Trim();
+            var matches=M.Topics.Where(t=>(selectedOnly.IsChecked!=true||selected.Contains(t.Id))&&(area.SelectedIndex==0||t.Area==Choice(area))&&Match(t,keyword)).ToList();
+            Action status=()=>count.Text="已选 "+selected.Count+" 项    /    当前匹配 "+matches.Count+" 项";status();
+            foreach(var t in matches){var item=t;
+                var cb=new CheckBox{IsChecked=selected.Contains(t.Id),Content=U.Col(U.T(t.Name,13),U.T(t.Area+"  /  "+t.Branch+"    ·    "+Difficulty(t.Level),11,U.Muted)),ToolTip=t.Outcome,Margin=new Thickness(6,5,6,5)};
+                cb.Checked+=(s,e)=>{selected.Add(item.Id);status();};cb.Unchecked+=(s,e)=>{selected.Remove(item.Id);status();};options.Children.Add(cb);}
+            if(matches.Count==0)options.Children.Add(U.Margin(U.T("没有匹配的知识点。",13,U.Muted),8,12,0,12));};
+        q.TextChanged+=(s,e)=>update();area.SelectionChanged+=(s,e)=>update();selectedOnly.Checked+=(s,e)=>update();selectedOnly.Unchecked+=(s,e)=>update();update();
+        d.Submit=()=>{current.Clear();current.UnionWith(selected);return true;};return d.ShowDialog()==true;
+    }
+    static bool Match(Topic t,string key){
+        if(string.IsNullOrWhiteSpace(key))return true;
+        return (t.Name+" "+t.Branch+" "+t.Area+" "+t.Outcome+" "+t.Id).IndexOf(key,StringComparison.OrdinalIgnoreCase)>=0;
+    }
+    void EditEntry(int state,Entry existing=null,Topic preset=null){
+        var original=existing??new Entry{State=state,Kind=preset==null?"书籍":"专题",Title=preset==null?"":preset.Name,Plan=preset==null?"":preset.Outcome,Total=preset==null?0:1};
+        var selected=new HashSet<string>(original.Topics);if(preset!=null)selected.Add(preset.Id);
+        var d=new FormWindow(this,existing==null?"添加学习记录":"编辑学习记录","学科  /  "+M.Data.Name,740,740);
+        var name=U.Input(original.Title);var stateBox=U.Select(Model.States,state);var kinds=new[]{"书籍","课程","专题"};var kind=U.Select(kinds,Array.IndexOf(kinds,original.Kind));
+        var cat=U.Input(original.ManualCategory?original.Category:"",56);var total=U.Input(original.Total>0?original.Total.ToString():"",9);var current=U.Input(original.Page.ToString(),9);
+        var level=U.Select(new[]{"随知识点评估"}.Concat(Enumerable.Range(1,5).Select(Difficulty)),original.ManualLevel?original.Level:0);
+        var summary=U.Memo(original.Note,55);var plan=U.Memo(original.Plan,55);
+        var evidence=U.Select(Model.Evidence,original.Evidence);var proof=U.Memo(original.EvidenceNote,55);
+        d.Fields.Children.Add(U.FieldBox("书名或内容名称",name));
+        d.Fields.Children.Add(U.Parts(U.FieldBox("内容类型",kind),U.FieldBox("学习状态",stateBox)));
+        var totalWrap=U.FieldBox("总页数",total);var pageWrap=U.FieldBox("当前页数",current);
+        d.Fields.Children.Add(U.Parts(totalWrap,pageWrap));var pageHint=U.T("",12,U.Muted);d.Fields.Children.Add(U.Margin(pageHint,0,-4,0,13));
+        Action updateUnits=()=>{
+            string unit=kind.SelectedIndex==0?"页":kind.SelectedIndex==1?"节":"项";
+            ((TextBlock)totalWrap.Children[0]).Text="总量（"+unit+"）"+(stateBox.SelectedIndex==1?"":" · 可稍后填写");
+            ((TextBlock)pageWrap.Children[0]).Text="当前进度（"+unit+"）";current.IsEnabled=stateBox.SelectedIndex!=0;
+            int n,at;
+            string fraction=int.TryParse(total.Text,out n)&&n>0&&int.TryParse(current.Text,out at)&&at>=0&&at<=n ? "当前 "+Model.Percent((double)at/n)+"。":"";
+            pageHint.Text=stateBox.SelectedIndex==1?fraction+"达到总量后自动归档，保存时记录日期和时间。":stateBox.SelectedIndex==2?fraction+"可以归档已学章节，填写实际页数。当前页留空表示读完。":"未学习记录的当前进度为零。";};
+        if(existing==null&&state==2)current.Clear();
+        kind.SelectionChanged+=(s,e)=>updateUnits();stateBox.SelectionChanged+=(s,e)=>{updateUnits();};
+        current.TextChanged+=(s,e)=>updateUnits();total.TextChanged+=(s,e)=>updateUnits();updateUnits();
+        var topicLine=U.T("",12,U.Soft);var levelHint=U.T("",12,U.Muted);
+        var suggestions=BookAdvisor.Suggest(M,name.Text);Button recommend=null;
+        Func<List<Topic>> gradingTopics=()=>selected.Count>0?M.Topics.Where(t=>selected.Contains(t.Id)).ToList():suggestions;
+        Action tags=()=>{
+            topicLine.Text=selected.Count==0?"尚未关联知识点":U.Short(U.Join(M.Topics.Where(t=>selected.Contains(t.Id)).Select(t=>t.Name)),135);
+            var grading=gradingTopics();int suggested=grading.Select(t=>t.Level).DefaultIfEmpty(0).Max();
+            levelHint.Text=suggested==0?"关联知识点或手动选择难度即可分类。":
+                (selected.Count>0?"按关联知识点":"按名称初评")+"  ·  "+BookAdvisor.Category(grading)+"  /  "+Difficulty(suggested)+(selected.Count==0?"。核对并关联后计入能力图。":"。难度取所含知识点的最高等级。");
+            if(recommend!=null)recommend.Visibility=suggestions.Count>0?Visibility.Visible:Visibility.Collapsed;};
+        var choose=U.Button("选择知识点",()=>{if(PickTopics(d,"关联知识点",selected))tags();},false,"\uE71D");
+        recommend=U.Flat("核对名称建议",()=>{var proposed=new HashSet<string>(selected.Concat(suggestions.Select(t=>t.Id)));
+            if(PickTopics(d,"核对内容实际覆盖的知识点",proposed,true)){selected.Clear();selected.UnionWith(proposed);tags();}},U.Aqua);
+        name.TextChanged+=(s,e)=>{suggestions=BookAdvisor.Suggest(M,name.Text);tags();};
+        d.Fields.Children.Add(U.FieldBox("关联知识点",U.Card(U.End(topicLine,U.Margin(U.Wrap(recommend,choose),10,0,0,0)),11,U.Field)));
+        d.Fields.Children.Add(U.Parts(U.FieldBox("自定义分类（留空按知识维度归类）",cat),U.FieldBox("难度",level)));
+        d.Fields.Children.Add(U.Margin(levelHint,0,-4,0,13));tags();
+        d.Fields.Children.Add(U.FieldBox("学习计划",plan));d.Fields.Children.Add(U.FieldBox("内容总结",summary));
+        d.Fields.Children.Add(U.FieldBox("掌握证据",evidence));var proofBox=U.FieldBox("验证记录（题目、解题结果或项目产物）",proof);d.Fields.Children.Add(proofBox);
+        Action proofState=()=>{proofBox.Visibility=evidence.SelectedIndex>0?Visibility.Visible:Visibility.Collapsed;};
+        evidence.SelectionChanged+=(s,e)=>proofState();proofState();
+        if(existing!=null)d.Extra.Children.Add(U.Flat("删除这条记录",()=>{
+            if(MessageBox.Show(d,"删除《"+existing.Title+"》及其进度记录？","删除记录",MessageBoxButton.YesNo,MessageBoxImage.Question)==MessageBoxResult.Yes){
+                if(Commit(lib=>lib.Entries.RemoveAll(b=>b.Id==existing.Id),"记录已删除"))d.DialogResult=false;}
+        },U.Gold));
+        d.Submit=()=>{
+            if(name.Text.Trim().Length==0)return d.Fail("请填写书名或内容名称。");
+            int n=0,at=0,st=stateBox.SelectedIndex;
+            if(total.Text.Trim().Length>0&&(!int.TryParse(total.Text,out n)||n<0))return d.Fail("总量应为非负整数。");
+            if(st==1&&(n<1||!int.TryParse(current.Text,out at)||at<0||at>n))return d.Fail("请填写正整数总量，当前进度应在 0 与总量之间。");
+            if(st==2){
+                if(string.IsNullOrWhiteSpace(current.Text))at=n;
+                else if(!int.TryParse(current.Text,out at)||at<0||at>n)return d.Fail("请填写总量，当前进度应在 0 与总量之间。");
+            }
+            if(st==1&&at==n)st=2;
+            if(evidence.SelectedIndex>0&&proof.Text.Trim().Length==0)return d.Fail("请补充与所选证据对应的验证记录。");
+            var ids=M.Topics.Where(t=>selected.Contains(t.Id)).Select(t=>t.Id).ToList();
+            var saved=new Entry{Id=original.Id,Title=name.Text.Trim(),State=st,Kind=Choice(kind),Total=n,Page=st==0?0:at,
+                Topics=ids,Category=cat.Text.Trim(),ManualCategory=cat.Text.Trim().Length>0,ManualLevel=level.SelectedIndex>0,Level=level.SelectedIndex==0?gradingTopics().Select(t=>t.Level).DefaultIfEmpty(0).Max():level.SelectedIndex,
+                Evidence=evidence.SelectedIndex,EvidenceNote=proof.Text.Trim(),Note=summary.Text.Trim(),Plan=plan.Text.Trim()};
+            if(saved.Category.Length==0)saved.Category=BookAdvisor.Category(gradingTopics());
+            saved.RecordChange(existing);
+            return Commit(lib=>{int index=lib.Entries.FindIndex(b=>b.Id==saved.Id);if(index<0)lib.Entries.Add(saved);else lib.Entries[index]=saved;},"已保存至「"+Model.States[saved.State]+"」");
+        };d.Loaded+=(s,e)=>name.Focus();d.ShowDialog();
+    }
+    void ProgressDialog(Entry e){
+        if(e.Total<=0){EditEntry(e.State,e);return;}
+        var d=new FormWindow(this,"更新进度",e.Title,470,360,"保存进度");
+        var field=U.Input(e.Page.ToString(),9);d.Fields.Children.Add(U.FieldBox("当前"+e.Unit+"数  /  总共 "+e.Total+" "+e.Unit,field));
+        var preview=U.T("",14,U.Mint,true);d.Fields.Children.Add(preview);
+        Action refresh=()=>{int v;preview.Text=int.TryParse(field.Text,out v)&&v>=0&&v<=e.Total?"完成 "+Model.Percent((double)v/e.Total)+(v==e.Total?"  ·  将归入已学习":""):"请输入有效进度";};
+        field.TextChanged+=(s,a)=>refresh();refresh();
+        d.Submit=()=>{int at;if(!int.TryParse(field.Text,out at)||at<0||at>e.Total)return d.Fail("当前进度应为 0 到 "+e.Total+" 的整数。");
+            var copy=e.WithProgress(at);return Commit(lib=>lib.Entries[lib.Entries.FindIndex(x=>x.Id==e.Id)]=copy,at==e.Total?"已完成，记录已归入已学习。":"已保存阅读进度");};
+        d.Loaded+=(s,a)=>{field.Focus();field.SelectAll();};field.KeyDown+=(s,a)=>{if(a.Key==Key.Enter){a.Handled=true;if(d.Submit())d.DialogResult=true;}};d.ShowDialog();
+    }
+    void ProgressHistory(Entry entry){
+        var d=new FormWindow(this,"页数更新记录",entry.Title+"  ·  本机当地时间",550,490,"关闭");
+        if(entry.History.Count==0)d.Fields.Children.Add(U.T("尚无带时间的更新记录。下次修改页数时将自动记录。",13,U.Soft));
+        foreach(var log in entry.History.AsEnumerable().Reverse()){
+            string value=log.Total>0?log.Page+" / "+log.Total+" "+log.Unit+"    ·    "+Model.Percent((double)log.Page/log.Total):"未登记总量";
+            d.Fields.Children.Add(U.Margin(U.Card(U.Col(U.T(log.LocalTime,14,U.Aqua,true),U.Margin(U.T(Model.States[log.State]+"    ·    "+value),0,5,0,0)),11),0,0,0,8));
+        }
+        d.ShowDialog();
+    }
+    void NewTopic(){
+        var d=new FormWindow(this,"添加知识点","新知识点将进入知识树、推荐路线与所属维度的能力评估。",650,650);
+        var name=U.Input();var area=U.Select(M.Areas,Array.IndexOf(M.Areas,selectedArea));var branch=U.Input("",40);
+        var level=U.Select(Enumerable.Range(1,5).Select(Difficulty));var task=U.Memo();var needs=new HashSet<string>();var chosen=U.T("可直接开始",12,U.Soft);
+        d.Fields.Children.Add(U.FieldBox("知识点名称",name));d.Fields.Children.Add(U.Parts(U.FieldBox("能力维度",area),U.FieldBox("难度",level)));
+        var branchChoices=U.Select(new[]{"新分支"}.Concat(M.Topics.Where(t=>t.Area==Choice(area)).Select(t=>t.Branch).Distinct()));
+        Action chooseBranch=()=>{if(branchChoices.SelectedIndex>0)branch.Text=Choice(branchChoices);branch.IsEnabled=branchChoices.SelectedIndex==0;};
+        branchChoices.SelectionChanged+=(s,e)=>chooseBranch();area.SelectionChanged+=(s,e)=>{
+            branchChoices.Items.Clear();branchChoices.Items.Add("新分支");foreach(var b in M.Topics.Where(t=>t.Area==Choice(area)).Select(t=>t.Branch).Distinct())branchChoices.Items.Add(b);branchChoices.SelectedIndex=0;branch.Clear();};
+        d.Fields.Children.Add(U.Parts(U.FieldBox("选择分支",branchChoices),U.FieldBox("分支名称",branch)));
+        d.Fields.Children.Add(U.FieldBox("先修知识点",U.Card(U.End(chosen,U.Button("选择先修",()=>{if(PickTopics(d,"选择先修知识点",needs))chosen.Text=needs.Count==0?"可直接开始":U.Join(needs.Select(id=>M.Index[id].Name));})),10,U.Field)));
+        var helpful=new HashSet<string>();var useful=U.T("未指定",12,U.Soft);
+        d.Fields.Children.Add(U.FieldBox("辅助知识（有助于学习）",U.Card(U.End(useful,U.Button("选择辅助知识",()=>{
+            if(PickTopics(d,"选择辅助知识",helpful))useful.Text=helpful.Count==0?"未指定":U.Join(helpful.Select(id=>M.Index[id].Name));})),10,U.Field)));
+        d.Fields.Children.Add(U.FieldBox("验证任务",task));
+        d.Submit=()=>{if(name.Text.Trim()==""||branch.Text.Trim()==""||task.Text.Trim()=="")return d.Fail("请填写知识点名称、分支名称和可检验的任务。");
+            if(M.Topics.Any(t=>t.Area==Choice(area)&&t.Branch==branch.Text.Trim()&&t.Name==name.Text.Trim()))return d.Fail("这个分支已包含同名知识点。");
+            var tnew=new Topic{Id="u"+Guid.NewGuid().ToString("N"),Name=name.Text.Trim(),Area=Choice(area),Branch=branch.Text.Trim(),Level=level.SelectedIndex+1,Outcome=task.Text.Trim(),Needs=M.Topics.Where(t=>needs.Contains(t.Id)).Select(t=>t.Id).ToList()};
+            tnew.Helpful=helpful.Except(needs).ToList();Remember();
+            selectedTopic=tnew.Id;mapArea=tnew.Area;mapBranch=tnew.Branch;treeSearch="";roadTab=0;
+            return Commit(lib=>lib.Extra.Add(tnew),"知识点已纳入知识树与能力评估");};d.ShowDialog();
+    }
+    void CreateProfile(){
+        var d=new FormWindow(this,"创建自定义学科","为这门学科设置 3 至 8 个能力维度，每一项会成为雷达图的一个轴。",560,450,"创建并打开");
+        var name=U.Input("",45);var dims=U.Memo("理论基础，研究方法，实验实践，综合应用",65);
+        d.Fields.Children.Add(U.FieldBox("学科名称",name));d.Fields.Children.Add(U.FieldBox("能力维度（用逗号或换行分隔）",dims));
+        d.Submit=()=>{string title=name.Text.Trim();var a=dims.Text.Split(new[]{',','，','、','\r','\n'},StringSplitOptions.RemoveEmptyEntries).Select(s=>s.Trim()).Where(s=>s!="").Distinct().ToList();
+            if(title==""||profiles.Any(p=>p.M.Data.Name==title))return d.Fail("请填写一个尚未使用的学科名称。");
+            if(a.Count<3||a.Count>8||a.Any(s=>s.Length>12))return d.Fail("请设置 3 至 8 个不同维度，每个名称最多 12 个字符。");
+            var lib=new Library{Name=title,Custom=true,Dimensions=a};var pnew=new Profile{M=new Model(lib),Path=Path.Combine(dataDir,"subject-"+Guid.NewGuid().ToString("N")+".xml")};
+            try{Repository.Save(lib,pnew.Path);}catch(Exception ex){return d.Fail(ex.Message);}profiles.Add(pnew);OpenSubject(pnew,"路线图");return true;};d.ShowDialog();
+    }
+    void Calibrate(string area){
+        var old=M.Data.Measures.FirstOrDefault(v=>v.Area==area);
+        var d=new FormWindow(this,"同题校准",area+"  /  GPT-6.2 Astra",625,590);
+        d.Fields.Children.Add(U.Margin(U.T("使用相同题目、工具、时间预算和评分规则，分别记录你与 Astra 的百分制成绩，并勾选题集实际考查的知识点。",13,U.Soft),0,0,0,15));
+        var members=M.Topics.Where(t=>t.Area==area).Select(t=>t.Id).ToList();
+        var scope=old==null?new HashSet<string>():new HashSet<string>(old.Topics);
+        var scopeText=U.T("",12,U.Soft);Action showScope=()=>scopeText.Text="已选 "+scope.Count+" / "+members.Count+" 项";showScope();
+        d.Fields.Children.Add(U.FieldBox("本次题集的覆盖范围",U.Card(U.End(scopeText,U.Wrap(
+            U.Flat("选择知识点",()=>{if(PickTopics(d,"选择题集实际考查的知识点",scope,false,area))showScope();},U.Aqua),
+            U.Flat("覆盖整个维度",()=>{scope.UnionWith(members);showScope();},U.Aqua))),10,U.Field)));
+        var test=U.Memo(old==null?"":old.Test);var own=U.Input(old==null?"":old.Own.ToString());var reference=U.Input(old==null?"":old.Reference.ToString());
+        d.Fields.Children.Add(U.FieldBox("题集、测评日期与条件",test));d.Fields.Children.Add(U.Parts(U.FieldBox("我的原始成绩",own),U.FieldBox("Astra 原始成绩",reference)));
+        d.Fields.Children.Add(U.T("题集范围内按 min(1, 我的成绩 ÷ Astra 成绩) 折算。其余知识点按学习记录估算。合并时按难度加权，再做 1.6 次幂压缩。",12,U.Muted));
+        if(old!=null)d.Extra.Children.Add(U.Flat("恢复记录估分",()=>{if(Commit(lib=>lib.Measures.RemoveAll(x=>x.Area==area),"已恢复记录估分"))d.DialogResult=true;},U.Gold));
+        d.Submit=()=>{double x,y;if(scope.Count==0)return d.Fail("请选出题集考查的知识点。空维度可先在路线图添加知识点。");
+            if(test.Text.Trim()==""||!double.TryParse(own.Text,out x)||!double.TryParse(reference.Text,out y)||!(x>=0&&x<=100&&y>0&&y<=100))return d.Fail("请填写题集条件及有效百分制成绩，Astra 成绩须大于零。");
+            return Commit(lib=>{lib.Measures.RemoveAll(v=>v.Area==area);lib.Measures.Add(new Measure{Area=area,Test=test.Text.Trim(),Own=x,Reference=y,Topics=members.Where(scope.Contains).ToList()});},"已将 "+scope.Count+" 项知识点纳入同题校准");};d.ShowDialog();
+    }
+    void Sources(){
+        var d=new FormWindow(this,"资料来源与评分口径","内置知识目录  ·  2026 年 12 月版",720,690,"关闭");
+        d.Fields.Children.Add(U.T("知识目录",17,U.Ink,true));d.Fields.Children.Add(U.Margin(U.T("以 CC2020 的计算机工程、计算机科学、网络安全、信息系统、信息技术、软件工程、数据科学七个学科为范围，结合 CS2023 的 17 个知识领域组织主干。每个知识点有一个主维度，可通过先修关系跨维度连接。",13,U.Soft),0,6,0,10));
+        Action<string,string> link=(title,url)=>{var b=U.Flat(title+"   ↗",()=>OpenPath(url),U.Aqua);b.HorizontalAlignment=HorizontalAlignment.Left;d.Fields.Children.Add(b);};
+        link("ACM / IEEE · Computing Curricula 2020","https://www.acm.org/binaries/content/assets/education/curricula-recommendations/cc2020.pdf");
+        link("ACM / IEEE-CS / AAAI · CS2023 知识领域","https://csed.acm.org/knowledge-areas/");
+        link("AAAI · 人工智能研究主题分类","https://aaai.org/conference/aaai/aaai-27/areas-and-topics/");
+        link("Stanford CS336 · 语言模型训练与推理","https://cs336.stanford.edu/");
+        link("Stanford CS329Z · 智能体工程","https://cs329z.stanford.edu/");
+        d.Fields.Children.Add(CoveragePanel(d));
+        d.Fields.Children.Add(U.Margin(U.T("目录为离线快照。可在路线图添加新专题、先修关系和验证任务，新增知识点会自动进入分母。",12,U.Muted),0,7,0,17));
+        d.Fields.Children.Add(U.T("能力估算与满分参照",17,U.Ink,true));d.Fields.Children.Add(U.Margin(U.T(ScoreMethod,13,U.Soft),0,6,0,8));
+        link("OpenAI · GPT-6.2 Astra 模型说明","https://openai.com/index/introducing-gpt-6-2-astra-sol/");
+        d.Fields.Children.Add(U.Margin(U.T("每次保存都会写入本地 XML，上一版保存在同目录的 .bak 文件。",12,U.Muted),0,16,0,0));d.ShowDialog();
+    }
+}
+}

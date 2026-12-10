@@ -1,0 +1,173 @@
+using System;
+using System.IO;
+using System.Linq;
+using System.Collections.Generic;
+using System.Reflection;
+using System.Xml.Serialization;
+using System.Xml;
+
+namespace Orbit {
+public class Topic {
+    public string Id, Area, Branch, Name, Outcome;
+    public int Level;
+    public List<string> Needs = new List<string>();
+    public List<string> Helpful = new List<string>();
+    public override string ToString() { return Name; }
+}
+public class ProgressUpdate {
+    public DateTime Utc;
+    public int Page, Total, State;
+    public string Unit;
+    public string LocalTime { get { return Utc.ToLocalTime().ToString("yyyy-MM-dd HH:mm:ss"); } }
+}
+public class Entry {
+    public string Id = Guid.NewGuid().ToString("N");
+    public string Title="", Kind="书籍", Category="", Note="", Plan="", EvidenceNote="";
+    public int State, Total, Page, Level=1, Evidence;
+    public bool ManualLevel;
+    public bool ManualCategory;
+    public List<string> Topics = new List<string>();
+    public List<ProgressUpdate> History = new List<ProgressUpdate>();
+    public string Unit { get { return Kind=="书籍" ? "页" : Kind=="课程" ? "节" : "项"; } }
+    public double Progress { get { return State==0 ? 0 : Total>0 ? Math.Min(1,(double)Page/Total) : State==2 ? 1 : 0; } }
+    public void RecordChange(Entry previous) {
+        History=previous==null?new List<ProgressUpdate>():new List<ProgressUpdate>(previous.History);
+        if(previous!=null && previous.Page==Page && previous.Total==Total && previous.State==State && previous.Unit==Unit)return;
+        if(State==0 && (previous==null || previous.State==0))return;
+        History.Add(new ProgressUpdate{Utc=DateTime.UtcNow,Page=Page,Total=Total,State=State,Unit=Unit});
+    }
+    public Entry WithProgress(int page) {
+        if(Total<=0||page<0||page>Total)throw new ArgumentOutOfRangeException("page");
+        var copy=(Entry)MemberwiseClone();
+        copy.Page=page;copy.State=page==Total||State==2?2:1;
+        copy.RecordChange(this);
+        return copy;
+    }
+}
+public class Measure {
+    public string Area, Test;
+    public double Own, Reference;
+    public List<string> Topics=new List<string>();
+}
+public class Library {
+    public string Name = "计算机科学与人工智能";
+    public bool Custom;
+    public string FocusTopicId="";
+    public List<string> Dimensions = new List<string>();
+    public List<Entry> Entries = new List<Entry>();
+    public List<Topic> Extra = new List<Topic>();
+    public List<Measure> Measures = new List<Measure>();
+    public Library Copy() {
+        return new Library { Name=Name, Custom=Custom, FocusTopicId=FocusTopicId, Dimensions=new List<string>(Dimensions),
+            Entries=new List<Entry>(Entries), Extra=new List<Topic>(Extra), Measures=new List<Measure>(Measures) };
+    }
+}
+public class Repository {
+    public static readonly string Folder = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),"SCIpower");
+    public static readonly string PathName = Path.Combine(Folder,"library.xml");
+    static readonly XmlSerializer Codec = new XmlSerializer(typeof(Library));
+    public static Library Load(string path) {
+        if(!File.Exists(path)) return new Library();
+        using(var r=XmlReader.Create(path,new XmlReaderSettings{DtdProcessing=DtdProcessing.Prohibit,XmlResolver=null}))
+            return (Library)Codec.Deserialize(r);
+    }
+    public static void Save(Library data,string path) {
+        Directory.CreateDirectory(Path.GetDirectoryName(path));
+        string temp=path+"."+Guid.NewGuid().ToString("N")+".tmp";
+        try {
+            using(var s=new FileStream(temp,FileMode.CreateNew,FileAccess.Write,FileShare.None)){
+                Codec.Serialize(s,data); s.Flush(true);
+            }
+            if(File.Exists(path)) File.Replace(temp,path,path+".bak"); else File.Move(temp,path);
+        } finally { if(File.Exists(temp)) File.Delete(temp); }
+    }
+}
+public class Model {
+    public static readonly string[] States={"未学习","正在学习","已学习"};
+    public static readonly string[] Levels={"待评估","入门","基础","进阶","高级","研究级"};
+    public static readonly string[] Evidence={"阅读记录","闭卷复述","独立解题","项目验证"};
+    public Library Data;
+    public List<Topic> Topics=new List<Topic>();
+    public Dictionary<string,Topic> Index;
+    public string[] Areas;
+    ILookup<string,Entry> links;
+    StudyPlanner planner;
+    public StudyPlanner Planner {get{return planner??(planner=new StudyPlanner(this));}}
+    public Model(Library data) {
+        Data=data; string area="",branch="";
+        if(!data.Custom) using(var r=new StreamReader(Assembly.GetExecutingAssembly().GetManifestResourceStream("curriculum"),System.Text.Encoding.UTF8)) {
+            string line;
+            while((line=r.ReadLine())!=null){
+                if(line.Trim().Length==0)continue;
+                if(line.StartsWith("# ")){var p=line.Substring(2).Split('|');area=p[0];branch=p[1];continue;}
+                var v=line.Split('|');
+                Topics.Add(new Topic{Id=v[0],Area=area,Branch=branch,Name=v[1],Level=int.Parse(v[2]),Outcome=v[4],Needs=v[3].Split(new[]{','},StringSplitOptions.RemoveEmptyEntries).ToList(),Helpful=v.Length>5?v[5].Split(new[]{','},StringSplitOptions.RemoveEmptyEntries).ToList():new List<string>()});
+            }
+        }
+        Topics.AddRange(Data.Extra);
+        Index=Topics.ToDictionary(t=>t.Id);
+        Areas=data.Custom ? data.Dimensions.ToArray() : Topics.Select(t=>t.Area).Distinct().ToArray();
+        links=data.Entries.SelectMany(e=>e.Topics.Distinct().Select(id=>new {id,e})).ToLookup(x=>x.id,x=>x.e);
+        // Earlier whole-dimension measurements did not record a topic list.
+        foreach(var measurement in data.Measures.Where(v=>v.Topics.Count==0))
+            measurement.Topics=Topics.Where(t=>t.Area==measurement.Area).Select(t=>t.Id).ToList();
+    }
+    public IEnumerable<Entry> For(Topic t) {return links[t.Id];}
+    public double Progress(Topic t) { return For(t).Select(e=>e.Progress).DefaultIfEmpty(0).Max(); }
+    public bool Done(Topic t) {return For(t).Any(e=>e.State==2&&e.Progress>=1);}
+    public bool Active(Topic t) {return !Done(t)&&For(t).Any(e=>e.State==1||(e.State==2&&e.Progress>0));}
+    public List<Topic> Missing(Topic t) {return t.Needs.Select(id=>Index[id]).Where(n=>!Done(n)).ToList();}
+    public static string Percent(double v) {return (Math.Floor(Math.Min(1,Math.Max(0,v))*1000+1e-9)/10).ToString("0.#")+"%";}
+    public static string Points(double v) {return v>0&&v<.1?"< 0.1":v>99.9&&v<100?"99.9":v.ToString("0.0");}
+    public string Status(Topic t) {return Done(t)?"已学习":Active(t)?"在学 "+Percent(Progress(t)):For(t).Any()?"已列计划":"待探索";}
+    public List<Topic> Route() {
+        var left=Topics.Where(t=>!Done(t)).ToList();
+        var urgency=left.ToDictionary(t=>t.Id,t=>0);
+        foreach(var goal in left.Where(t=>For(t).Any())) {
+            int rank=Active(goal)?2:1;
+            var pending=new Stack<Topic>();
+            pending.Push(goal);
+            while(pending.Count>0){
+                var t=pending.Pop();
+                if(Done(t)||urgency[t.Id]>=rank)continue;
+                urgency[t.Id]=rank;
+                foreach(string id in t.Needs)pending.Push(Index[id]);
+            }
+        }
+        var incoming=left.ToDictionary(t=>t.Id,t=>Missing(t).Count);
+        var next=left.SelectMany(t=>t.Needs.Select(id=>new {id,t})).ToLookup(x=>x.id,x=>x.t);
+        var ready=left.Where(t=>incoming[t.Id]==0).ToList();
+        var route=new List<Topic>();
+        while(ready.Count>0) {
+            var t=ready.OrderByDescending(n=>Planner.OnFocusPath(n)).ThenByDescending(n=>urgency[n.Id]).ThenByDescending(Active)
+                .ThenByDescending(Progress).ThenByDescending(n=>Planner.Get(n).PlanFit).ThenBy(n=>n.Level)
+                .ThenByDescending(n=>next[n.Id].Count()).ThenBy(n=>n.Id,StringComparer.Ordinal).First();
+            route.Add(t);ready.Remove(t);
+            foreach(var dependent in next[t.Id])if(--incoming[dependent.Id]==0)ready.Add(dependent);
+        }
+        if(route.Count!=left.Count)throw new InvalidDataException("知识点的先修关系存在循环。");
+        return route;
+    }
+    static readonly double[] Weights={0.28,0.43,0.62,0.78};
+    public double Score(string area) {
+        var m=Data.Measures.FirstOrDefault(x=>x.Area==area);
+        return WeightedScore(Topics.Where(t=>t.Area==area),m);
+    }
+    public double Estimate(string area) { return Estimate(Topics.Where(t=>t.Area==area)); }
+    public double Estimate(IEnumerable<Topic> topics) {
+        return WeightedScore(topics,null);
+    }
+    double WeightedScore(IEnumerable<Topic> topics,Measure measurement) {
+        var group=topics.ToList();
+        if(group.Count==0)return 0;
+        var tested=measurement==null?new HashSet<string>():new HashSet<string>(measurement.Topics);
+        double sum=0;
+        foreach(var t in group) {
+            double evidence=tested.Contains(t.Id)?Math.Min(1,measurement.Own/measurement.Reference):
+                For(t).Select(e=>e.Progress*Weights[e.Evidence]*(e.State==1?0.65:1)).DefaultIfEmpty(0).Max();
+            sum+=t.Level*evidence;
+        }
+        return 100*Math.Pow(sum/group.Sum(t=>t.Level),1.6);
+    }
+}
+}
