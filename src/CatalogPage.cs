@@ -16,48 +16,56 @@ internal sealed class CatalogFilter {
 }
 internal partial class MainWindow {
     CatalogFilter catalogView=new CatalogFilter();
-    FrontierSnapshot bulletin=new FrontierSnapshot(),pendingBulletin;
-    List<Topic> frontierTopics=new List<Topic>();
-    bool fetching,closed;
-    string feedProblem;
+    bool closed;
     Action refreshFeedLabel;
     DispatcherTimer feedTimer;
     void ResetCatalog(){catalogView=new CatalogFilter();}
-    string FeedPath {get{return Path.Combine(dataDir,"frontier.xml");}}
     void InitializeFrontier(bool autoRefresh){
-        bulletin=Frontier.Load(FeedPath);SetFrontierModel(bulletin);
+        foreach(var p in profiles.Where(item=>!item.M.Data.Custom)){
+            p.FeedPath=Path.Combine(dataDir,p.M.Data.IsMath?"mathematics-frontier.xml":"frontier.xml");
+            p.Bulletin=Frontier.Load(p.FeedPath);
+            if(p.Bulletin.Items.Count>0)SetFrontierModel(p);
+        }
         feedTimer=new DispatcherTimer{Interval=TimeSpan.FromMinutes(15)};
-        feedTimer.Tick+=async(s,e)=>await RefreshFrontier(false);
-        if(autoRefresh)Loaded+=async(s,e)=>{feedTimer.Start();await RefreshFrontier(false);};
+        feedTimer.Tick+=async(s,e)=>await RefreshSubjects(false);
+        if(autoRefresh)Loaded+=async(s,e)=>{feedTimer.Start();await RefreshSubjects(true);};
         Activated+=(s,e)=>Dispatcher.BeginInvoke(DispatcherPriority.Background,new Action(ApplyPendingFrontier));
         Closed+=(s,e)=>{closed=true;feedTimer.Stop();};
     }
-    void SetFrontierModel(FrontierSnapshot next){
-        var primary=profiles[0];
-        frontierTopics=Frontier.Topics(next,primary.M).ToList();
-        primary.M=new Model(primary.M.Data,frontierTopics);
+    async Task RefreshSubjects(bool startup){
+        foreach(var p in profiles.Where(item=>!item.M.Data.Custom).ToList()){
+            if(startup&&DateTime.UtcNow-p.Bulletin.CheckedUtc<feedTimer.Interval)continue;
+            await RefreshFrontier(p);
+        }
+    }
+    static void SetFrontierModel(Profile p){
+        p.Readings=Frontier.Topics(p.Bulletin,p.M).ToList();
+        p.M=new Model(p.M.Data,p.Readings);
     }
     void ApplyPendingFrontier(){
-        if(closed||pendingBulletin==null||OwnedWindows.OfType<Window>().Any(w=>w.IsVisible))return;
-        var next=pendingBulletin;pendingBulletin=null;
-        bool changed=!bulletin.Items.Select(Fingerprint).SequenceEqual(next.Items.Select(Fingerprint));
-        bulletin=next;
-        if(changed){
-            SetFrontierModel(next);
-            if(page=="模板库"||!M.Data.Custom && (page=="路线图"||page=="知识点"||page=="能力评估"||page=="未学习"&&poolMode))Render();
+        if(closed||OwnedWindows.OfType<Window>().Any(w=>w.IsVisible))return;
+        bool redraw=false;
+        foreach(var p in profiles.Where(item=>item.Pending!=null)){
+            var next=p.Pending;p.Pending=null;
+            bool changed=!p.Bulletin.Items.Select(Fingerprint).SequenceEqual(next.Items.Select(Fingerprint));
+            p.Bulletin=next;
+            if(!changed)continue;
+            SetFrontierModel(p);
+            if(subject==p&&(page=="路线图"||page=="知识点"||page=="能力评估"||page=="未学习"&&poolMode))redraw=true;
         }
+        if(redraw)Render();
         if(refreshFeedLabel!=null)refreshFeedLabel();
     }
     static string Fingerprint(Paper p){return p.Number+"|"+p.Version+"|"+p.Title+"|"+p.Category+"|"+p.DateUtc.Ticks;}
-    async Task RefreshFrontier(bool manual){
-        if(closed||fetching||!manual&&DateTime.UtcNow-bulletin.CheckedUtc<TimeSpan.FromMinutes(15))return;
-        fetching=true;feedProblem=null;if(refreshFeedLabel!=null)refreshFeedLabel();
+    async Task RefreshFrontier(Profile p){
+        if(closed||p.Fetching||p.M.Data.Custom)return;
+        p.Fetching=true;p.FeedProblem=null;if(subject==p&&refreshFeedLabel!=null)refreshFeedLabel();
         try{
-            var next=await Frontier.Fetch(bulletin);
+            var next=await Frontier.Fetch(p.Bulletin,p.M.Data.Curriculum);
             if(closed)return;
-            Frontier.Save(FeedPath,next);pendingBulletin=next;ApplyPendingFrontier();
-        }catch(Exception ex){feedProblem=ex.GetBaseException().Message;}
-        finally{fetching=false;if(!closed&&refreshFeedLabel!=null)refreshFeedLabel();}
+            Frontier.Save(p.FeedPath,next);p.Pending=next;ApplyPendingFrontier();
+        }catch(Exception ex){p.FeedProblem=ex.GetBaseException().Message;}
+        finally{p.Fetching=false;if(!closed&&subject==p&&refreshFeedLabel!=null)refreshFeedLabel();}
     }
     void CatalogPage(){
         Heading("知识点","按专业维度、研修阶段和难度查看知识点，打开条目可核对先修和验证任务。",U.Button("添加知识点",NewTopic,true,"\uE710"));
@@ -66,12 +74,14 @@ internal partial class MainWindow {
             var all=Switch("全部知识点",!f.PapersOnly,()=>{f.PapersOnly=false;f.Page=0;Render();});
             var papers=Switch("前沿研读",f.PapersOnly,()=>{f.PapersOnly=true;f.Stage="";f.Order="最近公告优先";f.Page=0;Render();});
             var status=U.T("",12,U.Muted);
-            var sync=U.Flat("刷新前沿",async()=>await RefreshFrontier(true),U.Aqua);
+            var profile=subject;
+            var sync=U.Flat("刷新前沿",async()=>await RefreshFrontier(profile),U.Aqua);
             refreshFeedLabel=()=>{
-                sync.IsEnabled=!fetching;
+                var bulletin=profile.Bulletin;
+                sync.IsEnabled=!profile.Fetching;
                 string last=bulletin.CheckedUtc==default(DateTime)?"尚无同步记录":"上次检查 "+bulletin.CheckedUtc.ToLocalTime().ToString("MM-dd HH:mm");
-                status.Text=(fetching?"正在检查 arXiv 公告…":feedProblem!=null?"同步失败，已保留本地目录":"arXiv 自动更新 · 每 15 分钟检查")+"    "+last;
-                status.ToolTip=feedProblem??(bulletin.BulletinUtc==default(DateTime)?"首次联网后载入论文":"来源公告 "+bulletin.BulletinUtc.ToLocalTime().ToString("yyyy-MM-dd HH:mm"));
+                status.Text=(profile.Fetching?"正在检查 arXiv 公告…":profile.FeedProblem!=null?"同步失败，已保留本地目录":"arXiv 自动更新 · 每 15 分钟检查")+"    "+last;
+                status.ToolTip=profile.FeedProblem??(bulletin.BulletinUtc==default(DateTime)?"首次联网后载入论文":"来源公告 "+bulletin.BulletinUtc.ToLocalTime().ToString("yyyy-MM-dd HH:mm"));
             };refreshFeedLabel();
             body.Children.Add(U.Margin(U.Wrap(all,papers,U.Margin(sync,4,0,8,0),status),0,0,0,13));
         }

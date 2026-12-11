@@ -1,8 +1,13 @@
 # SCIpower · Orbit Atlas
 
-[中文版](README.md) · [Download for Windows](https://github.com/StarlitPupils/SCIpower/releases/latest) · [v1.0.2 release notes](releases/v1.0.2.md)
+[中文版](README.md) · [Download for Windows](https://github.com/StarlitPupils/SCIpower/releases/latest) · [v1.1.0 release notes](releases/v1.1.0.md)
 
-Orbit Atlas is a local-first Windows desktop study planner with a Chinese interface. Its Computer Science and Artificial Intelligence template spans 8 dimensions, 55 branches and 306 topics, each with a task for checking understanding. You can also create a subject with your own dimensions.
+Orbit Atlas is a local-first Windows study planner with a Chinese interface. Both built-in subjects have six sections for completed, planned and active studies, a roadmap, assessment and a topic catalog. You can also create custom subjects.
+
+| Subject | Dimensions | Branches | Offline topics | Undergraduate | Master's | Doctoral | Postdoctoral |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Computer Science and Artificial Intelligence | 8 | 55 | 306 | 126 | 125 | 39 | 16 |
+| Mathematics | 8 | 57 | 342 | 118 | 146 | 50 | 28 |
 
 ## Get started
 
@@ -13,6 +18,12 @@ Orbit Atlas is a local-first Windows desktop study planner with a Chinese interf
 5. In Mind Map, drill into areas, branches and topics. The map redistributes nodes across the available width and height when the window is resized or restored. The map toolbar has its own Back button for retracing searches and cross-branch visits. Fit to Window brings the whole current neighborhood into view.
 6. Knowledge Points, the sixth subject module, includes planned, active and completed topics. Filter by area and study stage, sort difficulty in either direction or sort by prerequisite depth. The filtered list can be exported.
 
+## Start with Mathematics
+
+Select 数学 in the template library. Its eight dimensions cover foundations and logic, algebra and representation theory, number theory and arithmetic geometry, analysis and differential equations, geometry and topology, probability and statistics, discrete mathematics and optimization, and computational and applied mathematics. The branch index under 来源与评分口径 opens the corresponding mind map.
+
+Try adding *Linear Algebra* to the active shelf. Review the suggested topics and keep only the chapters you studied. Open the algebra and representation theory axis to compare linear algebra, group theory and field theory. Set Galois correspondence as a goal to see which prerequisites you still need, including splitting fields and quotient groups.
+
 ## Horizontal routes and completion
 
 The first column holds topics with no required prerequisites. Each subsequent topic sits one column beyond its deepest required parent. Solid lines show requirements and dashed lines show helpful links, including links between parallel fields. The overview highlights representative connections between neighboring columns and within a layer. Hover or focus a group to reveal its enabled connections, then open it to inspect the actual topics.
@@ -21,9 +32,17 @@ A node lights up once it and all of its required ancestors have been completed. 
 
 ## Curriculum stages and research updates
 
-The offline catalog contains 126 undergraduate, 125 master's, 39 doctoral and 16 postdoctoral research topics. All eight dimensions cover all four stages. For example, the spectral graph track links graph Laplacians, sparsification and streaming lower bounds to cross-distribution validation. Postdoctoral tasks emphasize independent replication, external validation and the limits of a result. The stage assignments are study guidance developed for this app. [CS2023 curricular framework](https://csed.acm.org/) · [CMU doctoral research areas](https://www.cs.cmu.edu/education/phd/) · [Stanford CS336](https://cs336.stanford.edu/)
+Each dimension in both subjects covers all four stages. Every topic has a task to check understanding. Postdoctoral tasks emphasize independent replication and the limits of a result. Stage, difficulty and prerequisite assignments are study guidance developed for this app. They do not certify academic qualifications.
 
-The app checks public arXiv announcements on startup when the local cache is at least 15 minutes old, and every 15 minutes while running. You can refresh manually in Knowledge Points → Research Reading. Eight categories cover algorithms, computer architecture, distributed computing, languages, databases, machine learning, logic and HCI. The cache keeps up to six recent titles per primary category, deduplicates arXiv IDs and prefers newer versions. Updates follow the publisher's announcement batches. Each preprint becomes a research-reading topic in the map, route, recommendations and assessment, with an announcement date, source link, domain prerequisite and research-methods task. L5 describes the study and verification task. Readers can check claims against the cited preprint and later publications. [arXiv feed documentation](https://info.arxiv.org/help/rss.html)
+- Computing draws on [CS2023](https://csed.acm.org/), [CMU doctoral research areas](https://www.cs.cmu.edu/education/phd/) and [Stanford CS336](https://cs336.stanford.edu/).
+- Mathematics draws on [MSC2020](https://msc2020.org/), [MIT Course 18](https://math.mit.edu/academics/undergrad/major/course18/index.html) and [MIT mathematics doctoral qualifying exams](https://math.mit.edu/academics/grad/phd/timeline/quals.html).
+
+Orbit Atlas checks both arXiv caches at startup and every 15 minutes while running. Manually refresh the current subject in Knowledge Points → Research Reading. Each feed keeps up to six recent papers per [primary category](https://arxiv.org/category_taxonomy), deduplicates arXiv IDs and prefers newer versions.
+
+- Computing covers algorithms, architecture, distributed computing, programming languages, databases, machine learning, logic and human-computer interaction.
+- Mathematics covers logic, representation theory, number theory, classical analysis and ODEs, differential geometry, probability, combinatorics and numerical analysis.
+
+Updates follow [arXiv announcement batches](https://info.arxiv.org/help/rss.html). Each preprint becomes a research-reading topic in the map, route, recommendations and assessment, with a date, link, prerequisites and a verification task. L5 describes the task's difficulty. Check claims against the cited preprint and subsequent publications.
 
 ## Reading records
 
@@ -33,7 +52,7 @@ Changes to page, total, unit or shelf are timestamped. Each history entry preser
 
 ## How directions are ranked
 
-The built-in catalog has 599 required edges and 178 helpful links. The full route follows a topological order over required edges. Helpful background contributes to the ranking without blocking a topic.
+Computing has 599 required and 178 helpful links. Mathematics has 803 required and 335 helpful links. Both use the same algorithm with separate learning histories. The full route follows a topological order over required edges. Helpful background contributes to the ranking without blocking a topic.
 
 | Baseline factor | Weight | Evidence |
 | --- | ---: | --- |
@@ -63,7 +82,9 @@ Click a branch axis to open its mind map or select its detail row to visit the f
 
 Books, notes, progress history, chosen goals and assessment results are stored under `%LOCALAPPDATA%\SCIpower`. Each subsequent save retains the previous XML version as a `.bak` file. Charts are exported to the `星序图表` folder in Windows Pictures. To move records to another computer, exit the app and copy the entire study-data directory.
 
-The research feed is cached separately in `frontier.xml`. Offline sessions use the last successful result. A paper linked to a record, goal, custom topic or calibration is also preserved in the local study file. Feed requests use a fixed public URL and carry no learning records. The manual software update check requests public release metadata from this project's GitHub Releases API. To update, exit the existing application and replace the executable with the new release. The new version opens the same local records.
+Computing keeps its original `library.xml`. Mathematics creates `mathematics.xml` on first save. Each custom subject retains its `subject-*.xml` file. A pre-existing custom subject named 数学 appears as 数学（自定义） and stays separate. Return to 模板库 to switch subjects.
+
+The two feeds use `frontier.xml` and `mathematics-frontier.xml` respectively. Offline sessions use the last successful result. A paper linked to a record, goal, custom topic or calibration is also preserved in the local study file. Feed requests use fixed public URLs and carry no learning records. The manual software update check requests public release metadata from this project's GitHub Releases API. To update, exit the existing application and replace the executable with the new release. The new version opens the same local records.
 
 ## Build and package
 

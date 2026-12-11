@@ -16,8 +16,9 @@ internal sealed class OrbitMark : FrameworkElement {
         dc.DrawEllipse(U.B(U.Mint),null,new Point(20,20),3,3);dc.Pop();
     }
 }
-// Orthographic projection of a triangulated, softly deformed sphere.
+// Subject emblems share an orbital grid and the animated scan path.
 internal sealed class AtlasArt : FrameworkElement {
+    public bool Mathematics;
     struct Vertex {public Point P; public double Depth;}
     const double Tau=2*Math.PI;
     static Vertex Project(double lat,double lon,double radius,double x,double y) {
@@ -46,6 +47,9 @@ internal sealed class AtlasArt : FrameworkElement {
         Ring(dc,x,y,r*1.68,r*.54,-24,P(136,89,221,237,.85));
         Ring(dc,x,y,r*1.54,r*.71,28,P(90,87,173,209,.7));
         Ring(dc,x,y,r*1.22,r*1.15,-8,grid);
+        if(Mathematics){
+            DrawMobius(dc,x,y,r*.91);dc.Pop();return;
+        }
         dc.DrawEllipse(new RadialGradientBrush(Color.FromRgb(20,85,105),Color.FromRgb(11,45,62)),new Pen(U.B("#4F7D85"),.8),new Point(x,y),r*.99,r*.99);
         const int rings=24,cols=60;
         var points=new Vertex[rings+1,cols];
@@ -74,6 +78,27 @@ internal sealed class AtlasArt : FrameworkElement {
         var tick=P(125,100,175,202,.75);
         for(int i=0;i<83;i++){double a=i*Tau/100+1;
             dc.DrawLine(tick,new Point(x+Math.Cos(a)*r*1.29,y+Math.Sin(a)*r*1.29),new Point(x+Math.Cos(a)*r*(i%5==0?1.34:1.31),y+Math.Sin(a)*r*(i%5==0?1.34:1.31)));}
+        dc.Pop();
+    }
+    // Project a single half-twisted strip. Draw the rear cross sections first.
+    static void DrawMobius(DrawingContext dc,double x,double y,double r){
+        dc.PushTransform(new RotateTransform(24,x,y));
+        Func<double,double,Point> point=(t,v)=>{
+            double rho=1+v*Math.Cos(t/2);
+            return new Point(x+r*rho*Math.Cos(t),y+r*(.58*rho*Math.Sin(t)+.815*v*Math.Sin(t/2)));
+        };
+        const int slices=144;
+        foreach(int i in Enumerable.Range(0,slices).OrderBy(k=>Math.Sin(k*Tau/slices))){
+            double t=i*Tau/slices,next=(i+1)*Tau/slices,light=.5+.5*Math.Sin(t);
+            var line=P((byte)(75+100*light),84,222,223,.72);
+            var rim=P((byte)(150+100*light),133,255,237,1.55);
+            dc.DrawLine(line,point(t,-.38),point(t,.38));
+            for(int j=-6;j<=6;j++){
+                double v=.38*j/6;
+                dc.DrawLine(Math.Abs(j)==6?rim:line,point(t,v),point(next,v));
+            }
+            if(i%24==0)dc.DrawEllipse(U.B("#C2FFFA"),null,point(t,.38),2.5,2.5);
+        }
         dc.Pop();
     }
 }

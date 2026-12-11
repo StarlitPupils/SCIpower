@@ -27,20 +27,33 @@ internal partial class MainWindow {
             "PEAI · 人工智能哲学与伦理|ethic,fair,align","PRS · 规划、路径与调度|plan,galg,sched","ROB · 智能机器人|robot,slam,embodied",
             "RU · 不确定性推理|pgm,bayes,prob","SO · 搜索与优化|search,heur,evol"}
     };
-    FrameworkElement CoveragePanel(FormWindow dialog){
-        var catalog=profiles[0].M;
-        var frameworks=U.Select(new[]{"CC2020 · 7 个计算学科","CS2023 · 17 个知识领域","AAAI-27 · 17 个研究方向"});
+    FrameworkElement CoveragePanel(FormWindow dialog,Profile profile){
+        var catalog=profile.M;
+        bool math=catalog.Data.IsMath;
+        var frameworks=U.Select(math?catalog.Areas:new[]{"CC2020 · 7 个计算学科","CS2023 · 17 个知识领域","AAAI-27 · 17 个研究方向"});
         var rows=U.Col();var content=U.Col(frameworks,rows);content.Visibility=Visibility.Collapsed;
         Action rebuild=()=>{
             rows.Children.Clear();
-            foreach(string item in Coverage[frameworks.SelectedIndex]){
-                var cells=item.Split('|');var topics=cells[1].Split(',').Select(id=>catalog.Index[id]).ToList();var first=topics[0];
-                var label=U.Col(U.T(cells[0],13,U.Ink,true),U.Margin(U.T(U.Join(topics.Select(t=>t.Name)),12,U.Soft),0,3,0,0));
-                var go=U.Flat("定位  →",()=>{dialog.DialogResult=true;Remember();subject=profiles[0];mapArea=first.Area;mapBranch=first.Branch;selectedTopic=first.Id;roadTab=0;NavigateCore("路线图");},U.Aqua);
+            Action<string,Topic[]> row=(name,topics)=>{
+                var first=topics[0];
+                var label=U.Col(U.T(name,13,U.Ink,true),U.Margin(U.T(U.Join(topics.Select(t=>t.Name)),12,U.Soft),0,3,0,0));
+                var go=U.Flat("定位  →",()=>{
+                    dialog.DialogResult=true;
+                    if(page=="模板库")OpenSubject(profile,"路线图",first);
+                    else FocusTopic(first);
+                },U.Aqua);
                 rows.Children.Add(U.Margin(U.End(label,go),0,7,0,7));rows.Children.Add(U.Line());
-            }};
+            };
+            if(math){
+                string area=catalog.Areas[frameworks.SelectedIndex];
+                foreach(var branch in catalog.Topics.Where(t=>t.Area==area&&t.Id.StartsWith("m_")).GroupBy(t=>t.Branch))
+                    row(branch.Key,branch.ToArray());
+            }else foreach(string item in Coverage[frameworks.SelectedIndex]){
+                var cells=item.Split('|');row(cells[0],cells[1].Split(',').Select(id=>catalog.Index[id]).ToArray());
+            }
+        };
         frameworks.SelectionChanged+=(s,e)=>rebuild();rebuild();
-        var toggle=U.Button("查看领域覆盖索引",()=>content.Visibility=content.Visibility==Visibility.Visible?Visibility.Collapsed:Visibility.Visible);
+        var toggle=U.Button(math?"查看数学分支索引":"查看领域覆盖索引",()=>content.Visibility=content.Visibility==Visibility.Visible?Visibility.Collapsed:Visibility.Visible);
         toggle.HorizontalAlignment=HorizontalAlignment.Left;
         return U.Col(U.Margin(toggle,0,4,0,8),content);
     }

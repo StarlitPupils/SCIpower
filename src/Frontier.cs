@@ -23,11 +23,17 @@ public sealed class FrontierSnapshot {
 }
 public static class Frontier {
     const int PerCategory=6;
-    const string Feed="https://rss.arxiv.org/rss/cs.DS+cs.AR+cs.DC+cs.PL+cs.DB+cs.LG+cs.LO+cs.HC";
     static readonly Dictionary<string,string> Anchors=new Dictionary<string,string>{
         {"cs.DS","alg"},{"cs.AR","cpu"},{"cs.DC","par"},{"cs.PL","types"},
         {"cs.DB","sql"},{"cs.LG","ml"},{"cs.LO","logic"},{"cs.HC","ux"}
     };
+    static readonly Dictionary<string,string> MathAnchors=new Dictionary<string,string>{
+        {"math.LO","m_syntax"},{"math.RT","m_rep"},{"math.NT","m_prime"},{"math.CA","m_series"},
+        {"math.DG","m_manifold"},{"math.PR","m_probmeasure"},{"math.CO","m_count"},{"math.NA","m_conditioning"}
+    };
+    static Dictionary<string,string> Categories(CurriculumKind kind){
+        return kind==CurriculumKind.Mathematics?MathAnchors:Anchors;
+    }
     static readonly Regex Number=new Regex(@"^\d{4}\.\d{4,5}$",RegexOptions.CultureInvariant);
     static readonly Regex ArxivGuid=new Regex(@"^oai:arXiv\.org:(\d{4}\.\d{4,5})(?:v(\d+))?$",RegexOptions.IgnoreCase|RegexOptions.CultureInvariant);
     static readonly XmlSerializer Serializer=new XmlSerializer(typeof(FrontierSnapshot));
@@ -36,26 +42,30 @@ public static class Frontier {
         return t.PaperId!=null&&Number.IsMatch(t.PaperId)?"https://arxiv.org/abs/"+t.PaperId+(t.Revision>0?"v"+t.Revision:""):null;
     }
     public static IEnumerable<Topic> Topics(FrontierSnapshot snapshot,Model core){
+        if(core.Data.Custom)yield break;
+        var anchors=Categories(core.Data.Curriculum);
         foreach(var paper in snapshot.Items){
-            string anchor; if(!Anchors.TryGetValue(paper.Category,out anchor)||!Number.IsMatch(paper.Number??""))continue;
+            string anchor; if(!anchors.TryGetValue(paper.Category,out anchor)||!Number.IsMatch(paper.Number??""))continue;
             if(paper.Category=="cs.LO"&&Regex.IsMatch(paper.Title,@"model check|temporal logic|formal verification",RegexOptions.IgnoreCase))anchor="temporal";
             Topic basis;if(!core.Index.TryGetValue(anchor,out basis))continue;
             yield return new Topic{Id="arxiv-"+paper.Number,PaperId=paper.Number,Revision=paper.Version,Name=paper.Title,
                 Announced=paper.DateUtc.ToString("yyyy-MM-dd",CultureInfo.InvariantCulture),Area=basis.Area,Branch="前沿研读 · "+paper.Category,
-                Level=5,Stage="研究选读",Needs=new List<string>{basis.Id,"research"},
-                Outcome="对照原文记录研究问题、关键假设、证据和局限，核对一项推导或公开评测，并标明所读版本。"};
+                Level=5,Stage="研究选读",Needs=new List<string>{basis.Id,core.Data.IsMath?"m_research":"research"},
+                Outcome=core.Data.IsMath?"写明主结论和适用条件，重建一个关键引理的证明或复算一个数值例子，核对边界情形并标注论文版本。":
+                    "对照原文记录研究问题、关键假设、证据和局限，核对一项推导或公开评测，并标明所读版本。"};
         }
     }
-    public static FrontierSnapshot Parse(Stream stream,FrontierSnapshot previous,DateTime now){
+    public static FrontierSnapshot Parse(Stream stream,FrontierSnapshot previous,DateTime now,CurriculumKind kind=CurriculumKind.Computing){
         XElement channel;
         using(var reader=XmlReader.Create(stream,Settings()))channel=XDocument.Load(reader).Root.Element("channel");
         if(channel==null || channel.Element("lastBuildDate")==null)throw new InvalidDataException("未收到 arXiv 公告。");
         var stamp=Utc((string)channel.Element("lastBuildDate"));
-        var items=new List<Paper>(previous.Items);
+        var anchors=Categories(kind);
+        var items=previous.Items.Where(p=>anchors.ContainsKey(p.Category)).ToList();
         foreach(var item in channel.Elements("item")){
             var key=ArxivGuid.Match((string)item.Element("guid")??"");
             string category=(string)item.Elements("category").FirstOrDefault(),title=Regex.Replace((string)item.Element("title")??"",@"\s+"," ").Trim();
-            if(!key.Success||title.Length==0||category==null||!Anchors.ContainsKey(category))continue;
+            if(!key.Success||title.Length==0||category==null||!anchors.ContainsKey(category))continue;
             int version;int.TryParse(key.Groups[2].Value,out version);
             items.Add(new Paper{Number=key.Groups[1].Value,Version=version,Title=title.Length>450?title.Substring(0,449)+"…":title,
                 Category=category,DateUtc=Utc((string)item.Element("pubDate")??(string)channel.Element("lastBuildDate"))});
@@ -68,14 +78,15 @@ public static class Frontier {
     static DateTime Utc(string value){
         return DateTimeOffset.Parse(value,CultureInfo.InvariantCulture,DateTimeStyles.AllowWhiteSpaces).UtcDateTime;
     }
-    public static async Task<FrontierSnapshot> Fetch(FrontierSnapshot previous){
+    public static async Task<FrontierSnapshot> Fetch(FrontierSnapshot previous,CurriculumKind kind=CurriculumKind.Computing){
+        string feed="https://rss.arxiv.org/rss/"+string.Join("+",Categories(kind).Keys);
         ServicePointManager.SecurityProtocol|=SecurityProtocolType.Tls12;
         using(var handler=new HttpClientHandler{AutomaticDecompression=DecompressionMethods.GZip|DecompressionMethods.Deflate})
         using(var client=new HttpClient(handler){Timeout=TimeSpan.FromSeconds(25),MaxResponseContentBufferSize=16000000}){
             client.DefaultRequestHeaders.UserAgent.ParseAdd("SCIpower/"+ReleaseInfo.Current.ToString(3));
-            using(var response=await client.GetAsync(Feed).ConfigureAwait(false)){
+            using(var response=await client.GetAsync(feed).ConfigureAwait(false)){
                 response.EnsureSuccessStatusCode();
-                using(var data=await response.Content.ReadAsStreamAsync().ConfigureAwait(false))return Parse(data,previous,DateTime.UtcNow);
+                using(var data=await response.Content.ReadAsStreamAsync().ConfigureAwait(false))return Parse(data,previous,DateTime.UtcNow,kind);
             }
         }
     }

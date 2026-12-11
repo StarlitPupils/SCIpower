@@ -1,0 +1,399 @@
+# 数学基础与逻辑|集合、映射与证明
+m_set|集合运算与笛卡尔积|1||用元素法证明德摩根律，写出两个有限集合的直积。||本科
+m_logic|命题逻辑与量词|1||否定一个含交替量词的命题，并给出反例或见证。|m_reading|本科
+m_proof|直接证明、反证与归纳|1|m_logic|分别用归纳法和反证法证明两个整数命题，标出归纳假设。|m_set,m_reading|本科
+m_map|函数、像与原像|2|m_set,m_logic|证明原像保持交集，构造像不保持交集的例子。|m_reading|本科
+m_relation|等价关系与商集|2|m_set,m_proof|从等价关系构造划分，再由划分恢复该关系。|m_map|本科
+m_card|可数性与对角论证|3|m_map,m_proof|证明有理数可数，写出实数不可数的对角论证。|m_relation,m_integers|本科
+# 数学基础与逻辑|序结构与公理集合论
+m_order|偏序、良序与哈斯图|2|m_relation,m_map|画出整除偏序，区分极大元与最大元。|m_graph|本科
+m_lattice|格与布尔代数|3|m_order,m_proof|检验分配律，构造一个非分配格并指出失效的等式。||本科
+m_ordinal|序数与超限归纳|3|m_order,m_card|用序数递归解释加法为何不满足交换律。||硕士
+m_choice|选择公理与佐恩引理|4|m_ordinal,m_map|核对链上界条件，证明任意向量空间有基。|m_linear|硕士
+m_zfc|公理集合论与累积分层|4|m_ordinal,m_logic|区分分离与替代公理，并定位一个对象所在的累积层。|m_choice|硕士
+m_forcing|力迫与独立性|5|m_zfc,m_models|在可数传递模型的假设下分析添加一个 Cohen 实数的稠密集论证。||博士
+# 数学基础与逻辑|一阶逻辑与模型论
+m_syntax|一阶语言与满足关系|2|m_logic,m_map|将群公理写成一阶公式，比较两个结构中同一公式的真值。|m_group|本科
+m_deduct|自然演绎与可靠性|3|m_syntax,m_proof|给出含量词的自然演绎树，检查变量限制并验证可靠性。|m_writing|本科
+m_compact|完备性与紧致性|4|m_deduct,m_card|从完备性推出紧致性，并借此构造非标准算术模型。|m_order|硕士
+m_models|初等等价与模型扩张|4|m_compact,m_relation|用往返法比较两个可数稠密无端点线性序。|m_order,m_group|硕士
+m_eliminate|量词消去与可定义集|5|m_models,m_poly|在代数闭域实例中消去一个存在量词，说明参数的作用。|m_field|博士
+m_stability|稳定性与模型分类边界|5|m_eliminate,m_ordinal,m_research|比较两个理论的类型空间，复核一条稳定性判据并检验放宽条件后的反例。|m_zfc|博士后研究
+# 数学基础与逻辑|可计算性与证明论
+m_recursive|递归函数与计算模型|3|m_proof,m_map|构造原始递归函数表达加法和乘法，说明求值终止性。|m_integers|本科
+m_decide|可判定性与归约|3|m_recursive,m_card|用对角法证明停机问题不可判定，说明归约方向。||本科
+m_godel|算术化与不完备性|4|m_deduct,m_recursive|解释公式编码和对角引理怎样产生自指句，列出定理所需条件。|m_decide|硕士
+m_cut|相继式演算与切消去|4|m_deduct,m_proof|消去命题推导中的一次切规则，跟踪证明长度变化。|m_recursive|硕士
+m_reverse|逆向数学与子系统|5|m_godel,m_ordinal|在选定的二阶算术子系统中梳理一个分析定理所需的公理。|m_cut,m_models|博士
+m_prooftheory|证明强度与序数分析|5|m_cut,m_ordinal,m_research|交叉核对两套归纳原理的序数界，分离已证等价与待证方向。|m_reverse|博士后研究
+# 数学基础与逻辑|范畴与结构
+m_cat|范畴、对象与态射|3|m_map,m_proof|分别在集合与向量空间中验证复合律和恒等律。|m_relation,m_group|本科
+m_functor|函子与自然变换|3|m_cat,m_linear|检验双对偶映射的自然性，说明有限维假设用于何处。||硕士
+m_yoneda|表示函子与米田引理|4|m_functor,m_map|从恒等态射恢复自然变换并证明两项构造互逆。|m_group|硕士
+m_limitcat|极限、余极限与泛性质|4|m_functor,m_relation|构造集合中的拉回和推出，并证明泛性质。|m_productspace|硕士
+m_adjoint|伴随与单子|4|m_yoneda,m_limitcat|由自由群与遗忘函子的伴随写出单位、余单位和三角恒等式。|m_group,m_quotient|硕士
+m_topos|层范畴与拓扑斯|5|m_adjoint,m_lattice,m_sheaf|在一个小站点上描述层化与子对象分类器的作用。|m_zfc|博士
+# 数学基础与逻辑|类型论与形式化数学
+m_lambda|λ 演算与代换|3|m_syntax,m_recursive|进行避免变量捕获的代换，比较两条归约路径。||本科
+m_types|简单类型与命题对应|3|m_lambda,m_deduct|为蕴含和合取构造证明项并检查类型推导。|m_cat|硕士
+m_dependent|依赖类型与归纳族|4|m_types,m_proof|用带长度指标的向量表达拼接，写出结果类型。|m_functor|硕士
+m_formal|交互证明与定理形式化|4|m_dependent,m_recursive|在证明助手中形式化一个有限求和恒等式，列出依赖的引理。|m_writing|硕士
+m_hott|同伦类型论与等价|5|m_dependent,m_homotopy|用路径归纳推导路径复合的单位律，区分命题相等与定义相等。|m_cat,m_forms|博士
+m_prooflib|形式化库的跨系统复核|5|m_formal,m_research,m_functor|用两种证明表示复核同一引理，对齐定义并记录公理依赖差异。|m_adjoint|博士后研究
+# 数学基础与逻辑|数学史、教育与研究方法
+m_reading|数学符号与定义阅读|1||将一段符号化定义改写为自然语言，给出正例和反例。||本科
+m_history|数学史与概念演变|2|m_proof,m_reading|对照两种时期的极限表述，辨认严谨化过程中补充的假设。|m_functions|本科
+m_writing|数学写作与推导审校|2|m_proof,m_reading|重写一段省略步骤的证明，逐行标出所用定义与引理。||本科
+m_education|数学教育与概念诊断|3|m_writing,m_history|围绕同一误解设计诊断题，说明不同回答反映的推理路径。|m_sample|硕士
+m_research|数学文献研读与独立复核|4|m_writing,m_card|还原一篇论文的引理依赖图，复核一个关键步骤并记录版本。|m_history|硕士
+m_synthesis|跨文献定理整合与勘误|5|m_research,m_formal|比较不同文献的定理版本，核验条件差异，提交可独立检查的勘误或统一证明。|m_history,m_models|博士后研究
+# 代数与表示论|线性代数与矩阵论
+m_matrix|线性方程组与消元|1||用行变换解参数方程组，区分无解、唯一解与自由变量。|m_functions|本科
+m_linear|向量空间、基与维数|2|m_matrix,m_map|为矩阵的核与像各求一组基，验证秩与零度定理。|m_proof|本科
+m_det|行列式与体积|2|m_matrix,m_proof|用多线性和交替性解释行列式的几何意义及乘法公式。|m_linear,m_euclid|本科
+m_eigen|特征值与对角化|2|m_det,m_linear|计算矩阵的特征空间并给出不能对角化的反例。|m_poly,m_group|本科
+m_inner|内积、正交与最小二乘|2|m_linear,m_proof|做一次正交化，用投影解释最小二乘残差。|m_euclid|本科
+m_spectral|谱定理与奇异值分解|3|m_eigen,m_inner|对实对称矩阵作正交对角化，再由此构造矩形矩阵的奇异值分解。|m_dual|本科
+# 代数与表示论|群与对称性
+m_group|群、子群与置换|2|m_map,m_proof|写出正方形对称群的元素与生成关系并列出子群。|m_relation,m_integers|本科
+m_quotient|正规子群与同态定理|3|m_group,m_relation|由群同态的核构造商群，证明其与像同构。||本科
+m_action|群作用与轨道稳定子|3|m_group,m_relation|计算多边形着色在旋转群下的轨道，验证轨道稳定子公式。|m_count|本科
+m_sylow|西罗定理与有限群结构|3|m_action,m_quotient|对给定阶数枚举西罗子群数量，推出一个正规性结论。|m_euler|硕士
+m_solvable|可解群与幂零群|4|m_quotient,m_sylow|计算一个有限群的导出列与中心列，判断两种性质。|m_module|硕士
+m_geomgroup|几何群论与增长|5|m_group,m_metric,m_graph|比较两套生成集下的字度量，说明增长类型为何保持。|m_action|博士
+# 代数与表示论|环、模与交换代数
+m_ring|环、理想与商环|2|m_proof,m_relation|求整数环中两个理想的和与交，构造对应商环。|m_integers,m_group|本科
+m_poly|多项式与唯一分解|2|m_ring,m_division|在域上完成带余除法，用不可约判据检验一个多项式。|m_congruence|本科
+m_module|模、正合列与结构定理|3|m_ring,m_linear|将有限生成整数模写为不变因子分解，并验证短正合性。|m_quotient|硕士
+m_local|局部化与局部环|4|m_ring,m_module|计算一例素理想处的局部化，说明哪些元素成为单位。|m_prime,m_alginteger|硕士
+m_noether|诺特环与理想分解|4|m_module,m_poly|应用希尔伯特基定理检验有限生成性，计算一个准素分解。|m_local,m_lattice|硕士
+m_commresearch|交换代数中的同调不变量|5|m_local,m_noether,m_research|对同一族局部环独立求取深度与维数，核对等式成立的额外条件。|m_resolution,m_classgroup|博士后研究
+# 代数与表示论|域与伽罗瓦理论
+m_field|域扩张与最小多项式|3|m_poly,m_linear|构造二次扩张的一组基，用塔式公式计算扩张次数。|m_group|本科
+m_finitefield|有限域与弗罗贝尼乌斯|3|m_field,m_group|从不可约多项式构造九元域，计算弗罗贝尼乌斯作用。|m_congruence,m_euler|本科
+m_split|分裂域、正规性与可分性|3|m_field,m_poly|构造一个三次多项式的分裂域，对照正特征情形的重根。|m_action|硕士
+m_galois|伽罗瓦对应|4|m_split,m_quotient|列出一个有限伽罗瓦扩张的中间域与子群对应。|m_action|硕士
+m_radicals|根式可解性与群判据|4|m_galois,m_solvable|用伽罗瓦群解释一般五次方程的根式障碍。|m_finitefield|硕士
+m_invgalois|逆伽罗瓦问题与特化|5|m_galois,m_alginteger|验证一族低次多项式的群类型，列出特化后群发生变化的例子。|m_ramify|博士
+# 代数与表示论|表示论与李理论
+m_rep|群表示与不可约分解|3|m_action,m_linear|分解一个置换表示，验证不变子空间的直和分解。|m_eigen,m_quotient|硕士
+m_character|特征标与正交关系|4|m_rep,m_inner|构造三阶对称群的特征标表并检验正交性。|m_polya|硕士
+m_lie|李群、李代数与指数映射|4|m_linear,m_group,m_multi|从一个矩阵李群求切空间，计算括号并验证雅可比恒等式。|m_forms|硕士
+m_roots|根系与最高权理论|5|m_lie,m_rep|绘制二阶特殊线性李代数的权串，解释最高权与维数的关系。|m_character|博士
+m_quantum|量子群与形变|5|m_roots,m_tensor|检验一个低秩量子包络代数的关系，分析经典极限。|m_hopf|博士
+m_repcat|表示范畴与对偶性复核|5|m_character,m_adjoint,m_research|在低秩例子中对照两种分解方法，定位特征改变时失效的步骤。|m_tensor,m_roots|博士后研究
+# 代数与表示论|多重线性与非交换代数
+m_dual|对偶空间与双线性型|3|m_linear,m_map|通过基变换计算双线性型矩阵，判定退化性。|m_inner|本科
+m_tensor|张量积与多线性泛性质|3|m_dual,m_module|从平衡双线性映射构造张量积上的线性映射并验证唯一性。|m_functor|硕士
+m_exterior|外代数与交替形式|3|m_tensor,m_det|计算低维楔积，用最高次外幂解释定向。||硕士
+m_algebra|结合代数与非交换环|4|m_ring,m_linear|求矩阵代数的中心和一个左理想，解释左右理想的差别。|m_tensor,m_rep|硕士
+m_brauer|中心单代数与布劳尔群|5|m_algebra,m_field,m_tensor|验证四元数代数的中心，比较分裂与非分裂的例子。|m_galois|博士
+m_hopf|霍普夫代数与余乘法|5|m_algebra,m_tensor,m_functor|为有限群代数写出余乘法与对极，逐条检验公理。|m_rep|博士
+# 代数与表示论|同调与导出方法
+m_chain|链复形与同调群|3|m_module,m_linear|计算一个有限自由链复形的核、像与同调。|m_group|硕士
+m_exact|长正合列与图追踪|4|m_chain,m_functor|从复形短正合列构造连接同态，核对良定义性。|m_limitcat|硕士
+m_resolution|投射分解与导出函子|4|m_exact,m_module|用自由分解计算循环模之间的 Tor 和 Ext。|m_local|硕士
+m_sequence|谱序列与滤过|5|m_exact,m_tensor|从有限滤过写出前两页微分，核对收敛目标与扩张问题。|m_simplicial|博士
+m_derived|导出范畴与三角结构|5|m_resolution,m_adjoint|把拟同构变为同构，用映射锥说明一个三角的正合性质。|m_sequence|博士
+m_kgroup|代数 K 理论与局部化|5|m_derived,m_sequence,m_research|在具体环及其局部化上交叉计算低阶 K 群，标明所用正合列的适用范围。|m_classgroup|博士后研究
+# 数论与算术几何|初等数论与同余
+m_integers|整数运算与整除|1||用整除定义证明线性组合性质，找出一个逆命题的反例。|m_count|本科
+m_division|欧几里得算法与贝祖等式|1|m_integers|通过辗转相除求最大公因数，再回代得到整数系数。|m_proof,m_logic|本科
+m_prime|素数与算术基本定理|2|m_division,m_proof|证明欧几里得引理并由此推出整数分解唯一性。|m_set|本科
+m_congruence|同余与中国剩余定理|2|m_division,m_relation|解一组同时同余式，再验证模数不互素时的相容条件。|m_prime|本科
+m_euler|欧拉函数与费马小定理|2|m_congruence,m_prime|用剩余类置换证明欧拉定理，举例说明互素条件。|m_group|本科
+m_reciprocity|二次剩余与互反律|3|m_euler,m_group|用勒让德符号计算奇素数模下的可解性并用枚举核对。|m_finitefield|硕士
+# 数论与算术几何|解析数论
+m_arithfunc|算术函数与莫比乌斯反演|3|m_prime,m_series|计算卷积逆，将一个约数和公式反演回原函数。|m_euler|本科
+m_dirichlet|狄利克雷级数与欧拉积|3|m_arithfunc,m_series|在绝对收敛域中证明欧拉积展开并估计截断误差。|m_holomorphic,m_complex|硕士
+m_zeta|ζ 函数与素数分布|4|m_dirichlet,m_residue|解释对数导数如何编码素数幂，说明无零区域的作用。|m_asymptotic|硕士
+m_lseries|狄利克雷特征与 L 函数|4|m_dirichlet,m_character,m_holomorphic|用特征正交性提取算术级数中的项，列明所需收敛条件。|m_zeta|硕士
+m_sieve|筛法与素数上界|5|m_arithfunc,m_asymptotic|推导一个筛上界，量化截断参数对误差项的影响。|m_euler|博士
+m_primecheck|素数计数误差的交叉验证|5|m_sieve,m_zeta,m_research|对齐两份文献中的显式常数，用区间计算复核有限区段并界定可推广范围。|m_lseries,m_interval|博士后研究
+# 数论与算术几何|丢番图方程与逼近
+m_dioph|线性丢番图方程|2|m_division,m_congruence|给出二元一次方程存在整数解的充要条件并参数化全部解。|m_matrix|本科
+m_continued|连分数与最佳逼近|3|m_division,m_limits|求平方根的周期连分数，比较渐近分数的逼近误差。|m_series|本科
+m_pell|佩尔方程与二次型|3|m_continued,m_dioph|由周期连分数得到一组佩尔方程解并检验递推。|m_norm|本科
+m_latticegeo|数的几何与闵可夫斯基定理|4|m_det,m_convex,m_integers|为二维格计算基本域面积，用凸体定理估计最短向量。|m_quadric|硕士
+m_transcend|超越数与逼近指数|5|m_continued,m_field,m_series|构造刘维尔数，逐步证明它不能是代数数。|m_asymptotic|博士
+m_height|高度函数与有理点|5|m_dioph,m_alginteger,m_projective|计算射影有理点的对数高度，检验坐标缩放下的不变性。|m_norm|博士
+# 数论与算术几何|代数数论
+m_alginteger|数域与代数整数|3|m_field,m_ring|求一个二次数域的整数环与整基，检验整性。|m_congruence|硕士
+m_norm|迹、范数与判别式|3|m_alginteger,m_det|以乘法矩阵计算迹和范数，比较更换整基后的判别式。|m_eigen|硕士
+m_dedekind|戴德金整环与理想分解|4|m_alginteger,m_local,m_noether|在非唯一分解整数环中比较元素分解与素理想分解。|m_norm|硕士
+m_classgroup|理想类群与单位定理|4|m_dedekind,m_norm,m_latticegeo|用闵可夫斯基界约化理想代表，计算一个二次数域的类数。|m_pell|硕士
+m_ramify|素理想分歧与分解群|4|m_dedekind,m_galois|对一个二次扩张分类分裂、惰性和分歧的素数。|m_norm|硕士
+m_classfield|类域论与阿廷互反|5|m_classgroup,m_ramify,m_localfield|在圆分扩张中计算弗罗贝尼乌斯作用，核对互反映射的核。|m_lseries|博士
+# 数论与算术几何|局部域与 p 进分析
+m_padic|p 进赋值与完备化|3|m_congruence,m_metric|验证超度量不等式，写出一个有理数的 p 进展开。|m_series|硕士
+m_hensel|亨泽尔引理与提升|3|m_padic,m_poly|把一个模素数的单根提升到更高次模，检查非单根时的障碍。|m_derivative|硕士
+m_localfield|局部域与剩余域|4|m_padic,m_field,m_hensel|区分非分歧与全分歧扩张，计算剩余次数。|m_norm|硕士
+m_localglobal|二次型的局部整体原理|4|m_localfield,m_reciprocity,m_dual|对一个有理二次型检查实处和有限处的可解条件。|m_pell|硕士
+m_padicseries|非阿基米德幂级数|5|m_padic,m_series,m_localfield|比较 p 进指数和对数的收敛域，核对复合恒等式。|m_holomorphic|博士
+m_iwasawa|伊瓦泽理论与数域塔|5|m_classfield,m_padicseries,m_research|在选定圆分塔的低层复核类数增长资料，说明有限层数据能检验的范围。|m_lseries|博士后研究
+# 数论与算术几何|模形式与自守表示
+m_mobius|分式线性变换与上半平面|3|m_group,m_complex|证明实系数正行列式变换保持上半平面，计算一个稳定子。|m_projective|本科
+m_modular|模群与模形式|4|m_mobius,m_holomorphic,m_fourier|检验生成元下的变换律，并由周期性写出尖点处展开。|m_conformal|硕士
+m_hecke|赫克算子与特征形式|4|m_modular,m_linear,m_arithfunc|从傅里叶系数计算低阶赫克作用，核对互素指标的乘法性。|m_lseries|硕士
+m_modcurve|模曲线与紧化|5|m_modular,m_riemannsurface|从基本域追踪尖点与椭圆点，解释商曲面紧化。|m_projective|博士
+m_automorphic|自守表示与局部因子|5|m_hecke,m_rep,m_localfield|对一个特征形式比较好素数处的局部因子和系数递推。|m_lie|博士
+m_langlands|朗兰兹对应的低秩算例|5|m_automorphic,m_etale,m_research|独立计算两侧有限处的迹，列明匹配样本、例外素数与论证边界。||博士后研究
+# 数论与算术几何|椭圆曲线与算术几何
+m_projective|射影坐标与齐次方程|3|m_linear,m_poly|将仿射曲线齐次化，求无穷远点并比较坐标片。|m_coordinate|本科
+m_elliptic|椭圆曲线与弦切群律|4|m_projective,m_field,m_group|检查一条曲线的非奇异性，计算两点之和并验证逆元。|m_implicit|硕士
+m_pointcount|有限域点计数与局部信息|4|m_elliptic,m_finitefield|枚举两个素数域中的曲线点数并与哈塞界比较。|m_reciprocity|硕士
+m_mordell|有理点群与下降法|5|m_elliptic,m_height,m_quotient|在给定曲线上分析一次二下降，分清秩上界与已知独立点。|m_classgroup|博士
+m_etale|平展覆盖与伽罗瓦作用|5|m_scheme,m_galois,m_exact|比较域谱的有限平展覆盖与有限伽罗瓦集合，检验一个对应实例。|m_cover|博士
+m_ellresearch|椭圆曲线的模性证据复核|5|m_pointcount,m_modular,m_mordell,m_research|用点计数和模形式展开分别计算好素数处的系数，核对版本、误差和例外情形。|m_hecke|博士后研究
+# 分析与微分方程|数学分析与微积分
+m_functions|实数、函数与初等不等式|1||确定复合函数定义域，用图像和代数分别检验一个不等式。|m_reading|本科
+m_limits|数列极限与实数完备性|2|m_functions,m_logic|用极限定义证明收敛，解释单调有界原理对完备性的依赖。|m_proof,m_order|本科
+m_continuous|连续性与一致连续性|2|m_limits,m_map|证明闭区间上连续函数一致连续，给出开区间上的反例。|m_proof|本科
+m_derivative|导数、中值定理与泰勒公式|2|m_continuous,m_limits|用中值定理控制余项，给出指定区间内的误差界。||本科
+m_integral|黎曼积分与微积分基本定理|2|m_continuous,m_derivative|由上下和证明可积性，再用基本定理计算积分。|m_euclid|本科
+m_series|级数与函数列一致收敛|3|m_limits,m_integral|区分逐点收敛和一致收敛，检查交换极限与积分的条件。|m_count|本科
+# 分析与微分方程|多元分析与渐近方法
+m_multi|多元微分与雅可比矩阵|2|m_derivative,m_linear|计算复合映射的全微分，用偏导存在但不可微的例子检验定义。|m_inner|本科
+m_implicit|逆映射与隐函数定理|3|m_multi,m_det|核对雅可比矩阵的秩，在指定点求隐函数的一阶导数。|m_eigen|本科
+m_multiple|重积分与变量代换|3|m_integral,m_multi,m_det|用两套坐标计算同一区域的积分，追踪雅可比因子。|m_coordinate|本科
+m_vectorcalc|向量场与积分公式|3|m_multiple,m_derivative|用直接计算和散度定理分别求闭曲面通量，核对定向。||本科
+m_asymptotic|渐近展开与余项估计|3|m_series,m_derivative|为含大参数的积分构造首项近似，并估计剩余项阶数。||硕士
+m_stationary|驻相法与振荡积分|5|m_asymptotic,m_fourier,m_multi|在非退化临界点附近推导主项，分析相位退化时的尺度变化。|m_complex|博士
+# 分析与微分方程|测度与实变函数
+m_sigma|σ 代数与可测函数|3|m_set,m_card,m_limits|生成有限集合上的 σ 代数，检查函数的原像可测性。||本科
+m_measure|外测度与勒贝格测度|3|m_sigma,m_series|从区间覆盖构造外测度，验证一个集合满足可测性判据。|m_count|硕士
+m_lebesgue|勒贝格积分与收敛定理|3|m_measure,m_integral|比较单调收敛和控制收敛的条件，构造缺少支配函数的反例。|m_metric|硕士
+m_fubini|乘积测度与积分交换|3|m_lebesgue,m_multiple|核对绝对可积性，再用反例解释改变积分顺序的风险。|m_joint|硕士
+m_radon|符号测度与拉东–尼科迪姆定理|4|m_lebesgue,m_measure|分解一个混合测度，求绝对连续部分的密度。|m_dual|硕士
+m_gmt|豪斯多夫维数与几何测度|5|m_measure,m_metric,m_multi|为自相似集分别证明维数上下界，列出分离假设。|m_topology|博士
+# 分析与微分方程|复分析
+m_complex|复数、辐角与复平面|2|m_functions,m_linear|用极坐标描述复数乘法，求单位根并解释多值辐角。|m_euclid|本科
+m_holomorphic|全纯函数与柯西积分公式|3|m_complex,m_multi|检验柯西–黎曼方程，用围道积分求函数导数。|m_integral|本科
+m_residue|洛朗展开与留数定理|3|m_holomorphic,m_series|比较两个环域上的展开，用留数计算一个实积分。|m_multiple|本科
+m_conformal|共形映射与正规族|3|m_holomorphic,m_mobius|构造圆盘和半平面之间的双全纯映射，检验归一化条件。|m_topology|硕士
+m_analyticcont|解析延拓与单值化|4|m_holomorphic,m_series,m_paths|沿闭路延拓复对数，解释分支与基本群的关系。|m_cover|硕士
+m_scv|多复变与伪凸域|5|m_holomorphic,m_manifold,m_multi|对一个光滑边界域计算 Levi 型，核对局部伪凸性。|m_forms|博士
+# 分析与微分方程|泛函分析与算子理论
+m_banach|赋范空间与巴拿赫空间|3|m_metric,m_linear,m_series|证明一个函数空间完备，构造两种不等价范数。|m_compactspace|硕士
+m_hilbert|希尔伯特空间与正交投影|3|m_banach,m_inner|证明闭子空间上的最佳逼近存在唯一，推导勾股分解。|m_lebesgue|硕士
+m_bounded|有界算子与对偶性|4|m_banach,m_dual|计算一个算子范数，核对一致有界原理的完备性条件。|m_compactspace|硕士
+m_compactop|紧算子与无穷维谱理论|4|m_bounded,m_hilbert,m_spectral|构造紧对角算子，分析非零谱与零点的差异。|m_separation|硕士
+m_operatoralg|C* 代数与泛函演算|5|m_compactop,m_algebra|对正规矩阵验证谱映射性质，说明向算子代数推广所需的条件。|m_tensor|博士
+m_spectralresearch|谱逼近与误差认证|5|m_compactop,m_research,m_pdeweak|用变分界和独立离散化复核低阶特征值，区分真实谱与谱污染。|m_fem|博士后研究
+# 分析与微分方程|调和分析与函数空间
+m_fourier|傅里叶级数与正交展开|3|m_integral,m_series,m_inner|计算分段函数的傅里叶系数，比较间断点与连续点处的收敛。|m_complex|本科
+m_lp|Lp 空间与积分不等式|3|m_lebesgue,m_banach|证明赫尔德不等式并由此推导闵可夫斯基不等式。|m_inner|硕士
+m_transform|傅里叶变换与卷积|3|m_fourier,m_fubini,m_lp|验证高斯函数的变换及卷积公式，明确归一化约定。|m_holomorphic|硕士
+m_distribution|广义函数与弱导数|4|m_transform,m_bounded|求阶跃函数的分布导数，并检验分部积分定义。|m_forms|硕士
+m_sobolev|索伯列夫空间与嵌入|4|m_distribution,m_lp|判断带奇点函数的弱导数可积性，检验临界指数。|m_compactspace|硕士
+m_harmonic|极大函数与奇异积分|5|m_transform,m_lp,m_measure|推导极大算子的弱型估计，说明覆盖引理的作用。|m_topology|博士
+# 分析与微分方程|常微分方程与动力系统
+m_ode|常微分方程与初值问题|2|m_integral,m_derivative|求解一阶线性方程，并代回初值与微分方程核对。|m_matrix|本科
+m_odeexist|存在唯一性与压缩映射|3|m_ode,m_metric|在适当函数空间建立压缩映射，给出解的局部存在区间。|m_banach|本科
+m_phase|相平面与线性稳定性|3|m_ode,m_eigen,m_multi|分类二维平衡点，对照线性化与实际相图的差异。|m_curve|本科
+m_bifurcate|分岔与周期轨道|4|m_phase,m_implicit|构造鞍结分岔的正规形，追踪参数变化时的稳定分支。|m_asymptotic|硕士
+m_ergodic|保测变换与遍历理论|4|m_measure,m_lebesgue,m_metric|在圆周旋转中比较时间平均与空间平均，辨别有理角例外。|m_markov|硕士
+m_dynamics|非线性动力学的计算验证|5|m_bifurcate,m_ergodic,m_research|用区间界复核一个返回映射的不变集，标出数值观察与已证结论的范围。|m_interval|博士后研究
+# 分析与微分方程|偏微分方程与变分法
+m_pde|热方程、波方程与边值问题|3|m_multi,m_ode,m_fourier|对相同边界条件做分离变量，比较两类方程的模态演化。|m_eigen|本科
+m_variation|变分法与欧拉–拉格朗日方程|3|m_multi,m_integral,m_ode|计算带固定端点泛函的一阶变分，验证驻点条件。|m_implicit|硕士
+m_pdeweak|椭圆方程与弱解|4|m_sobolev,m_hilbert,m_pde|写出泊松问题的弱形式，用强制性与有界性说明解的存在唯一性。||硕士
+m_fluid|流体方程与能量估计|4|m_pde,m_vectorcalc,m_sobolev|从不可压缩流体方程推导光滑解的能量等式，检查边界项。|m_forms|硕士
+m_nonlinear|非线性方程与紧性方法|5|m_pdeweak,m_variation,m_lp|在半线性模型中构造先验界，说明极限过程需要哪种紧性。|m_compactop|博士
+m_regularity|临界正则性与端点估计|5|m_nonlinear,m_harmonic,m_research|重建一条正则性估计的尺度分析，测试临界情形并给出假设对照表。|m_gmt|博士后研究
+# 几何与拓扑|欧氏与非欧几何
+m_euclid|欧氏几何与公理推理|1||用全等与相似证明一条比例定理，注明使用的平行公理。|m_proof|本科
+m_coordinate|解析几何与仿射变换|2|m_euclid,m_linear|求直线与平面的位置关系，检验仿射变换保持的量。|m_det|本科
+m_quadric|二次曲线与曲面分类|2|m_coordinate,m_spectral|用正交变换约化二次型，识别退化与非退化情形。|m_dual|本科
+m_projectgeom|射影几何与交比|3|m_coordinate,m_projective|验证投影保持共线性与交比，比较仿射与射影不变量。|m_mobius|本科
+m_hyperbolic|双曲几何与庞加莱模型|3|m_euclid,m_mobius,m_metric|在圆盘模型中求两点间的测地线，并核对角度保持性质。|m_conformal|硕士
+m_comparegeom|曲率比较与度量几何|5|m_hyperbolic,m_curvature|在三种常曲率模型中比较三角形，检查一个比较定理的边界假设。|m_geodesic|博士
+# 几何与拓扑|点集拓扑
+m_metric|度量空间与完备性|2|m_limits,m_set|检验两个度量的收敛序列，给出完备性不同的例子。|m_map|本科
+m_topology|开集、闭集与连续映射|3|m_metric,m_map|从开集公理构造拓扑，比较逆像定义与度量定义。|m_order|本科
+m_compactspace|紧致性与连通性|3|m_topology,m_card|对一个具体空间分别检验开覆盖紧致性和连通性。||本科
+m_productspace|积拓扑与商拓扑|3|m_topology,m_relation|构造圆周的商空间表示，验证对应映射的连续性。|m_compactspace|硕士
+m_separation|分离公理与紧化|4|m_compactspace,m_productspace|判断几个典型空间满足的分离公理，构造单点紧化。|m_order|硕士
+m_descriptive|描述集合论与波兰空间|5|m_separation,m_sigma,m_models|描述一个波兰空间的博雷尔结构，比较连续像和可测像。|m_zfc|博士
+# 几何与拓扑|代数拓扑
+m_paths|道路、同伦与基本群|3|m_topology,m_continuous|写出道路复合与逆，证明定端点同伦下的良定义性。|m_group|本科
+m_cover|覆盖空间与提升|3|m_paths,m_group,m_compactspace|构造圆周的普遍覆盖，计算绕数并解释提升唯一性。|m_productspace|硕士
+m_simplicial|单纯复形与同调|3|m_chain,m_topology|写出三角剖分的边界矩阵，用秩计算贝蒂数。|m_graph|硕士
+m_cohomology|上同调环与杯积|4|m_simplicial,m_dual,m_exact|比较环面和球面楔和的上同调环，指出杯积区分的信息。|m_tensor|硕士
+m_homotopy|高阶同伦群与纤维化|5|m_cover,m_simplicial,m_exact|写出一个纤维化的长正合列，求出低阶同伦群。|m_cohomology|博士
+m_persistent|持续同调与稳定性复核|5|m_simplicial,m_sequence,m_research|对同一数据构建两种滤过，比较条形码并验证稳定性界所需假设。||博士后研究
+# 几何与拓扑|光滑流形与微分拓扑
+m_curve|曲线、曲率与挠率|2|m_derivative,m_inner,m_multi|用弧长参数计算螺旋线的曲率和挠率，检验重参数化不变性。|m_coordinate|本科
+m_surface|曲面与第一基本形式|3|m_curve,m_vectorcalc|计算球面两种参数化下的面积元并核对总面积。|m_implicit|本科
+m_manifold|流形、坐标卡与切空间|3|m_topology,m_implicit|构造球面的光滑图册，计算过渡函数的微分。|m_coordinate|硕士
+m_forms|微分形式与斯托克斯定理|4|m_manifold,m_exterior,m_vectorcalc|计算拉回和外微分，核对带边界流形上的积分公式。|m_surface|硕士
+m_transverse|横截性与映射度|5|m_manifold,m_implicit,m_compactspace|用正则值计算一个映射的度，核对定向与同伦不变性。|m_forms|博士
+m_cobordism|配边与示性类|5|m_transverse,m_cohomology|计算切丛的低阶示性类，说明一个配边障碍。|m_morse|博士
+# 几何与拓扑|黎曼与辛几何
+m_riemann|黎曼度量与联络|4|m_manifold,m_dual,m_surface|从给定度量计算列维–奇维塔联络的系数。||硕士
+m_geodesic|测地线与指数映射|4|m_riemann,m_odeexist,m_variation|推导测地线方程，在球面上检验大圆解。|m_phase|硕士
+m_curvature|曲率张量与高斯–博内公式|4|m_riemann,m_forms|求二维度量的高斯曲率，数值或解析核对总曲率。|m_geodesic|硕士
+m_symplectic|辛形式与哈密顿系统|4|m_forms,m_ode,m_dual|从非退化闭二形式求哈密顿向量场，验证能量守恒。|m_lie|硕士
+m_ricci|里奇流与几何演化方程|5|m_curvature,m_pdeweak|推导常曲率初始度量的缩放方程，解释有限时间退化。|m_fluid|博士
+m_georesearch|几何极限与紧性检验|5|m_ricci,m_comparegeom,m_research|对照两条紧性定理的曲率和体积假设，构造塌缩序列检验必要性。|m_gmt|博士后研究
+# 几何与拓扑|代数几何与复几何
+m_variety|仿射簇、射影簇与坐标环|3|m_poly,m_projective,m_ring|求一个仿射曲线的坐标环，检验映射与环同态的逆变关系。|m_galois|硕士
+m_sheaf|预层、层与茎|4|m_topology,m_functor,m_ring|用连续函数验证粘合公理，比较全局截面与局部芽。|m_limitcat|硕士
+m_scheme|概形与局部环空间|4|m_variety,m_local,m_sheaf|写出仿射概形的基本开集，把两个仿射片粘成射影直线。|m_noether|硕士
+m_riemannsurface|黎曼曲面与分歧覆盖|4|m_manifold,m_holomorphic,m_cover|对一条分歧覆盖应用黎曼–赫尔维茨公式，核对亏格。|m_analyticcont|硕士
+m_divisor|除子、线丛与黎曼–罗赫定理|5|m_scheme,m_riemannsurface,m_cohomology|在射影直线上计算给定除子的截面维数并用定理复核。||博士
+m_moduli|模空间与形变障碍|5|m_divisor,m_derived,m_research|对一个曲线族比较切空间与形变参数，分析自同构对模问题的影响。|m_etale|博士后研究
+# 几何与拓扑|低维拓扑与几何结构
+m_surfacetop|曲面分类与欧拉示性数|3|m_paths,m_productspace,m_euclid|从多边形边识别求闭曲面的定向性、亏格和欧拉示性数。|m_planar|本科
+m_knots|纽结、链环与基本不变量|3|m_paths,m_group,m_surfacetop|从投影图计算连环数，检查基本变形下的不变性。|m_cover|硕士
+m_knotpoly|纽结多项式与辫群|4|m_knots,m_poly|用绞链关系计算两个纽结的多项式并比较镜像。|m_rep|硕士
+m_threemanifold|三维流形与几何分解|5|m_cover,m_surfacetop,m_hyperbolic|对一个粘合构造写出基本群表示并辨认边界环面。|m_geomgroup|博士
+m_morse|莫尔斯理论与柄分解|5|m_manifold,m_simplicial,m_phase|分析环面高度函数的临界点，用指标检验莫尔斯不等式。|m_geodesic|博士
+m_floer|弗洛尔理论中的链级比较|5|m_morse,m_symplectic,m_research|在已知可计算模型中复核生成元与微分，检查取向约定改变对结果的影响。||博士后研究
+# 概率与统计|概率论基础
+m_events|随机试验、样本空间与事件|1||列举两次投掷的样本空间，比较互斥与独立事件。|m_count|本科
+m_conditional|条件概率与贝叶斯公式|2|m_events,m_functions|用全概率公式求后验概率，并评估先验变化的影响。|m_set|本科
+m_variable|随机变量与分布函数|2|m_events,m_integral|由分布函数恢复离散质量和连续密度，核对总概率。||本科
+m_moment|期望、方差与矩|2|m_variable,m_series|用两种方法计算期望，给出均值存在而方差不存在的例子。|m_conditional|本科
+m_joint|联合分布与独立性|3|m_conditional,m_variable,m_multiple|由联合密度求边缘和条件密度，检验零相关是否推出独立。||本科
+m_signature|特征函数与分布刻画|3|m_moment,m_complex,m_integral|由独立和的特征函数恢复一种可加分布，说明唯一性定理的作用。||硕士
+# 概率与统计|概率极限与随机过程
+m_probmeasure|测度概率与条件期望|3|m_lebesgue,m_variable,m_conditional|对有限分割计算条件期望，核对塔式性质。|m_radon|硕士
+m_convergence|随机变量的收敛方式|3|m_probmeasure,m_moment|比较依概率、几乎处处和均方收敛，给出不可逆的例子。|m_lp|硕士
+m_clt|大数定律与中心极限定理|3|m_convergence,m_signature|从特征函数推导独立同分布情形的极限，核对方差条件。|m_asymptotic|硕士
+m_markov|马尔可夫链与平稳分布|3|m_conditional,m_matrix|求有限链的平稳分布，检验周期性对收敛的影响。|m_eigen|本科
+m_martingale|鞅、停时与可选停止|4|m_probmeasure,m_markov|验证一条随机游走鞅，解释无界停时下需要的额外条件。|m_poisson|硕士
+m_deviation|大偏差与速率函数|5|m_clt,m_convex,m_probmeasure|用对数矩母函数求伯努利样本均值的速率函数并和尾概率比较。|m_entropy|博士
+# 概率与统计|随机分析与随机动力学
+m_poisson|泊松过程与更新过程|3|m_moment,m_conditional,m_series|推导等待时间分布，比较计数过程的均值与长期速率。|m_ode|本科
+m_brownian|布朗运动与二次变差|4|m_martingale,m_convergence,m_joint|在二进分割上计算平方增量和的期望与方差，论证收敛。|m_clt|硕士
+m_ito|伊藤积分与随机微分公式|4|m_brownian,m_lebesgue|由简单过程的等距性出发，对布朗运动平方应用伊藤公式。|m_fubini|硕士
+m_sde|随机微分方程与扩散|4|m_ito,m_odeexist|求解几何布朗运动，验证解的矩并核对唯一性假设。|m_phase|硕士
+m_spde|随机偏微分方程|5|m_sde,m_pdeweak,m_hilbert|对线性随机热方程作模态分解，检查噪声协方差与解的正则性。||博士
+m_rough|粗糙路径与驱动稳定性|5|m_sde,m_harmonic,m_research|在光滑逼近下比较两种积分约定，复核极限校正项的来源。|m_dynamics|博士后研究
+# 概率与统计|数理统计与实验设计
+m_sample|样本、总体与描述统计|1||比较均值、中位数和四分位数，对照一个极端值的影响。|m_count|本科
+m_sampling|抽样设计与选择偏差|2|m_sample,m_conditional|对同一有限总体比较简单和分层抽样，计算包含概率。|m_inclusion|本科
+m_estimation|点估计与似然方法|3|m_moment,m_derivative,m_sample|推导参数的极大似然估计，计算偏差与均方误差。|m_conditional|本科
+m_testing|区间估计与假设检验|3|m_estimation,m_variable|构造置信区间与对应检验，比较第一类和第二类错误。|m_clt|本科
+m_design|随机化、区组与方差分析|3|m_testing,m_sampling,m_linear|写出区组设计的模型矩阵，分解平方和并说明可估性。|m_inner|硕士
+m_asymstat|渐近统计与有效性|4|m_clt,m_estimation,m_multi|验证得分函数的均值条件，用德尔塔法推导变换估计量的极限。|m_testing|硕士
+# 概率与统计|回归、因果与高维统计
+m_regress|线性回归与残差诊断|3|m_inner,m_estimation|从正规方程求回归系数，识别杠杆值与异常残差。|m_spectral|本科
+m_glm|广义线性模型|3|m_regress,m_multi,m_testing|为二项响应建立对数几率模型，解释链接函数与离差。|m_convex|硕士
+m_multistat|多元统计与主成分|3|m_spectral,m_joint,m_sample|从协方差矩阵求主成分，分析标准化对载荷的影响。|m_regress|硕士
+m_causal|潜在结果与因果识别|4|m_design,m_conditional,m_graph|为一个观察性研究画因果图，说明调整集和可识别条件。|m_regress|硕士
+m_highdim|高维估计与稀疏恢复|5|m_regress,m_convex,m_clt|推导带 L1 惩罚的最优性条件，检查一个稀疏恢复界的设计假设。|m_nonsmooth|博士
+m_causalrep|跨总体因果效应复核|5|m_causal,m_asymstat,m_research|对照独立数据中的效应估计，量化重叠性和未观测混杂的敏感性。||博士后研究
+# 概率与统计|贝叶斯与非参数统计
+m_bayes|先验、后验与共轭模型|3|m_conditional,m_estimation|推导贝塔–二项模型的后验与预测分布，比较两套先验。|m_joint|本科
+m_mcmc|马尔可夫链蒙特卡洛|4|m_bayes,m_markov,m_integral|核对详细平衡，用多条链比较自相关与有效样本量。|m_martingale|硕士
+m_hierarchy|分层模型与部分汇聚|4|m_bayes,m_regress,m_mcmc|拟合一个分组模型，比较完全汇聚和部分汇聚的预测误差。|m_multistat|硕士
+m_nonparam|核平滑与非参数推断|4|m_estimation,m_integral,m_asymstat|分解密度估计的偏差与方差，分析带宽的作用。|m_regress|硕士
+m_empirical|经验过程与一致收敛|5|m_nonparam,m_probmeasure,m_metric|对一个函数类估计覆盖数，解释由逐点收敛到一致收敛的条件。|m_lp|博士
+m_bayescheck|后验收缩与模型错设|5|m_hierarchy,m_empirical,m_research|对照理论收缩率与模拟覆盖率，分离先验限制和错设造成的偏差。||博士后研究
+# 概率与统计|时间序列与空间统计
+m_times|平稳序列与自相关|3|m_regress,m_moment|推导一阶自回归过程的平稳条件和自相关函数。|m_markov|本科
+m_arma|ARMA 模型与预测|3|m_times,m_poly|检验平稳性和可逆性，用滚动预测比较样本外误差。|m_fourier|硕士
+m_kalman|状态空间模型与卡尔曼滤波|4|m_times,m_joint,m_linear|推导线性高斯模型的预测和更新公式，检查协方差矩阵。|m_systems|硕士
+m_spatial|空间协方差与克里金估计|4|m_multistat,m_metric,m_regress|检验协方差核的正定性，求空间预测权重与误差。||硕士
+m_extreme|极值理论与尾部估计|5|m_convergence,m_times,m_asymstat|推导一类独立最大值的归一化，检验阈值对尾指数的影响。|m_deviation|博士
+m_uncertainty|相关数据的预测区间校验|5|m_spatial,m_extreme,m_research|在独立时间段和空间分区上复核覆盖率，评估相关性对不确定度的影响。|m_bootstrap|博士后研究
+# 离散数学与优化|组合计数与生成函数
+m_count|加法、乘法与排列组合|1||用双计数证明二项式恒等式，说明重复计数发生在哪里。|m_integers|本科
+m_inclusion|容斥原理与抽屉原理|2|m_count,m_set|用容斥求错排数，并用抽屉原理证明一个存在性结论。|m_proof|本科
+m_recurrence|递推关系与特征根|2|m_count,m_proof|求解含重根的线性递推，并以初值检验通项。|m_matrix|本科
+m_generating|普通与指数生成函数|3|m_recurrence,m_poly|为两种标号规则建立生成函数，提取系数并核对前五项。|m_series|本科
+m_polya|群作用计数与波利亚定理|3|m_action,m_count,m_generating|计算正方形对称群的循环指标，枚举不等价着色。|m_character|硕士
+m_analyticcomb|解析组合与奇点分析|4|m_generating,m_residue,m_asymptotic|从生成函数的主奇点推出系数增长阶，核对主项常数。|m_dirichlet|硕士
+# 离散数学与优化|图论与网络
+m_graph|图、道路与连通性|1||从邻接表示恢复图，给出连通分量和一条最短道路。|m_set|本科
+m_tree|树、生成树与图遍历|2|m_graph,m_proof|证明树的边数公式，在带权图上逐步构造最小生成树。|m_order|本科
+m_planar|平面图、着色与欧拉公式|2|m_graph,m_euclid,m_proof|由欧拉公式推出平面图边数上界，排除一个非平面实例。|m_tree|本科
+m_matching|二分匹配与霍尔定理|3|m_graph,m_inclusion|检查一组邻集条件，给出完美匹配或受阻的顶点子集。|m_group|本科
+m_flow|网络流与最小割|3|m_graph,m_matching|构造可行流与同值割，说明最优性证书。|m_lpopt|硕士
+m_graphspectral|谱图论与扩张性|4|m_graph,m_spectral|从拉普拉斯矩阵求连通分量数，并比较两张图的谱隙。|m_markov|硕士
+# 离散数学与优化|极值、概率与加法组合
+m_ramsey|拉姆齐理论|3|m_count,m_graph,m_proof|证明六个顶点必含单色三角形，并给出五个顶点的反例。|m_inclusion|本科
+m_extremal|极值图论与稳定性|3|m_graph,m_count,m_proof|证明无三角形图的边数上界，刻画达到上界的图。|m_planar|硕士
+m_probmethod|概率方法与局部引理|3|m_moment,m_graph,m_count|用期望法证明存在性，说明依赖图如何影响局部引理的使用。|m_conditional|硕士
+m_randomgraph|随机图与阈值现象|4|m_probmethod,m_clt|对孤立顶点数做一阶和二阶矩估计，定位阈值尺度。|m_markov|硕士
+m_addcomb|加法组合与和集估计|5|m_group,m_transform,m_count|在循环群中比较和集大小与加法能量，验证一个傅里叶恒等式。|m_finitefield|博士
+m_combfront|稀疏极值问题的独立验证|5|m_extremal,m_randomgraph,m_research|结合小规模枚举与概率界复核候选阈值，明确有限规模证据的局限。|m_sieve|博士后研究
+# 离散数学与优化|设计理论、编码与信息
+m_designcomb|区组设计与关联矩阵|3|m_count,m_linear|构造一个平衡区组设计，验证参数关系并计算矩阵秩。|m_graph|本科
+m_entropy|信息熵与互信息|3|m_conditional,m_moment|计算离散信道的互信息，检验链式法则和独立条件。|m_convex|本科
+m_coding|线性码与最小距离|3|m_finitefield,m_linear,m_graph|构造生成矩阵与校验矩阵，计算小码的最小距离及纠错半径。|m_designcomb|硕士
+m_capacity|信道容量与编码极限|4|m_entropy,m_clt,m_convex|求二元对称信道容量，解释可达性证明中典型集的作用。|m_joint|硕士
+m_matroid|拟阵与贪心结构|4|m_tree,m_linear,m_order|对图拟阵验证交换公理，证明最小权基的贪心选择性质。|m_matching|硕士
+m_codingbounds|码界与组合设计方法|5|m_coding,m_designcomb,m_lpopt|对小参数问题比较球形界和线性规划界，说明等号约束。|m_entropy|博士
+# 离散数学与优化|连续优化
+m_convex|凸集、凸函数与分离|3|m_linear,m_derivative|用定义验证凸性，给出一个支撑超平面并解释几何含义。|m_inner|本科
+m_unconstrained|无约束优化与下降法|3|m_multi,m_inner|在二次模型中比较梯度法和牛顿法的迭代误差。|m_spectral|本科
+m_dualopt|拉格朗日对偶与最优性条件|3|m_convex,m_multi|为一个带约束问题推导对偶，检查约束资格条件和互补松弛。|m_implicit|硕士
+m_nonsmooth|次梯度与近端方法|4|m_convex,m_dualopt|求绝对值函数的次微分，推导软阈值近端映射。|m_hilbert|硕士
+m_stochopt|随机优化与步长策略|4|m_unconstrained,m_moment,m_convex|分解梯度噪声和优化误差，比较固定步长与递减步长。|m_clt|硕士
+m_optrate|一阶方法复杂度与下界复核|5|m_nonsmooth,m_stochopt,m_research|统一两种算法的查询计数，复核最坏情形界并给出紧性算例。|m_highdim|博士后研究
+# 离散数学与优化|运筹与组合优化
+m_lpopt|线性规划与单纯形法|3|m_linear,m_convex|从可行基完成一次枢轴迭代，构造对偶证书检验最优解。|m_dualopt|本科
+m_integeropt|整数规划与分支定界|3|m_lpopt,m_proof|比较整数最优值和松弛界，用小型搜索树证明最优性。|m_dp|硕士
+m_dp|动态规划与最优子结构|3|m_recurrence,m_order|为资源分配推导状态递推，证明边界条件和最优子结构。|m_graph|本科
+m_approx|近似算法与松弛舍入|4|m_integeropt,m_graph|从顶点覆盖的线性松弛构造近似解并证明性能保证。|m_matching|硕士
+m_queue|排队论与随机运筹|4|m_poisson,m_markov|推导单服务台队列的稳态分布，检查负载稳定条件。|m_ode|硕士
+m_transport|最优传输与对偶势|5|m_lpopt,m_measure,m_dualopt|对离散分布求最优耦合与对偶势，用互补松弛核实成本。|m_lp|博士
+# 离散数学与优化|博弈论与决策科学
+m_utility|偏好、效用与风险决策|2|m_events,m_functions|比较两个有限彩票的期望效用，解释风险厌恶的作用。|m_moment|本科
+m_game|策略博弈与纳什均衡|3|m_matrix,m_utility,m_conditional|求二人博弈的纯策略和混合策略均衡，核对最佳回应。|m_convex|本科
+m_minimax|零和博弈与极小极大定理|3|m_game,m_lpopt|将零和博弈写成互为对偶的线性规划，求博弈值。|m_dualopt|硕士
+m_mechanism|拍卖与机制设计|4|m_game,m_estimation|验证一个单物品机制的激励相容性，区分事后和期望条件。|m_causal|硕士
+m_learninggame|重复博弈与无遗憾学习|5|m_minimax,m_stochopt,m_dp|推导指数权重的遗憾界，说明经验策略与均衡的关系。|m_markov|博士
+m_gamecheck|信息结构与均衡稳健性|5|m_mechanism,m_learninggame,m_research|在两种信息假设下独立求解均衡，追踪福利结论发生改变的条件。|m_bayes|博士后研究
+# 计算与应用数学|数值分析与计算误差
+m_round|有效数字与舍入误差|1||比较两种等价求值公式的相对误差，解释相消现象。|m_functions|本科
+m_conditioning|条件数与数值稳定性|2|m_round,m_derivative|求一个标量问题的相对条件数，区分问题敏感性与算法误差。|m_matrix|本科
+m_root|二分法与牛顿迭代|2|m_derivative,m_continuous,m_round|比较两种求根法的收敛区间、收敛阶和停止条件。|m_asymptotic|本科
+m_interpolate|多项式插值与样条|3|m_poly,m_derivative,m_linear|比较等距节点和切比雪夫节点的误差，构造一段三次样条。|m_spectral|本科
+m_quadrature|数值积分与误差估计|3|m_interpolate,m_integral|由插值推出辛普森公式，检验代数精度与网格收敛阶。|m_series|本科
+m_interval|区间算术与验证计算|4|m_conditioning,m_root|用向外舍入包围一个根，验证区间牛顿法的唯一性条件。||硕士
+# 计算与应用数学|数值线性代数与大规模计算
+m_lu|矩阵分解与主元选择|2|m_matrix,m_round|比较有无选主元的 LU 分解，核对后向误差。|m_det|本科
+m_qr|QR 分解与稳定最小二乘|3|m_inner,m_lu|用反射变换做 QR 分解，比较病态情况下与正规方程的残差。|m_conditioning|本科
+m_iteration|矩阵迭代与预条件|3|m_spectral,m_lu|比较两种分裂迭代的谱半径，解释预条件对收敛的影响。|m_ode|硕士
+m_krylov|克雷洛夫子空间方法|4|m_iteration,m_qr|实现共轭梯度法，用正交性检验三项递推与误差界。|m_graphspectral|硕士
+m_randomla|随机矩阵近似与低秩分解|4|m_spectral,m_moment,m_qr|对不同奇异值衰减速度比较随机近似的谱范数误差。|m_clt|硕士
+m_precision|混合精度迭代的可靠性|5|m_krylov,m_interval,m_research|复核不同精度组合的残差界，区分停滞、舍入与病态造成的误差。|m_randomla|博士后研究
+# 计算与应用数学|微分方程数值解
+m_timestep|时间离散与龙格–库塔法|3|m_ode,m_root,m_series|推导局部截断误差，在标量测试方程上绘制稳定域。|m_spectral|本科
+m_difference|有限差分与稳定性|3|m_pde,m_derivative,m_lu|为热方程构造差分格式，分析时间步和网格尺寸的约束。|m_timestep|本科
+m_fem|有限元与变分离散|4|m_pdeweak,m_interpolate,m_lu|组装一维泊松问题的刚度矩阵，以网格细化核对收敛。|m_quadrature|硕士
+m_multigrid|多重网格与尺度分解|4|m_iteration,m_difference|设计两网格循环，比较平滑前后高频和低频误差。|m_fem|硕士
+m_finitevol|有限体积与守恒格式|4|m_vectorcalc,m_pde,m_difference|推导单元通量平衡，核对守恒性和间断附近的数值耗散。|m_fluid|硕士
+m_adaptive|自适应网格与后验估计|5|m_fem,m_sobolev,m_iteration|构造局部误差指示子，比较均匀细化与自适应细化的成本。|m_multigrid|博士
+# 计算与应用数学|数学建模与控制
+m_scale|量纲、比例与模型假设|1||为简单摆动模型列出变量和单位，找出无量纲参数。|m_functions|本科
+m_model|参数辨识与模型检验|2|m_scale,m_ode,m_estimation|用观测序列拟合增长模型，独立验证预测误差与参数可识别性。|m_regress|本科
+m_systems|线性系统与状态空间|3|m_ode,m_eigen,m_matrix|求状态转移矩阵，验证可控性与可观测性秩条件。|m_phase|本科
+m_feedback|反馈稳定性与李雅普诺夫方法|4|m_systems,m_phase,m_unconstrained|为线性闭环系统求一个正定证书，验证沿轨道的导数符号。|m_spectral|硕士
+m_control|最优控制与动态规划原理|4|m_feedback,m_variation,m_dp|比较线性二次调节问题的变分条件和贝尔曼方程。|m_dualopt|硕士
+m_robust|不确定系统与鲁棒性认证|5|m_control,m_dualopt,m_research|比较两种参数扰动集合下的稳定性保证，复核保守界及其失效案例。|m_nonsmooth|博士后研究
+# 计算与应用数学|数学物理与连续介质
+m_mechanics|经典力学与守恒量|2|m_vectorcalc,m_ode,m_scale|由中心力模型推出角动量守恒，检查能量量纲与初值。|m_phase|本科
+m_lagrange|拉格朗日力学与对称性|3|m_mechanics,m_variation|从作用量推导运动方程，并由连续对称性找出守恒量。|m_symplectic|硕士
+m_potential|势论与格林函数|3|m_pde,m_vectorcalc,m_integral|求简单区域的格林函数，用边界条件和分布恒等式检验。|m_distribution|硕士
+m_elastic|弹性力学与连续介质|4|m_tensor,m_pdeweak,m_mechanics|从应变能推导弱平衡方程，检查本构假设与边界项。|m_fem|硕士
+m_quantumphysics|量子力学的数学结构|4|m_hilbert,m_ode,m_spectral|求一维势阱的归一化本征态，说明边界条件如何影响算子定义域。|m_forms|硕士
+m_statphysics|统计力学与热力学极限|5|m_entropy,m_ergodic,m_measure|计算有限自旋链的配分函数，分析边界条件对自由能密度的影响。|m_markov|博士
+# 计算与应用数学|反问题与计算成像
+m_samplingtheory|采样定理与混叠|3|m_fourier,m_linear|比较不同采样率下的频谱，为混叠构造一对不可区分的信号。|m_transform|本科
+m_wavelet|小波与多分辨率分析|4|m_transform,m_hilbert|为有限信号做 Haar 分解并重建，核对能量守恒。|m_spectral|硕士
+m_inverse|反问题与不适定性|4|m_compactop,m_spectral|用衰减奇异值说明噪声放大，区分存在性、唯一性与稳定性。|m_conditioning|硕士
+m_regularize|正则化与参数选择|4|m_inverse,m_dualopt|推导吉洪诺夫解的谱表示，对照两种准则选择正则化参数。|m_bayes|硕士
+m_sparse|压缩感知与稀疏重构|5|m_regularize,m_nonsmooth,m_randomla|比较采样数与重构误差，检验零空间条件在小实例上的含义。|m_highdim|博士
+m_imaging|重建算法的跨数据验证|5|m_regularize,m_wavelet,m_research|在匹配噪声水平下复核不同先验的重建误差，标记无法恢复的频率范围。|m_interval|博士后研究
+# 计算与应用数学|随机模拟与金融数学
+m_mc|蒙特卡洛积分与方差缩减|3|m_moment,m_sample,m_integral|比较独立抽样和对偶变量的方差，报告相同预算下的误差。|m_clt|本科
+m_bootstrap|自助法与重抽样|3|m_sampling,m_estimation,m_mc|比较两种自助置信区间，模拟检验小样本覆盖率。|m_asymstat|硕士
+m_qmc|低差异序列与拟蒙特卡洛|4|m_mc,m_measure,m_quadrature|比较均匀随机点和低差异点的积分误差，解释维数影响。|m_generating|硕士
+m_binomial|离散时间金融模型与无套利|3|m_conditional,m_utility,m_linear|在二项模型中验证复制组合和风险中性测度的一致性。|m_martingale|硕士
+m_pricing|连续时间定价方程|4|m_binomial,m_ito,m_pde|从随机过程模型推导定价方程，检查终端条件与理想化假设。|m_sde|硕士
+m_riskmodel|风险度量与模型不确定性|5|m_pricing,m_extreme,m_stochopt|对合成损失分布检验风险度量的次可加性，比较尾部假设带来的估计差异。|m_deviation|博士

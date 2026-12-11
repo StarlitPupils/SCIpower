@@ -194,17 +194,32 @@ internal partial class MainWindow {
     }
     void Sources(){
         var d=new FormWindow(this,"资料来源与评分口径","内置知识目录  ·  2026 年 12 月版",720,690,"关闭");
-        d.Fields.Children.Add(U.T("知识目录",17,U.Ink,true));d.Fields.Children.Add(U.Margin(U.T("以 CC2020 的计算机工程、计算机科学、网络安全、信息系统、信息技术、软件工程、数据科学七个学科为范围，结合 CS2023 的 17 个知识领域组织主干。每个知识点有一个主维度，可通过先修关系跨维度连接。",13,U.Soft),0,6,0,10));
         Action<string,string> link=(title,url)=>{var b=U.Flat(title+"   ↗",()=>OpenPath(url),U.Aqua);b.HorizontalAlignment=HorizontalAlignment.Left;d.Fields.Children.Add(b);};
-        link("ACM / IEEE · Computing Curricula 2020","https://www.acm.org/binaries/content/assets/education/curricula-recommendations/cc2020.pdf");
-        link("ACM / IEEE-CS / AAAI · CS2023 知识领域","https://csed.acm.org/knowledge-areas/");
-        link("AAAI · 人工智能研究主题分类","https://aaai.org/conference/aaai/aaai-27/areas-and-topics/");
-        link("Stanford CS336 · 语言模型训练与推理","https://cs336.stanford.edu/");
-        link("Stanford CS329Z · 智能体工程","https://cs329z.stanford.edu/");
-        link("CMU · 计算机博士研究方向","https://www.cs.cmu.edu/education/phd/");
-        link("arXiv · 研究公告订阅说明","https://info.arxiv.org/help/rss.html");
-        d.Fields.Children.Add(CoveragePanel(d));
-        d.Fields.Children.Add(U.Margin(U.T("内置目录按本科、硕士、博士和博士后研究实践组织。阶段为研修建议。运行时每 15 分钟检查 arXiv 公告，最新预印本作为独立研读知识点进入目录与路线图。",12,U.Muted),0,7,0,17));
+        foreach(var profile in profiles.Where(p=>!p.M.Data.Custom&&(page=="模板库"||p==subject))){
+            d.Fields.Children.Add(U.T(profile.DisplayName,17,U.Ink,true));
+            if(profile.M.Data.IsMath){
+                d.Fields.Children.Add(U.Margin(U.T("参考 MSC2020 的学科分类、MIT 数学专业课程与博士资格考试范围，按八个维度组织证明、计算和建模任务。分支、先修关系和研修阶段由星序编排，不代表院校的学位要求。",13,U.Soft),0,6,0,10));
+                link("MSC2020 · 数学主题分类","https://msc2020.org/");
+                link("MIT · 数学本科课程","https://math.mit.edu/academics/undergrad/major/course18/index.html");
+                link("MIT · 数学博士资格考试","https://math.mit.edu/academics/grad/phd/timeline/quals.html");
+            }else{
+                d.Fields.Children.Add(U.Margin(U.T("以 CC2020 的计算机工程、计算机科学、网络安全、信息系统、信息技术、软件工程、数据科学七个学科为范围，结合 CS2023 的 17 个知识领域组织主干。每个知识点有一个主维度，可通过先修关系跨维度连接。",13,U.Soft),0,6,0,10));
+                link("ACM / IEEE · Computing Curricula 2020","https://www.acm.org/binaries/content/assets/education/curricula-recommendations/cc2020.pdf");
+                link("ACM / IEEE-CS / AAAI · CS2023 知识领域","https://csed.acm.org/knowledge-areas/");
+                link("AAAI · 人工智能研究主题分类","https://aaai.org/conference/aaai/aaai-27/areas-and-topics/");
+                link("Stanford CS336 · 语言模型训练与推理","https://cs336.stanford.edu/");
+                link("Stanford CS329Z · 智能体工程","https://cs329z.stanford.edu/");
+                link("CMU · 计算机博士研究方向","https://www.cs.cmu.edu/education/phd/");
+            }
+            d.Fields.Children.Add(CoveragePanel(d,profile));
+        }
+        if(page!="模板库"&&M.Data.Custom){
+            d.Fields.Children.Add(U.T("此学科的维度、知识点与学习任务来自你的本地自定义目录。",13,U.Soft));
+        }else{
+            link("arXiv · 学科分类","https://arxiv.org/category_taxonomy");
+            link("arXiv · 研究公告订阅说明","https://info.arxiv.org/help/rss.html");
+            d.Fields.Children.Add(U.Margin(U.T("内置目录按本科、硕士、博士和博士后研究实践组织。阶段为研修建议。运行时每 15 分钟检查 arXiv 公告，最新预印本作为独立研读知识点进入目录与路线图。",12,U.Muted),0,7,0,17));
+        }
         d.Fields.Children.Add(U.T("能力估算与满分参照",17,U.Ink,true));d.Fields.Children.Add(U.Margin(U.T(ScoreMethod,13,U.Soft),0,6,0,8));
         link("OpenAI · GPT-6.2 Astra 模型说明","https://openai.com/index/introducing-gpt-6-2-astra-sol/");
         d.Fields.Children.Add(U.Margin(U.T("每次保存都会写入本地 XML，上一版保存在同目录的 .bak 文件。",12,U.Muted),0,16,0,0));d.ShowDialog();

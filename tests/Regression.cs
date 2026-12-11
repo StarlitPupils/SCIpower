@@ -42,9 +42,9 @@ class Regression {
         progress.Topics.Add("join");progress.Topics.Add("b");
         Check(new Model(data).Graph.Continuous.Count==6,"Closed gap should illuminate complete paths");
     }
-    static FrontierSnapshot Feed(string items,FrontierSnapshot prior){
+    static FrontierSnapshot Feed(string items,FrontierSnapshot prior,CurriculumKind kind=CurriculumKind.Computing){
         string rss="<rss><channel><lastBuildDate>Thu, 10 Dec 2026 17:55:45 +0000</lastBuildDate>"+items+"</channel></rss>";
-        using(var stream=new MemoryStream(Encoding.UTF8.GetBytes(rss)))return Frontier.Parse(stream,prior,DateTime.UtcNow);
+        using(var stream=new MemoryStream(Encoding.UTF8.GetBytes(rss)))return Frontier.Parse(stream,prior,DateTime.UtcNow,kind);
     }
     static string Item(string id,string title,string category){
         return "<item><guid>oai:arXiv.org:"+id+"</guid><category>"+category+"</category><title>"+title+"</title><pubDate>Thu, 10 Dec 2026 00:00:00 -0500</pubDate></item>";
@@ -99,6 +99,47 @@ class Regression {
         Check(m.AbilityAxes("B").Single().Score==100&&m.AbilityAxes("C").Count==0,"Same names in separate dimensions, cap and empty area");
         Check(m.AbilityAxes().All(a=>a.Score==m.Score(a.Name)),"Overview keeps the original score");
     }
+    static void VerifyMath(Model computing){
+        var data=Library.Mathematics();var math=new Model(data);
+        Check(data.Copy().IsMath&&!data.Custom&&math.Areas.Length==8&&math.Topics.Count==342,"Built-in mathematics");
+        Check(math.Topics.GroupBy(t=>new{t.Area,t.Branch}).Count()==57,"Math branches");
+        Check(math.Topics.All(t=>!computing.Index.ContainsKey(t.Id)&&!string.IsNullOrWhiteSpace(t.Outcome)&&t.Level>=1&&t.Level<=5),"Independent math evidence tasks");
+        Check(math.Areas.All(a=>Model.Stages.All(stage=>math.Topics.Any(t=>t.Area==a&&t.Stage==stage))),"Math stages by area");
+        Check(math.Topics.Sum(t=>t.Needs.Count)==803&&math.Topics.Sum(t=>t.Helpful.Count)==335,"Math edges");
+        foreach(var t in math.Topics){
+            var links=t.Needs.Concat(t.Helpful).ToList();
+            Check(links.Distinct().Count()==links.Count&&links.All(id=>id!=t.Id&&math.Index.ContainsKey(id)),"Invalid math edge "+t.Id);
+        }
+        VerifyAbilities(math);ValidateRoute(math);Board(math);
+        data.FocusTopicId="m_galois";var focused=new Model(data);
+        var focus=Board(focused).Single(d=>d.Target.Id==data.FocusTopicId);
+        Check(!focus.Ready&&focus.AfterTenths>focus.BeforeTenths&&focused.Planner.OnFocusPath(focused.Route()[0]),"Math goal and reachable prerequisite");
+        var book=new Entry{Title="初等数论",State=1,Total=120,Page=30,Topics=new List<string>{"m_integers","m_prime","m_proof","m_logic"}};
+        book.RecordChange(null);data.Entries.Add(book.WithProgress(120));
+        Check(!new Model(data).Graph.Continuous.Contains("m_prime"),"Math path stops at gap");
+        data.Entries[0].Topics.Add("m_division");
+        Check(new Model(data).Graph.Continuous.Contains("m_prime"),"Math path resumes");
+        data.Measures.Add(new Measure{Area=math.Index["m_matrix"].Area,Topics=new List<string>{"m_matrix"},Own=3,Reference=4});
+        var categories=new[]{"math.LO","math.RT","math.NT","math.CA","math.DG","math.PR","math.CO","math.NA"};
+        string mixed=Item("2612.10000v1","Computing","cs.DB")+string.Concat(categories.Select((c,i)=>Item("2612.1100"+i+"v1",c,c)));
+        var csFeed=Feed(mixed,new FrontierSnapshot());var mathFeed=Feed(mixed,csFeed,CurriculumKind.Mathematics);
+        var papers=Frontier.Topics(mathFeed,math).ToList();
+        Check(csFeed.Items.Count==1&&papers.Count==8&&papers.Select(t=>t.Area).Distinct().Count()==8,"Separate RSS categories");
+        Check(papers.All(p=>p.Needs.Contains("m_research")&&p.Needs.All(math.Index.ContainsKey)),"Math paper prerequisites");
+        Check(!Frontier.Topics(mathFeed,computing).Any()&&!Frontier.Topics(csFeed,math).Any()&&new Model(data,Frontier.Topics(csFeed,computing)).Topics.Count==342,"No mixed paper topics");
+        var live=new Model(data,papers);ValidateRoute(live);Board(live);
+        data.FocusTopicId=papers[0].Id;live.KeepReferencedPapers(data);
+        var dir=Path.Combine(Path.GetTempPath(),"scipower-math-"+Guid.NewGuid().ToString("N"));
+        string path=Path.Combine(dir,"mathematics.xml"),csPath=Path.Combine(dir,"library.xml");
+        try{
+            Repository.Save(computing.Data,csPath);var before=File.ReadAllBytes(csPath);
+            Repository.Save(data.Copy(),path);var loaded=new Model(Repository.Load(path));
+            Check(loaded.Data.IsMath&&loaded.Data.Entries.Single().History.Count==2&&loaded.Data.Measures.Single().Own==3,"Math persistence");
+            Check(loaded.Index[loaded.Data.FocusTopicId].PaperId==papers[0].PaperId&&loaded.Topics.Count==343,"Offline math reading");
+            Check(before.SequenceEqual(File.ReadAllBytes(csPath))&&!Repository.Load(csPath).IsMath,"Computing file remains separate");
+            var custom=new Model(new Library{Custom=true,Name="数学"});Check(!custom.Data.IsMath&&custom.Topics.Count==0,"Same-name custom course");
+        }finally{File.Delete(path);File.Delete(csPath);Directory.Delete(dir);}
+    }
     static void Main(){
         var data=new Library();var empty=new Model(data);
         Check(empty.Areas.Length==8&&empty.Topics.Count==306,"Curriculum size");
@@ -106,7 +147,7 @@ class Regression {
         Check(empty.Topics.All(t=>t.Helpful.All(id=>empty.Index.ContainsKey(id)&&id!=t.Id&&!t.Needs.Contains(id))),"Support links");
         Check(empty.Areas.All(a=>Model.Stages.All(stage=>empty.Topics.Any(t=>t.Area==a&&t.Stage==stage))),"Four stages in each dimension");
         Check(empty.Topics.Select(t=>t.Area+"|"+t.Branch).Distinct().Count()==55,"Branch coverage");
-        VerifyLight();VerifyFeed(empty);VerifyAbilities(empty);
+        VerifyLight();VerifyFeed(empty);VerifyAbilities(empty);VerifyMath(empty);
         ValidateRoute(empty);var baseline=Board(empty);
         Check(baseline.All(d=>d.BeforeTenths==d.AfterTenths),"Cold baseline");
         data.FocusTopicId=baseline[2].Target.Id;
@@ -134,12 +175,12 @@ class Regression {
             Check(saved.FocusTopicId=="pretrain"&&saved.Entries[0].History.Count==2,"Persisted plan and history");
             File.WriteAllText(path,"<Library><Entries><Entry><State>2</State><Page>120</Page><Total>120</Total></Entry></Entries></Library>");
             var legacy=new Model(Repository.Load(path));
-            Check(legacy.Data.Entries[0].Progress==1&&legacy.Data.Entries[0].History.Count==0,"Legacy history must not be invented");
+            Check(!legacy.Data.IsMath&&legacy.Index.ContainsKey("code")&&legacy.Data.Entries[0].Progress==1&&legacy.Data.Entries[0].History.Count==0,"Legacy history must not be invented");
             var custom=new Library{Custom=true,Dimensions=new List<string>{"A","B","C"}};
             Check(Board(new Model(custom)).Count==0,"Empty subject");
             custom.Extra.Add(new Topic{Id="one",Name="One",Area="A",Branch="First",Level=1});
             Check(Board(new Model(custom)).Single().AfterTenths==1000,"Single remaining direction");
         }finally{if(File.Exists(path))File.Delete(path);if(Directory.Exists(dir))Directory.Delete(dir);}
-        Console.WriteLine("PASS hierarchical assessment, scoped calibration, four academic stages, continuous and broken paths, parallel joins, frontier revisions and offline cache, routes, recommendations, history and legacy XML.");
+        Console.WriteLine("PASS independent mathematics and computing curricula, isolated RSS and study records, hierarchical assessment, scoped calibration, four academic stages, continuous and broken paths, parallel joins, frontier revisions and offline cache, routes, recommendations, history and legacy XML.");
     }
 }

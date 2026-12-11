@@ -52,7 +52,12 @@ public class Measure {
     public double Own, Reference;
     public List<string> Topics=new List<string>();
 }
+// The zero value keeps files created before multiple built-in subjects on the original curriculum.
+public enum CurriculumKind { Computing, Mathematics }
 public class Library {
+    public CurriculumKind Curriculum;
+    public bool IsMath {get{return !Custom&&Curriculum==CurriculumKind.Mathematics;}}
+    public static Library Mathematics(){return new Library{Name="数学",Curriculum=CurriculumKind.Mathematics};}
     public string Name = "计算机科学与人工智能";
     public bool Custom;
     public string FocusTopicId="";
@@ -61,7 +66,7 @@ public class Library {
     public List<Topic> Extra = new List<Topic>();
     public List<Measure> Measures = new List<Measure>();
     public Library Copy() {
-        return new Library { Name=Name, Custom=Custom, FocusTopicId=FocusTopicId, Dimensions=new List<string>(Dimensions),
+        return new Library { Name=Name, Custom=Custom, Curriculum=Curriculum, FocusTopicId=FocusTopicId, Dimensions=new List<string>(Dimensions),
             Entries=new List<Entry>(Entries), Extra=new List<Topic>(Extra), Measures=new List<Measure>(Measures) };
     }
 }
@@ -108,15 +113,16 @@ public class Model {
     public Model(Library data):this(data,Enumerable.Empty<Topic>()) {}
     public Model(Library data,IEnumerable<Topic> papers) {
         Data=data;
-        if(!data.Custom)Topics.AddRange(ReadTopics("curriculum"));
+        if(!data.Custom)Topics.AddRange(ReadTopics(data.IsMath?"mathematics":"curriculum"));
         // Unscoped measurements in older files covered only the catalog available then.
         foreach(var measurement in data.Measures.Where(v=>v.Topics.Count==0))
             measurement.Topics=Topics.Concat(data.Extra).Where(t=>t.Area==measurement.Area).Select(t=>t.Id).Distinct().ToList();
-        if(!data.Custom)Topics.AddRange(ReadTopics("research"));
+        if(!data.Custom&&!data.IsMath)Topics.AddRange(ReadTopics("research"));
         Topics.AddRange(data.Extra);
         if(!data.Custom){
             var known=Topics.ToDictionary(t=>t.Id);
             foreach(var paper in papers){
+                if(!paper.Needs.All(known.ContainsKey))continue;
                 Topic saved;
                 if(!known.TryGetValue(paper.Id,out saved))Topics.Add(paper);
                 else if(saved.PaperId==paper.PaperId && paper.Revision>=saved.Revision){
