@@ -36,15 +36,13 @@ internal partial class MainWindow {
         p.Children.Add(U.Margin(actions,0,14,0,0));return p;
     }
     void Assessment(){
-        Heading("能力评估","从专业维度查看能力分，再下钻到分支和知识缺口。",U.Button("导出能力图",()=>Export("多维能力图",()=>Charts.Assessment(M)),false,"\uE74E"));
+        Heading("能力评估","点击总图的轴或下方维度，查看对应的分支能力图。",U.Button("导出能力图",()=>Export("多维能力图",()=>Charts.Assessment(M)),false,"\uE74E"));
         if(selectedArea==null||!M.Areas.Contains(selectedArea))selectedArea=M.Areas[0];
         var details=U.Col();var selectors=new UniformGrid{Columns=4};Action<string,bool> select=null;
-        var radar=new RadarView(M);var view=new Viewbox{Child=radar,Stretch=System.Windows.Media.Stretch.Uniform,MaxHeight=315};
-        radar.Cursor=Cursors.Hand;radar.ToolTip="点击轴的方向查看该维度";
-        radar.MouseLeftButtonUp+=(s,e)=>{var point=e.GetPosition(radar);double dx=point.X-310,dy=point.Y-175;if(dx*dx+dy*dy<200)return;
-            double angle=Math.Atan2(dy,dx)+Math.PI/2;if(angle<0)angle+=2*Math.PI;
-            int index=(int)Math.Round(angle*M.Areas.Length/(2*Math.PI))%M.Areas.Length;select(M.Areas[index],true);};
-        var score=M.Areas.Average(a=>M.Score(a));
+        var overview=M.AbilityAxes();
+        var radar=new RadarView(new RadarChart(overview,false),axis=>select(axis.Name,true));
+        var view=new Viewbox{Child=radar,Stretch=System.Windows.Media.Stretch.Uniform,MaxHeight=315};
+        var score=overview.Average(a=>a.Score);
         var headline=U.Col(U.T("综合能力分",14,U.Soft,true),U.Margin(U.Row(U.Number(Model.Points(score),48,U.Mint),U.Margin(U.T(" / 100",13,U.Soft),4,18,0,0)),0,1,0,4),
             U.T("满分参照  ·  GPT-6.2 Astra",12,U.Soft),U.Margin(U.Line(),0,15,0,12),
             U.T("已学习知识点",12,U.Muted),U.Margin(U.Number(M.Topics.Count(M.Done)+" / "+M.Topics.Count,20),0,2,0,9),
@@ -65,21 +63,59 @@ internal partial class MainWindow {
         body.Children.Add(U.Margin(U.T("维度明细",17,U.Ink,true),0,19,0,9));body.Children.Add(selectors);body.Children.Add(U.Margin(details,0,8,0,0));
         select=(area,scroll)=>{
             selectedArea=area;selectors.Children.Clear();details.Children.Clear();
-            foreach(var a in M.Areas){string capture=a;bool active=a==area;var btn=U.Button(a,()=>select(capture,false));
-                btn.Content=U.End(U.T(a,12,active?U.Mint:U.Soft,true),U.Margin(U.Number(Model.Points(M.Score(a)),13,active?U.Mint:U.Muted),5,0,0,0));btn.HorizontalContentAlignment=HorizontalAlignment.Stretch;
+            foreach(var axis in overview){string a=axis.Name;bool active=a==area;var btn=U.Button(a,()=>select(a,true));
+                btn.Content=U.End(U.T(a,12,active?U.Mint:U.Soft,true),U.Margin(U.Number(Model.Points(axis.Score),13,active?U.Mint:U.Muted),5,0,0,0));btn.HorizontalContentAlignment=HorizontalAlignment.Stretch;
                 btn.Background=U.B(active?"#213B3F":U.Field);btn.BorderBrush=U.B(active?"#496F75":U.Edge);btn.Padding=new Thickness(9,8,9,8);
                 selectors.Children.Add(U.Margin(btn,0,0,6,5));}
-            var group=M.Topics.Where(t=>t.Area==area).ToList();var test=M.Data.Measures.FirstOrDefault(c=>c.Area==area);
-            var topRow=U.End(U.Col(U.T(area,18,U.Ink,true),U.Margin(U.T("记录估分 "+Model.Points(M.Estimate(area))+"    ·    已学习 "+group.Count(M.Done)+"    ·    在学 "+group.Count(M.Active)+"    ·    待学 "+group.Count(t=>!M.Active(t)&&!M.Done(t)),12,U.Soft),0,4,0,0)),
-                U.Button(test==null?"录入同题校准":"编辑同题校准",()=>Calibrate(area)));
-            var panel=U.Col(topRow,U.Margin(U.T(test==null?"当前依据为学习记录估算。":"同题校准覆盖 "+test.Topics.Count+" / "+group.Count+" 个知识点  ·  我的成绩 "+test.Own+"，Astra 成绩 "+test.Reference+"。测评记录  "+test.Test,12,U.Muted),0,7,0,12),U.Line());
-            foreach(var branch in group.GroupBy(t=>t.Branch)){
-                var first=branch.FirstOrDefault(t=>!M.Done(t))??branch.First();
-                var row=U.End(U.Col(U.T(branch.Key,13,U.Ink,true),U.Margin(U.T(branch.Count(M.Done)+" / "+branch.Count()+" 项已学    ·    记录估分 "+Model.Points(M.Estimate(branch)),12,U.Muted),0,3,0,0)),U.Flat("查看知识树  →",()=>FocusTopic(first),U.Aqua));
-                panel.Children.Add(U.Margin(row,0,9,0,9));panel.Children.Add(U.Line());}
-            if(group.Count==0)panel.Children.Add(U.Margin(U.T("这一维度尚无知识点，可在路线图中添加。",13,U.Muted),0,12,0,0));
-            details.Children.Add(U.Card(panel,15));if(scroll)selectors.BringIntoView();
+            details.Children.Add(BranchAssessment(area));
+            if(scroll){
+                details.UpdateLayout();
+                var target=scroller.ViewportHeight<670?(FrameworkElement)details:selectors;
+                scroller.ScrollToVerticalOffset(target.TranslatePoint(new Point(0,0),body).Y+body.Margin.Top-10);
+            }
         };select(selectedArea,false);
+    }
+    FrameworkElement BranchAssessment(string area){
+        var axes=M.AbilityAxes(area);
+        var group=M.Topics.Where(t=>t.Area==area).ToList();
+        var test=M.Data.Measures.FirstOrDefault(c=>c.Area==area);
+        var actions=U.Wrap();
+        if(axes.Count>0)actions.Children.Add(U.Margin(U.Button("导出分支图",()=>Export("分支能力图",()=>Charts.Assessment(M,area)),false,"\uE74E"),0,0,7,0));
+        actions.Children.Add(U.Button(test==null?"录入同题校准":"编辑同题校准",()=>Calibrate(area)));
+        var title=U.T(area+" · 分支能力图",17,U.Ink,true);
+        var panel=U.Col(U.End(title,actions));
+        if(axes.Count==0){
+            panel.Children.Add(U.Margin(U.T("这一维度尚无知识点，可在路线图中添加。",13,U.Muted),0,14,0,0));
+            return U.Card(panel,15);
+        }
+        int done=group.Count(M.Done),active=group.Count(M.Active);
+        string status="维度得分 "+Model.Points(M.Score(area))+" / 100    ·    已学习 "+done+"    ·    在学 "+active+"    ·    待学 "+(group.Count-done-active);
+        if(test!=null)status+="    ·    记录估分 "+Model.Points(M.Estimate(area));
+        panel.Children.Add(U.Margin(U.T(status,12,U.Soft),0,6,0,4));
+        if(test!=null)panel.Children.Add(U.Margin(U.T("同题校准覆盖 "+test.Topics.Count+" / "+group.Count+" 个知识点  ·  我的成绩 "+test.Own+"，Astra 成绩 "+test.Reference+"。测评记录  "+test.Test,12,U.Muted),0,3,0,5));
+        var radar=new RadarView(new RadarChart(axes,true),axis=>MapTo(area,axis.Name,null));
+        var graph=new Viewbox{Child=radar,Stretch=System.Windows.Media.Stretch.Uniform,MaxHeight=radar.Height,VerticalAlignment=VerticalAlignment.Center};
+        var rows=U.Col();
+        foreach(var axis in axes){
+            var item=U.Button("查看知识树 · "+axis.Name,()=>FocusTopic(axis.Next));
+            string info="已学 "+axis.Completed+" / "+axis.Total;
+            if(axis.Calibrated>0)info+="    ·    校准 "+axis.Calibrated+" 项    ·    记录估分 "+Model.Points(axis.Estimate);
+            var label=U.Col(U.T(axis.Name,13,U.Ink,true),U.Margin(U.T(info,11,U.Muted),0,3,0,0));
+            var value=U.Row(U.Number(Model.Points(axis.Score),16,U.Mint),U.Margin(U.Icon("\uE76C",10,U.Muted),7,0,0,0));
+            item.Content=U.End(label,U.Margin(value,6,0,0,0));item.HorizontalContentAlignment=HorizontalAlignment.Stretch;
+            item.Background=U.B(U.Field);item.BorderBrush=U.B(U.Edge);item.Padding=new Thickness(10,6,10,6);
+            rows.Children.Add(U.Margin(item,0,0,0,4));
+        }
+        var content=U.Parts(graph,rows,1.65,1,14);
+        content.RowDefinitions.Add(new RowDefinition{Height=GridLength.Auto});
+        content.RowDefinitions.Add(new RowDefinition{Height=GridLength.Auto});
+        content.SizeChanged+=(s,e)=>{
+            bool compact=e.NewSize.Width<795;
+            Grid.SetColumnSpan(graph,compact?3:1);
+            Grid.SetRow(rows,compact?1:0);Grid.SetColumn(rows,compact?0:2);Grid.SetColumnSpan(rows,compact?3:1);
+        };
+        panel.Children.Add(U.Margin(content,0,10,0,0));
+        return U.Card(panel,15);
     }
 }
 }

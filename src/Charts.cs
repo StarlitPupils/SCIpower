@@ -63,46 +63,28 @@ internal class Plot {
             new XDocument(new XDeclaration("1.0","utf-8","yes"),Svg).Save(stream);
     }
 }
-internal class RadarView:FrameworkElement {
-    readonly Model model;
-    public RadarView(Model m){model=m;Width=620;Height=350;}
-    protected override void OnRender(DrawingContext dc){Charts.DrawRadar(new Plot(620,350,dc),model,310,175,104);}
-}
 internal static class Charts {
-    public static void DrawRadar(Plot p,Model m,double cx,double cy,double radius){
-        int n=m.Areas.Length;
-        Func<int,double,Point> point=(i,r)=>{
-            double a=-Math.PI/2+2*Math.PI*i/n;
-            return new Point(cx+Math.Cos(a)*r,cy+Math.Sin(a)*r);};
-        foreach(int v in new[]{25,50,75,100}){
-            p.Polygon(Enumerable.Range(0,n).Select(i=>point(i,radius*v/100)).ToArray(),v==100?"#64868C":"#334E53");
-            var pos=point(0,radius*v/100);p.Text(pos.X+4,pos.Y-9,v.ToString(),9,U.Muted);
+    public static Plot Assessment(Model m,string area=null){
+        bool detail=area!=null;
+        var axes=m.AbilityAxes(area);
+        var chart=new RadarChart(axes,detail);
+        double extra=Math.Max(0,axes.Select(t=>t.Name.Length*14-224).DefaultIfEmpty().Max());
+        double width=Math.Max(960+extra,chart.Width+60);
+        double tableY=105+chart.Height, height=tableY+76+axes.Count*36;
+        var p=new Plot(width,height);p.Rect(0,0,width,height,U.Bg);
+        p.Header(detail?area+" · 分支能力图":"专业能力图谱",m.Data.Name,width);
+        chart.Draw(p,width/2,105+chart.Height/2);
+        p.Text(30,tableY,detail?"知识分支":"维度",14,U.Soft);p.Text(274+extra,tableY,"能力分 / 100",14,U.Soft);
+        p.Text(469+extra,tableY,"记录估分",14,U.Soft);p.Text(647+extra,tableY,"已学知识点",14,U.Soft);p.Text(801+extra,tableY,"依据",14,U.Soft);
+        double y=tableY+36;
+        foreach(var a in axes){
+            p.Line(28,y-5,width-32,y-5,U.Edge);p.Text(30,y,a.Name);p.Text(274+extra,y,Model.Points(a.Score),16,U.Mint);
+            p.Text(469+extra,y,Model.Points(a.Estimate));p.Text(647+extra,y,a.Completed+" / "+a.Total);
+            p.Text(801+extra,y,a.Calibrated>0?"同题校准 "+a.Calibrated+" 项":"学习记录估算",13,U.Soft);y+=36;
         }
-        for(int i=0;i<n;i++){
-            var end=point(i,radius);p.Line(cx,cy,end.X,end.Y,"#385358");
-            var label=point(i,radius+17);
-            string anchor=Math.Abs(label.X-cx)<1?"middle":label.X<cx?"end":"start";
-            double dy=label.Y<cy-3?-25:label.Y>cy+3?0:-17;
-            p.Text(label.X,label.Y+dy,U.Short(m.Areas[i],12),14,U.Ink,anchor,true);
-            p.Text(label.X,label.Y+dy+19,Model.Points(m.Score(m.Areas[i])),13,U.Mint,anchor);
-        }
-        var trace=Enumerable.Range(0,n).Select(i=>point(i,radius*m.Score(m.Areas[i])/100)).ToArray();
-        p.Polygon(trace,U.Mint,U.Mint,2,.28);
-        foreach(var dot in trace)p.Dot(dot,2.8,U.Mint);
-    }
-    public static Plot Assessment(Model m) {
-        int height=530+m.Areas.Length*36;var p=new Plot(960,height);p.Rect(0,0,960,height,U.Bg);p.Header("专业能力图谱",m.Data.Name,960);
-        DrawRadar(p,m,480,285,110);
-        p.Text(30,451,"维度",14,U.Soft);p.Text(274,451,"能力分 / 100",14,U.Soft);p.Text(469,451,"记录估分",14,U.Soft);
-        p.Text(647,451,"已学知识点",14,U.Soft);p.Text(801,451,"依据",14,U.Soft);
-        int y=490;
-        foreach(var a in m.Areas){var group=m.Topics.Where(t=>t.Area==a).ToList();
-            p.Line(28,y-5,928,y-5,U.Edge);p.Text(30,y,a);p.Text(274,y,Model.Points(m.Score(a)),16,U.Mint);
-            p.Text(469,y,Model.Points(m.Estimate(a)));p.Text(647,y,group.Count(m.Done)+" / "+group.Count);
-            var measure=m.Data.Measures.FirstOrDefault(s=>s.Area==a);
-            p.Text(801,y,measure!=null?"同题校准 "+measure.Topics.Count+" 项":"学习记录估算",13,U.Soft);y+=36;
-        }
-        p.Text(30,y+3,"综合分 "+Model.Points(m.Areas.Average(a=>m.Score(a)))+" / 100    ·    100 分参照 GPT-6.2 Astra    ·    按知识点难度加权、证据折算和幂次压缩。",13,U.Muted);return p;
+        string score=detail?"维度能力分 "+Model.Points(m.Score(area)):"综合分 "+Model.Points(axes.Average(a=>a.Score));
+        p.Text(30,y+3,score+" / 100    ·    100 分参照 GPT-6.2 Astra    ·    按知识点难度加权、证据折算和幂次压缩。",13,U.Muted);
+        return p;
     }
     public static Plot Books(Model m,List<Entry> entries,int state) {
         int h=160+entries.Count*87;var p=new Plot(1000,h);p.Rect(0,0,1000,h,U.Bg);

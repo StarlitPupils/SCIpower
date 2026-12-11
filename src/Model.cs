@@ -85,6 +85,12 @@ public class Repository {
         } finally { if(File.Exists(temp)) File.Delete(temp); }
     }
 }
+public sealed class AbilityAxis {
+    public string Name;
+    public double Score, Estimate;
+    public int Completed, Total, Calibrated;
+    public Topic Next;
+}
 public class Model {
     public static readonly string[] States={"未学习","正在学习","已学习"};
     public static readonly string[] Levels={"待评估","入门","基础","进阶","高级","研究级"};
@@ -184,6 +190,19 @@ public class Model {
         return route;
     }
     static readonly double[] Weights={0.28,0.43,0.62,0.78};
+    public List<AbilityAxis> AbilityAxes(string area=null){
+        if(area==null)return Areas.Select(a=>Axis(a,a,Topics.Where(t=>t.Area==a).ToList())).ToList();
+        return Topics.Where(t=>t.Area==area).GroupBy(t=>t.Branch)
+            .Select(g=>Axis(area,g.Key,g.ToList())).ToList();
+    }
+    AbilityAxis Axis(string area,string label,List<Topic> group){
+        var test=Data.Measures.FirstOrDefault(m=>m.Area==area);
+        int calibrated=test==null?0:group.Count(t=>test.Topics.Contains(t.Id));
+        double estimate=Estimate(group);
+        return new AbilityAxis{Name=label,Estimate=estimate,Score=calibrated==0?estimate:WeightedScore(group,test),
+            Completed=group.Count(Done),Total=group.Count,Calibrated=calibrated,
+            Next=group.FirstOrDefault(t=>!Done(t))??group.FirstOrDefault()};
+    }
     public double Score(string area) {
         var m=Data.Measures.FirstOrDefault(x=>x.Area==area);
         return WeightedScore(Topics.Where(t=>t.Area==area),m);

@@ -74,6 +74,31 @@ class Regression {
             File.WriteAllText(path,"<broken>");Check(Frontier.Load(path).Items.Count==1,"Cache backup recovery");
         }finally{foreach(var file in Directory.GetFiles(dir))File.Delete(file);Directory.Delete(dir);}
     }
+    static void VerifyAbilities(Model core){
+        var main=core.AbilityAxes();
+        Check(main.Select(a=>a.Name).SequenceEqual(core.Areas),"Overview order");
+        foreach(var a in main){
+            var children=core.AbilityAxes(a.Name);
+            Check(children.Count>=3&&children.Sum(b=>b.Total)==a.Total,"Every topic belongs to a branch");
+            Check(children.All(b=>b.Score==0&&b.Estimate==0),"Unstudied branches start at zero");
+        }
+        var lib=new Library{Custom=true,Dimensions=new List<string>{"A","B","C"}};
+        lib.Extra.Add(new Topic{Id="a",Area="A",Branch="shared",Level=1});
+        lib.Extra.Add(new Topic{Id="b",Area="A",Branch="shared",Level=3});
+        lib.Extra.Add(new Topic{Id="c",Area="A",Branch="partial",Level=5});
+        lib.Extra.Add(new Topic{Id="d",Area="B",Branch="shared",Level=1});
+        lib.Entries.Add(new Entry{State=2,Total=10,Page=10,Evidence=3,Topics=new List<string>{"b"}});
+        lib.Entries.Add(new Entry{State=1,Total=10,Page=5,Topics=new List<string>{"c"}});
+        lib.Measures.Add(new Measure{Area="A",Own=70,Reference=80,Topics=new List<string>{"a"}});
+        lib.Measures.Add(new Measure{Area="B",Own=90,Reference=60,Topics=new List<string>{"d"}});
+        var m=new Model(lib);var branches=m.AbilityAxes("A");var first=branches[0];
+        Check(first.Calibrated==1&&first.Completed==1&&first.Total==2&&first.Next.Id=="a","Scoped calibration and study counts");
+        Check(Math.Abs(first.Score-100*Math.Pow((.875+3*.78)/4,1.6))<1e-8,"Weighted branch score");
+        Check(Math.Abs(first.Estimate-100*Math.Pow(3*.78/4,1.6))<1e-8,"Independent record estimate");
+        Check(Math.Abs(branches[1].Score-100*Math.Pow(.5*.28*.65,1.6))<1e-8,"Partial evidence in an uncalibrated branch");
+        Check(m.AbilityAxes("B").Single().Score==100&&m.AbilityAxes("C").Count==0,"Same names in separate dimensions, cap and empty area");
+        Check(m.AbilityAxes().All(a=>a.Score==m.Score(a.Name)),"Overview keeps the original score");
+    }
     static void Main(){
         var data=new Library();var empty=new Model(data);
         Check(empty.Areas.Length==8&&empty.Topics.Count==306,"Curriculum size");
@@ -81,7 +106,7 @@ class Regression {
         Check(empty.Topics.All(t=>t.Helpful.All(id=>empty.Index.ContainsKey(id)&&id!=t.Id&&!t.Needs.Contains(id))),"Support links");
         Check(empty.Areas.All(a=>Model.Stages.All(stage=>empty.Topics.Any(t=>t.Area==a&&t.Stage==stage))),"Four stages in each dimension");
         Check(empty.Topics.Select(t=>t.Area+"|"+t.Branch).Distinct().Count()==55,"Branch coverage");
-        VerifyLight();VerifyFeed(empty);
+        VerifyLight();VerifyFeed(empty);VerifyAbilities(empty);
         ValidateRoute(empty);var baseline=Board(empty);
         Check(baseline.All(d=>d.BeforeTenths==d.AfterTenths),"Cold baseline");
         data.FocusTopicId=baseline[2].Target.Id;
@@ -115,6 +140,6 @@ class Regression {
             custom.Extra.Add(new Topic{Id="one",Name="One",Area="A",Branch="First",Level=1});
             Check(Board(new Model(custom)).Single().AfterTenths==1000,"Single remaining direction");
         }finally{if(File.Exists(path))File.Delete(path);if(Directory.Exists(dir))Directory.Delete(dir);}
-        Console.WriteLine("PASS four academic stages, continuous and broken paths, parallel joins, frontier revisions and offline cache, routes, recommendations, history and legacy XML.");
+        Console.WriteLine("PASS hierarchical assessment, scoped calibration, four academic stages, continuous and broken paths, parallel joins, frontier revisions and offline cache, routes, recommendations, history and legacy XML.");
     }
 }

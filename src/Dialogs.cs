@@ -44,7 +44,7 @@ internal partial class MainWindow {
             var matches=M.Topics.Where(t=>(selectedOnly.IsChecked!=true||selected.Contains(t.Id))&&(area.SelectedIndex==0||t.Area==Choice(area))&&Match(t,keyword)).ToList();
             Action status=()=>count.Text="已选 "+selected.Count+" 项    /    当前匹配 "+matches.Count+" 项";status();
             foreach(var t in matches){var item=t;
-                var cb=new CheckBox{IsChecked=selected.Contains(t.Id),Content=U.Col(U.T(t.Name,13),U.T(t.Area+"  /  "+t.Branch+"    ·    "+Difficulty(t.Level),11,U.Muted)),ToolTip=t.Outcome,Margin=new Thickness(6,5,6,5)};
+                var cb=new CheckBox{IsChecked=selected.Contains(t.Id),Content=U.Col(U.T(t.Name,13),U.T(t.Area+"  /  "+t.Branch+"    ·    "+Difficulty(t.Level),11,U.Muted)),ToolTip=string.IsNullOrWhiteSpace(t.Outcome)?null:t.Outcome,Margin=new Thickness(6,5,6,5)};
                 cb.Checked+=(s,e)=>{selected.Add(item.Id);status();};cb.Unchecked+=(s,e)=>{selected.Remove(item.Id);status();};options.Children.Add(cb);}
             if(matches.Count==0)options.Children.Add(U.Margin(U.T("没有匹配的知识点。",13,U.Muted),8,12,0,12));};
         q.TextChanged+=(s,e)=>update();area.SelectionChanged+=(s,e)=>update();selectedOnly.Checked+=(s,e)=>update();selectedOnly.Unchecked+=(s,e)=>update();update();

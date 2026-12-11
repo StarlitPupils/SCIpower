@@ -147,7 +147,10 @@ internal sealed class RouteDiagram {
                 var sample=U.T(node.Sample,11,U.Soft);sample.TextWrapping=TextWrapping.NoWrap;sample.TextTrimming=TextTrimming.CharacterEllipsis;labels.Children.Add(sample);
             }
             labels.Children.Add(U.Margin(caption,0,2,0,0));b.Content=labels;b.Padding=new Thickness(9,4,9,4);b.HorizontalContentAlignment=HorizontalAlignment.Stretch;
-            b.ToolTip=Overview?node.Area+" · "+StageTitle(node.Layer)+"\n"+string.Join("、",node.Topics.Select(t=>t.Name)) : node.Title+"\n"+node.Area+" · "+node.Caption;
+            if(Overview){
+                string preview=string.Join("、",node.Topics.Take(3).Select(t=>U.Short(t.Name,21)));
+                b.ToolTip=node.Area+" · "+StageTitle(node.Layer)+"\n"+preview+(node.Topics.Count>3?" 等 "+node.Topics.Count+" 项":"");
+            }else b.ToolTip=node.Title+"\n"+node.Area+" · "+node.Caption;
             b.Width=CardWidth;b.Height=CardHeight;b.Background=U.B(node.Lit>0?"#123840":"#102731");b.BorderBrush=U.B(BorderColor(node));
             cards.Add(node,b);b.MouseEnter+=(s,e)=>focus(node);b.MouseLeave+=(s,e)=>focus(null);
             b.GotKeyboardFocus+=(s,e)=>focus(node);b.LostKeyboardFocus+=(s,e)=>focus(null);

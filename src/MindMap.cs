@@ -133,10 +133,11 @@ internal sealed class MindMap {
             if(n.Center){
                 var box=U.Card(U.Col(name,U.Margin(cap,0,3,0,0)),7,"#103541","#398994",10);box.Child.SetValue(FrameworkElement.VerticalAlignmentProperty,VerticalAlignment.Center);element=box;
             }else{
-                var button=U.Button(n.Title,()=>open(n));button.Content=U.Col(name,U.Margin(cap,0,3,0,0));button.ToolTip=n.Title+"  ·  "+n.Caption;
+                var button=U.Button(n.Title,()=>open(n));button.Content=U.Col(name,U.Margin(cap,0,3,0,0));
                 button.Background=U.B("#122C38");button.BorderBrush=U.B("#326176");button.Padding=new Thickness(8,3,8,3);element=button;
             }
-            element.ToolTip=n.Title+"  ·  "+n.Caption; element.Width=n.Width;element.Height=n.Height;
+            if(n.Title.Length>11)element.ToolTip=n.Title;
+            element.Width=n.Width;element.Height=n.Height;
             Canvas.SetLeft(element,n.X);Canvas.SetTop(element,n.Y);canvas.Children.Add(element);
         }
         return canvas;

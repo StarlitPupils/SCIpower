@@ -7,6 +7,39 @@
     <Setter Property="Foreground" Value="{StaticResource Ink}"/>
     <Setter Property="TextWrapping" Value="Wrap"/>
   </Style>
+  <Style TargetType="ToolTip">
+    <Setter Property="Foreground" Value="{StaticResource Ink}"/>
+    <Setter Property="Background" Value="#102831"/>
+    <Setter Property="BorderBrush" Value="#38616A"/>
+    <Setter Property="Padding" Value="10,7"/>
+    <Setter Property="MaxWidth" Value="320"/>
+    <Setter Property="Template"><Setter.Value>
+      <ControlTemplate TargetType="ToolTip">
+        <Border Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}"
+                BorderThickness="1" CornerRadius="5" Padding="{TemplateBinding Padding}">
+          <TextBlock Text="{Binding Content, RelativeSource={RelativeSource TemplatedParent}}"
+                     Foreground="{TemplateBinding Foreground}" FontSize="12" TextWrapping="Wrap"
+                     LineHeight="18" LineStackingStrategy="BlockLineHeight" MaxHeight="90" TextTrimming="CharacterEllipsis"/>
+        </Border>
+      </ControlTemplate>
+    </Setter.Value></Setter>
+    <Style.Triggers>
+      <Trigger Property="Content" Value="{x:Null}"><Setter Property="Visibility" Value="Collapsed"/></Trigger>
+      <Trigger Property="Content" Value=""><Setter Property="Visibility" Value="Collapsed"/></Trigger>
+    </Style.Triggers>
+  </Style>
+  <Style TargetType="ListBoxItem">
+    <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
+    <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="ListBoxItem">
+      <Border x:Name="row" Background="Transparent" CornerRadius="4" Padding="{TemplateBinding Padding}">
+        <ContentPresenter HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"/>
+      </Border>
+      <ControlTemplate.Triggers>
+        <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="row" Property="Background" Value="#1A3842"/></Trigger>
+        <Trigger Property="IsSelected" Value="True"><Setter TargetName="row" Property="Background" Value="#24505A"/></Trigger>
+      </ControlTemplate.Triggers>
+    </ControlTemplate></Setter.Value></Setter>
+  </Style>
   <Style TargetType="Button">
     <Setter Property="Foreground" Value="{StaticResource Ink}"/>
     <Setter Property="Background" Value="#223134"/>

@@ -1,6 +1,6 @@
 # SCIpower · Orbit Atlas
 
-[中文版](README.md) · [Download for Windows](https://github.com/StarlitPupils/SCIpower/releases/latest) · [v1.0.1 release notes](releases/v1.0.1.md)
+[中文版](README.md) · [Download for Windows](https://github.com/StarlitPupils/SCIpower/releases/latest) · [v1.0.2 release notes](releases/v1.0.2.md)
 
 Orbit Atlas is a local-first Windows desktop study planner with a Chinese interface. Its Computer Science and Artificial Intelligence template spans 8 dimensions, 55 branches and 306 topics, each with a task for checking understanding. You can also create a subject with your own dimensions.
 
@@ -53,7 +53,11 @@ Candidate selection favors ready topics and diversity across areas and branches.
 
 Each radar axis includes every topic in its dimension. Unstudied topics remain in the denominator. Reading, recall, independent exercises and projects contribute different evidence weights. Each topic counts its strongest record once. A difficulty-weighted average is compressed with an exponent of 1.6 and scaled to 0–100.
 
-GPT-6.2 Astra is the reference for 100 points. The default is a record-based estimate. You can enter learner and model results from the same assessment and identify the topics actually tested for manual calibration. Select a dimension to inspect its branches and gaps.
+GPT-6.2 Astra is the reference for 100 points. The default is a record-based estimate. You can enter learner and model results from the same assessment and identify the topics actually tested for manual calibration.
+
+Select an axis on the overview or a dimension button to open its branch radar chart. In Artificial Intelligence, for example, statistical learning, generative models and foundation model systems have separate axes. Each branch uses the same 0–100 scoring formula over its own topics. Calibration applies only to topics covered by the recorded assessment. The parent score is calculated over all topics in the dimension.
+
+Click a branch axis to open its mind map or select its detail row to visit the first unfinished topic. The overview and the current branch chart each have a one-click SVG export with full names, scores, completion counts and calibration coverage. Custom dimensions with one or two branches use horizontal bars on the same scale.
 
 ## Local storage and updates
 
