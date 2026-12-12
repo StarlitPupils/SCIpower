@@ -159,12 +159,13 @@ internal partial class MainWindow {
         body.Children.Add(U.Margin(U.Card(U.End(head,U.Margin(buttons,10,0,0,0)),15,"#102638","#24536B"),0,0,0,13));
         Action<bool> changeMode=value=>{if(value!=normalizedRecommendations){normalizedRecommendations=value;Render();}};
         var modes=U.Wrap(Switch("独立推荐度",!normalized,()=>changeMode(false)),Switch("归一化百分比",normalized,()=>changeMode(true)));
-        var commands=U.Wrap(U.Flat("计算依据",()=>Explain(null),U.Aqua),
+        var commands=U.Wrap(U.Flat("学科权重",EditWeights,U.Aqua),U.Flat("计算依据",()=>Explain(null),U.Aqua),
             U.Flat("导出推荐图",()=>Export("下一步推荐",()=>Charts.Recommendations(M,board,normalized)),U.Aqua));
         body.Children.Add(U.End(modes,commands));
         string hint=normalized?"同组方向的相对优先级，每列合计 100.0%。候选变化时，占比会随之变化。":
             "每项单独按 0–100% 评分，100% 为最推荐。各项无需相加，数值不代表学习成功率。";
-        body.Children.Add(U.Margin(U.T(board.Count+" 个方向    ·    "+hint,12,U.Soft),0,6,0,12));
+        body.Children.Add(U.Margin(U.T(board.Count+" 个方向    ·    "+hint,12,U.Soft),0,6,0,4));
+        body.Children.Add(U.Margin(U.T(planner.Rhythm.Title+"    "+planner.Rhythm.Advice,12,U.Aqua),0,0,0,12));
         var tiles=new UniformGrid{Columns=2,Margin=new Thickness(-5,0,-5,0)};
         tiles.SizeChanged+=(s,e)=>tiles.Columns=e.NewSize.Width<850?1:e.NewSize.Width<1400?2:3;
         int rank=0;
@@ -217,19 +218,54 @@ internal partial class MainWindow {
         Topic picked=null;d.Submit=()=>{var row=choices.SelectedItem as ListBoxItem;if(row==null)return d.Fail("请选择一个目标知识点。");picked=(Topic)row.Tag;return true;};
         if(d.ShowDialog()==true&&picked!=null)ChooseGoal(picked);
     }
+    void EditWeights(){
+        var rhythm=M.Planner.Rhythm;
+        var d=new FormWindow(this,"学科权重",subject.DisplayName+"  ·  仅调整本学科的推荐，不改变学习记录或能力评分。",635,653,"保存权重");
+        d.Fields.Children.Add(U.Card(U.Col(U.T(rhythm.Advice,13,U.Aqua,true),U.Margin(U.T(rhythm.Timing,12,U.Soft),0,5,0,0)),13));
+        var edits=new List<TextBox>();
+        d.MinWidth=520;
+        var total=U.T("",13,U.Mint,true);d.Extra.Children.Add(total);
+        Func<List<int>> values=()=>edits.Select(e=>{int n;return int.TryParse(e.Text,out n)?n:-1;}).ToList();
+        Action refresh=()=>{
+            var current=values();bool valid=StudyRhythm.Valid(current);
+            total.Foreground=U.B(valid?U.Mint:U.Gold);
+            total.Text=current.Any(x=>x<0||x>100)?"每项请输入 0–100 的整数。":"合计 "+current.Sum()+"%"+(valid?"":"    ·    请调整到 100%");
+            d.Accept.IsEnabled=valid;
+        };
+        for(int i=0;i<StudyRhythm.Labels.Count;i++){
+            var field=U.Input(rhythm.Weights[i].ToString(),3);field.Width=62;field.Padding=new Thickness(3,2,3,2);field.MinHeight=34;field.TextAlignment=TextAlignment.Center;
+            System.Windows.Automation.AutomationProperties.SetName(field,StudyRhythm.Labels[i]);
+            edits.Add(field);field.TextChanged+=(s,e)=>refresh();
+            var line=U.End(U.T(StudyRhythm.Labels[i],13,U.Ink,true),U.Row(U.Margin(U.T("默认 "+rhythm.Defaults[i]+"%",12,U.Muted),0,0,16,0),field,U.Margin(U.T("%",13,U.Soft),7,0,0,0)));
+            d.Fields.Children.Add(U.Margin(line,4,8,4,0));
+        }
+        d.Fields.Children.Add(U.Margin(U.Flat("恢复学科默认值",()=>{
+            for(int i=0;i<edits.Count;i++)edits[i].Text=rhythm.Defaults[i].ToString();
+        },U.Aqua),4,10,0,5));
+        d.Fields.Children.Add(U.T("必要先修仍须满足。保存后重新排列候选并更新两种百分比。",12,U.Muted));refresh();
+        d.Submit=()=>{
+            var weights=values();
+            if(!StudyRhythm.Valid(weights))return d.Fail("权重合计应为 100%。");
+            return Commit(lib=>lib.RecommendationWeights=weights.SequenceEqual(rhythm.Defaults)?new List<int>():weights,"已更新本学科的推荐权重。");
+        };
+        d.ShowDialog();
+    }
     void Explain(Direction item){
         var d=new FormWindow(this,"推荐依据",item==null?"独立推荐度与归一化百分比":item.Target.Name,700,725,"关闭");
         d.Fields.Children.Add(U.T("独立推荐度直接显示每项的匹配分，100% 为最高推荐。归一化百分比按 exp(匹配分 ÷ 16) 计算候选权重，再除以本组总权重。用最大余数法保留一位小数，各列合计 100.0%。",13,U.Soft));
-        string[] labels={"先修就绪度","难度适配","学习延续性","已学关联度","路径紧凑度","辅助知识","后续解锁"};
-        string[] info={"整条先修链去重后按距离加权，占 70%。最弱的直接先修占 30%。完成度同时参考学习证据。",
-            "依据同维度和相邻知识的难度与掌握证据估计，优先参考同分支。难度过高时折减更多。",
-            "当前进度占 70%，近期进度或自测占 20%（30 天半衰期），已有记录占 10%。",
+        var rhythm=item==null?M.Planner.Rhythm:item.Rhythm;
+        d.Fields.Children.Add(U.Margin(U.T(rhythm.Title+"    "+rhythm.Advice,13,U.Aqua,true),0,10,0,0));
+        d.Fields.Children.Add(U.Margin(U.T(rhythm.Timing+"只取本学科最近 13 个有进度或自测的日期。以 3 天为参考，按间隔比的平方根调整 "+rhythm.BaseHalfLife+" 天的基准半衰期，调整幅度限制在 0.75–1.5 倍。",12,U.Soft),0,6,0,0));
+        var labels=StudyRhythm.Labels;
+        string[] info={"无必要先修时取满值。整条先修链去重后按距离加权，占 "+StudyRhythm.Percent(1-rhythm.Weakest)+"。最弱的直接先修占 "+StudyRhythm.Percent(rhythm.Weakest)+"。完成度同时参考学习证据。",
+            "依据同维度和相邻知识的难度与掌握证据估计，优先参考同分支。有相关经验时，在加权难度上增加 "+rhythm.Step.ToString("0.##")+" 级。",
+            "当前进度占 "+StudyRhythm.Percent(.9-rhythm.Recent)+"，近期进度或自测占 "+StudyRhythm.Percent(rhythm.Recent)+"（"+rhythm.HalfLife+" 天半衰期），已有记录占 10%。",
             "相邻知识占 70%，同分支占 30%。熟悉度综合进度 45% 与评估证据 55%。",
-            "距已接触知识的最短距离和去重后的待补先修数量。","按辅助知识的熟悉度计算，无辅助项取 50%。其他学科的基础按来源进度 45% 与记录估分证据 55% 求平均，按此比例补足剩余空间的一半。",
+            "距已接触知识的最短距离和去重后的待补先修数量。","按辅助知识的熟悉度计算，无辅助项取 50%。"+(rhythm.BalanceTools?"多项辅助知识取均值的 65% 与最弱项的 35%。":"")+"其他学科的基础按来源进度 45% 与记录估分证据 55% 求平均，按此比例补足剩余空间的一半。",
             "每个未学后续按其余缺口数加 1 的倒数计权，合计 u，折算为 u / (u + 3)。若能支持其他学科的当前目标，最多补足剩余空间的 35%，随先修距离加 1 取倒数衰减，多个目标取最大值。"};
         var values=item==null?null:item.Factors;
-        for(int i=0;i<labels.Length;i++){
-            int w=Direction.Weights[i];
+        for(int i=0;i<labels.Count;i++){
+            int w=rhythm.Weights[i];
             var line=U.End(U.T(labels[i]+"   ·   权重 "+w+"%",13,U.Ink,true),
                 U.T(values==null?"":Model.Percent(values[i])+"     +"+(w*values[i]).ToString("0.00")+" 分",12,U.Mint,true));
             var part=U.Col(line);

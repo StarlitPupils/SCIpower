@@ -57,14 +57,17 @@ public class Measure {
     public List<string> Topics=new List<string>();
 }
 // The zero value keeps files created before multiple built-in subjects on the original curriculum.
-public enum CurriculumKind { Computing, Mathematics }
+public enum CurriculumKind { Computing, Mathematics, Physics }
 public class Library {
     public CurriculumKind Curriculum;
     public bool IsMath {get{return !Custom&&Curriculum==CurriculumKind.Mathematics;}}
+    public bool IsPhysics {get{return !Custom&&Curriculum==CurriculumKind.Physics;}}
+    public static Library Physics(){return new Library{Name="物理学",Curriculum=CurriculumKind.Physics};}
     public static Library Mathematics(){return new Library{Name="数学",Curriculum=CurriculumKind.Mathematics};}
     public string Name = "计算机科学与人工智能";
     public bool Custom;
     public string FocusTopicId="";
+    public List<int> RecommendationWeights=new List<int>();
     public List<string> Dimensions = new List<string>();
     public List<Entry> Entries = new List<Entry>();
     public List<Topic> Extra = new List<Topic>();
@@ -79,7 +82,8 @@ public class Library {
         }
     }
     public Library Copy() {
-        return new Library { Name=Name, Custom=Custom, Curriculum=Curriculum, FocusTopicId=FocusTopicId, Dimensions=new List<string>(Dimensions),
+        return new Library { Name=Name, Custom=Custom, Curriculum=Curriculum, FocusTopicId=FocusTopicId,
+            RecommendationWeights=new List<int>(RecommendationWeights), Dimensions=new List<string>(Dimensions),
             Entries=new List<Entry>(Entries), Extra=new List<Topic>(Extra), Measures=new List<Measure>(Measures), Practices=new List<Practice>(Practices) };
     }
 }
@@ -122,17 +126,17 @@ public partial class Model {
     LearningGraph graph;
     public LearningGraph Graph {get{return graph??(graph=new LearningGraph(this));}}
     StudyPlanner planner;
-    public StudyPlanner Planner {get{return planner??(planner=new StudyPlanner(this));}}
+    public StudyPlanner Planner {get{if(planner==null||planner.Day!=DateTime.Today)planner=new StudyPlanner(this);return planner;}}
     public static readonly string[] Stages={"本科","硕士","博士","博士后研究"};
     public Model(Library data):this(data,Enumerable.Empty<Topic>()) {}
     public Model(Library data,IEnumerable<Topic> papers) {
         Data=data;
         practiceLog=data.Practices.Where(p=>p.Valid).ToLookup(p=>p.TopicId);
-        if(!data.Custom)Topics.AddRange(ReadTopics(data.IsMath?"mathematics":"curriculum"));
+        if(!data.Custom)Topics.AddRange(ReadTopics(data.IsPhysics?"physics":data.IsMath?"mathematics":"curriculum"));
         // Unscoped measurements in older files covered only the catalog available then.
         foreach(var measurement in data.Measures.Where(v=>v.Topics.Count==0))
             measurement.Topics=Topics.Concat(data.Extra).Where(t=>t.Area==measurement.Area).Select(t=>t.Id).Distinct().ToList();
-        if(!data.Custom&&!data.IsMath)Topics.AddRange(ReadTopics("research"));
+        if(!data.Custom&&data.Curriculum==CurriculumKind.Computing)Topics.AddRange(ReadTopics("research"));
         Topics.AddRange(data.Extra);
         if(!data.Custom){
             var known=Topics.ToDictionary(t=>t.Id);

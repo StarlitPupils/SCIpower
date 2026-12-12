@@ -4,6 +4,7 @@
 !/README.md
 !/README.en.md
 !/cross-subject.png
+!/subjects.png
 !/build.ps1
 !/test.ps1
 !/package.ps1
@@ -16,6 +17,8 @@
 !/src/research.txt
 !/src/mathematics.txt
 !/src/bridges.txt
+!/src/physics.txt
+!/src/physics-links.txt
 !/tests/
 !/tests/Regression.cs
 !/releases/

@@ -212,9 +212,14 @@ internal partial class MainWindow {
     void Sources(){
         var d=new FormWindow(this,"资料来源与评分口径","内置知识目录  ·  2026 年 12 月版",720,690,"关闭");
         Action<string,string> link=(title,url)=>{var b=U.Flat(title+"   ↗",()=>OpenPath(url),U.Aqua);b.HorizontalAlignment=HorizontalAlignment.Left;d.Fields.Children.Add(b);};
-        foreach(var profile in profiles.Where(p=>!p.M.Data.Custom&&(page=="模板库"||p==subject))){
+        foreach(var profile in profiles.Where(p=>!p.M.Data.Custom&&(page=="模板库"||page=="跨学科同步"||p==subject))){
             d.Fields.Children.Add(U.T(profile.DisplayName,17,U.Ink,true));
-            if(profile.M.Data.IsMath){
+            if(profile.M.Data.IsPhysics){
+                d.Fields.Children.Add(U.Margin(U.T("物理学围绕力学、电磁、量子与热统核心课程，扩展到凝聚态、粒子、天体、实验和计算。验证任务包括推导、数量级检查、测量与数据复现。阶段是研修建议，博士后研究侧重独立验证。",13,U.Soft),0,6,0,10));
+                link("MIT · 物理学专业本科课程","https://physics.mit.edu/academic-programs/undergrads/major/");
+                link("MIT · 物理学博士培养与研究方向","https://physics.mit.edu/academic-programs/graduate-students/doctoral-guidelines/");
+                link("AAPT · 本科物理实验课程建议","https://www.aapt.org/Resources/upload/LabGuidlinesDocument_EBendorsed_nov10.pdf");
+            }else if(profile.M.Data.IsMath){
                 d.Fields.Children.Add(U.Margin(U.T("参考 MSC2020 的学科分类、MIT 数学专业课程与博士资格考试范围，按八个维度组织证明、计算和建模任务。分支、先修关系和研修阶段由星序编排，不代表院校的学位要求。",13,U.Soft),0,6,0,10));
                 link("MSC2020 · 数学主题分类","https://msc2020.org/");
                 link("MIT · 数学本科课程","https://math.mit.edu/academics/undergrad/major/course18/index.html");

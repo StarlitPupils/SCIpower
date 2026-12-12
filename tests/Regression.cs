@@ -303,6 +303,93 @@ class Regression {
             Check(!File.ReadAllText(path).Contains("Correct")&&!File.ReadAllText(path).Contains("Practice"),"No study records in sharing settings");
         }finally{File.Delete(path);File.Delete(path+".bak");if(Directory.Exists(dir))Directory.Delete(dir);}
     }
+    static void VerifyPhysics(){
+        var data=Library.Physics();var physics=new Model(data);
+        Check(data.Copy().IsPhysics&&!data.IsMath&&!data.Custom&&physics.Topics.Count==384,"Physics curriculum identity");
+        Check(physics.Areas.Length==8&&physics.Topics.GroupBy(t=>new{t.Area,t.Branch}).Count()==64,"Physics dimensions and branches");
+        Check(physics.Topics.Sum(t=>t.Needs.Count)==690&&physics.Topics.Sum(t=>t.Helpful.Count)==413,"Physics edges");
+        foreach(var area in physics.Areas){
+            var topics=physics.Topics.Where(t=>t.Area==area);
+            Check(topics.Count()==48&&Model.Stages.All(stage=>topics.Any(t=>t.Stage==stage)),"Four physics stages in "+area);
+        }
+        foreach(var t in physics.Topics){
+            var links=t.Needs.Concat(t.Helpful).ToList();
+            Check(t.Id.StartsWith("p_")&&t.Level>=1&&t.Level<=5&&t.Outcome.Length>=10,"Physics task "+t.Id);
+            Check(links.Count==links.Distinct().Count()&&links.All(id=>id!=t.Id&&physics.Index.ContainsKey(id)),"Physics edge "+t.Id);
+            Check(t.Needs.All(id=>Array.IndexOf(Model.Stages,physics.Index[id].Stage)<=Array.IndexOf(Model.Stages,t.Stage)),"Later stage required by "+t.Id);
+        }
+        VerifyAbilities(physics);ValidateRoute(physics);Board(physics);
+        var categories=new[]{"physics.class-ph","physics.optics","cond-mat.stat-mech","quant-ph","cond-mat.str-el","hep-th","gr-qc","physics.comp-ph"};
+        var mixed=Item("2612.21000v1","Computing","cs.AR")+Item("2612.31000v1","Math","math.PR")+
+            string.Concat(categories.Select((category,i)=>Item("2612.4100"+i+"v1",category,category)));
+        var feed=Feed(mixed,new FrontierSnapshot(),CurriculumKind.Physics);
+        var readings=Frontier.Topics(feed,physics).ToList();
+        Check(readings.Count==8&&readings.Select(t=>t.Area).Distinct().Count()==8&&readings.All(t=>t.Needs.Contains("p_research")),"Physics RSS anchors");
+        var cs=new Model(new Library());var math=new Model(Library.Mathematics());
+        Check(!Frontier.Topics(feed,math).Any()&&!Frontier.Topics(feed,cs).Any(),"Physics feeds isolated");
+        var pin=data.Copy();pin.FocusTopicId=readings[0].Id;
+        new Model(data,readings).KeepReferencedPapers(pin);
+        Check(new Model(pin).Graph.Depth[pin.FocusTopicId]>0,"Pinned physics reading offline");
+
+        var networks=new Dictionary<string,Model>{{"library.xml",cs},{"mathematics.xml",math},{"physics.xml",physics}};
+        var sharing=new SubjectSharing(networks,new SharingSettings());
+        Check(sharing.BuiltInPairs==790&&sharing.Connections.All(c=>c.Source!=c.Destination),"Three distinct curriculum link tables");
+        Check(sharing.Connections.Select(c=>c.Rule).Distinct().Count()==sharing.Connections.Count,"No duplicate transfer rules");
+        var edges=sharing.Connections.SelectMany(c=>c.Inputs.Select(input=>input.Id+"->"+c.Target.Id)).ToList();
+        Check(edges.Count==edges.Distinct().Count(),"No repeated cross-subject directions");
+        var computing=new Library();var maths=Library.Mathematics();
+        computing.Entries.Add(new Entry{State=2,Topics=new List<string>{"code","linear"}});
+        maths.Entries.Add(new Entry{State=2,Topics=new List<string>{"m_ode","m_matrix","m_linear","m_inner","m_spectral"}});
+        data.FocusTopicId="p_simulation";
+        data.Entries.Add(new Entry{State=2,Topics=new List<string>{"p_mc","p_complex","p_qubit"}});
+        physics=networks["physics.xml"]=new Model(data);
+        cs=networks["library.xml"]=new Model(computing);
+        math=networks["mathematics.xml"]=new Model(maths);
+        var sim=physics.Index[data.FocusTopicId];
+        double baseLine=physics.Planner.Get(sim).BaseFit;
+        new SubjectSharing(networks,new SharingSettings());
+        Check(physics.Done(physics.Index["p_ode"])&&physics.Planner.Get(sim).Ready&&!physics.Active(sim)&&!physics.Done(sim),"Math prerequisite, no fake completion");
+        Check(physics.Shared(sim).Foundation>0&&physics.Planner.Get(sim).BaseFit>baseLine&&cs.Shared(cs.Index["numeric"]).Demand>0,"Computing helps physics and goal helps computing");
+        Check(cs.Done(cs.Index["sim"])&&math.Done(math.Index["m_mc"])&&cs.Progress(cs.Index["quantum"])==.5,"Physics to CS and math");
+        Check(Math.Abs(physics.EvidenceFor(physics.Index["p_matrix"]).Value-.28*.80)<1e-9,"Use best equivalent credit once");
+        double single=.45+.55*.28; // One of two local aids, one of two math foundations.
+        double balanced=.65*.5*single;
+        double withMath=balanced+(1-balanced)*.5*.5*single;
+        Check(Math.Abs(physics.Planner.Get(physics.Index["p_damp"]).Support-withMath)<1e-9,"Physics balances local aids before cross-subject support");
+        foreach(var model in networks.Values){Board(model);ValidateRoute(model);}
+        new SubjectSharing(networks,new SharingSettings{Paused=true});
+        Check(Math.Abs(physics.Planner.Get(physics.Index["p_damp"]).Support-balanced)<1e-9,"Physics local aid weighting");
+        Check(!physics.Done(physics.Index["p_ode"])&&!cs.Done(cs.Index["sim"])&&!math.Done(math.Index["m_mc"]),"Pause three-way sharing");
+    }
+    static void VerifyRhythms(){
+        var libraries=new[]{new Library(),Library.Mathematics(),Library.Physics(),new Library{Custom=true}};
+        var defaults=libraries.Select(lib=>new StudyRhythm(lib)).ToList();
+        Check(defaults.All(p=>StudyRhythm.Valid(p.Weights)&&!p.Personal)&&defaults.Select(p=>string.Join(",",p.Weights)).Distinct().Count()==4,"Independent profiles");
+        Check(defaults.Select(p=>p.HalfLife).SequenceEqual(new[]{14,42,28,30})&&defaults[1].Weakest>defaults[0].Weakest,"Learning rhythms");
+        var data=Library.Physics();var entry=new Entry{Title="Reading",State=1,Page=20,Total=100,Topics=new List<string>{"p_work"}};
+        data.Entries.Add(entry);
+        for(int i=0;i<6;i++)entry.History.Add(new ProgressUpdate{State=1,Page=10+i,Utc=DateTime.UtcNow.AddDays(-7*i)});
+        data.Practices.Add(new Practice{TopicId="p_work",Utc=DateTime.UtcNow,Correct=1,Total=2});
+        var slow=new StudyRhythm(data);
+        Check(slow.ActiveDays==6&&slow.MedianInterval==7&&slow.HalfLife==42,"Weekly rhythm bounded, repeated day counted once");
+        for(int i=0;i<6;i++)entry.History[i].Utc=DateTime.UtcNow.AddDays(-i);
+        Check(new StudyRhythm(data).HalfLife==21,"Daily rhythm lower bound");
+        var original=new Model(data);var t=original.Index["p_work"];
+        var edit=data.Copy();edit.RecommendationWeights.AddRange(new[]{0,0,100,0,0,0,0});
+        var custom=new Model(edit);var d=custom.Planner.Get(t);
+        Check(custom.Planner.Rhythm.Personal&&Math.Abs(d.RawFit-d.Momentum*100)<1e-9&&d.RawFit!=original.Planner.Get(t).RawFit,"Personal weights change real score");
+        Check(!d.Ready&&d.PlanFit<=56&&custom.Score(t.Area)==original.Score(t.Area),"Personal weights preserve readiness gate and ability");
+        Board(custom);
+        Check(!StudyRhythm.Valid(new[]{10,90})&&!StudyRhythm.Valid(new[]{101,-1,0,0,0,0,0}),"Invalid overrides");
+        string dir=Path.Combine(Path.GetTempPath(),"scipower-physics-"+Guid.NewGuid().ToString("N"));
+        string path=Path.Combine(dir,"physics.xml");
+        try{
+            Repository.Save(edit,path);var saved=Repository.Load(path);
+            Check(saved.IsPhysics&&new StudyRhythm(saved).Weights[2]==100&&saved.Entries[0].History.Count==6,"Physics weights and history round-trip");
+            saved.RecommendationWeights[2]=99;
+            Check(!new StudyRhythm(saved).Personal&&new StudyRhythm(data).Weights[2]==14,"Invalid totals fall back locally");
+        }finally{File.Delete(path);if(Directory.Exists(dir))Directory.Delete(dir);}
+    }
     static int Main(){
         try{Run();return 0;}
         catch(Exception error){Console.Error.WriteLine(error.GetBaseException().Message);return 1;}
@@ -314,7 +401,7 @@ class Regression {
         Check(empty.Topics.All(t=>t.Helpful.All(id=>empty.Index.ContainsKey(id)&&id!=t.Id&&!t.Needs.Contains(id))),"Support links");
         Check(empty.Areas.All(a=>Model.Stages.All(stage=>empty.Topics.Any(t=>t.Area==a&&t.Stage==stage))),"Four stages in each dimension");
         Check(empty.Topics.Select(t=>t.Area+"|"+t.Branch).Distinct().Count()==55,"Branch coverage");
-        VerifyLight();VerifyFeed(empty);VerifyAbilities(empty);VerifyMath(empty);VerifyPractice();VerifyIndependent();VerifyBenchmark();VerifySharing();
+        VerifyLight();VerifyFeed(empty);VerifyAbilities(empty);VerifyMath(empty);VerifyPractice();VerifyIndependent();VerifyBenchmark();VerifySharing();VerifyPhysics();VerifyRhythms();
         ValidateRoute(empty);var baseline=Board(empty);
         Check(baseline.All(d=>d.BeforeTenths==d.AfterTenths),"Cold baseline");
         data.FocusTopicId=baseline[2].Target.Id;
@@ -348,6 +435,6 @@ class Regression {
             custom.Extra.Add(new Topic{Id="one",Name="One",Area="A",Branch="First",Level=1});
             Check(Board(new Model(custom)).Single().AfterTenths==1000,"Single remaining direction");
         }finally{if(File.Exists(path))File.Delete(path);if(Directory.Exists(dir))Directory.Delete(dir);}
-        Console.WriteLine("PASS cross-subject transfer, foundation scoring, custom mappings, pause, rollback, GPT-6.3 calibration and legacy history, independent and normalized ratings, self-tests, spaced reviews, independent mathematics and computing curricula, isolated RSS and study records, hierarchical assessment, scoped calibration, four academic stages, continuous and broken paths, parallel joins, frontier revisions and offline cache, routes, recommendations, history and legacy XML.");
+        Console.WriteLine("PASS physics catalog, three-way links and feeds, subject weights and adaptive pace, cross-subject transfer, foundation scoring, custom mappings, pause, rollback, GPT-6.3 calibration and legacy history, independent and normalized ratings, self-tests, spaced reviews, independent mathematics and computing curricula, isolated RSS and study records, hierarchical assessment, scoped calibration, four academic stages, continuous and broken paths, parallel joins, frontier revisions and offline cache, routes, recommendations, history and legacy XML.");
     }
 }

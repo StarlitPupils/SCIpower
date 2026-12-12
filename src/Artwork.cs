@@ -58,7 +58,7 @@ internal sealed class StarField:FrameworkElement {
 }
 // Subject emblems share an orbital grid and the animated scan path.
 internal sealed class AtlasArt : FrameworkElement {
-    public bool Mathematics;
+    public bool Mathematics,Physics;
     struct Vertex {public Point P; public double Depth;}
     const double Tau=2*Math.PI;
     static Vertex Project(double lat,double lon,double radius,double x,double y) {
@@ -76,12 +76,13 @@ internal sealed class AtlasArt : FrameworkElement {
     protected override void OnRender(DrawingContext dc){
         double w=ActualWidth,h=ActualHeight;if(w<10||h<10)return;
         dc.PushClip(new RectangleGeometry(new Rect(0,0,w,h)));
-        double x=w*.762,y=h*.5,r=Math.Min(h*.357,w*.177);
+        double x=w*(w<390?.80:.762),y=h*.42,r=Math.Min(h*.315,w*.172);
         var grid=P(30,84,202,224,.65);var cross=P(80,93,213,234,.8);
         for(double i=x%100;i<w;i+=100)for(double j=y%75;j<h;j+=75){
             dc.DrawLine(cross,new Point(i-3,j),new Point(i+3,j));dc.DrawLine(cross,new Point(i,j-3),new Point(i,j+3));}
         var haze=new RadialGradientBrush(U.B(Mathematics?"#AE4C5DCD":"#AE147EA9").Color,Color.FromArgb(0,26,102,139));
         dc.DrawEllipse(haze,null,new Point(x,y),r*1.9,r*1.55);
+        if(Physics){DrawAccretion(dc,x,y,r);dc.Pop();return;}
         Ring(dc,x,y,r*1.68,r*.54,-24,P(166,89,221,237,.85));
         Ring(dc,x,y,r*1.54,r*.71,28,P(90,87,173,209,.7));
         Ring(dc,x,y,r*1.22,r*1.15,-8,grid);
@@ -119,6 +120,39 @@ internal sealed class AtlasArt : FrameworkElement {
         dc.Pop();
     }
     // Project a single half-twisted strip. Draw the rear cross sections first.
+    static void DrawAccretion(DrawingContext dc,double x,double y,double r){
+        var center=new Point(x,y);
+        var halo=new RadialGradientBrush(Color.FromRgb(57,235,235),Color.FromArgb(0,30,163,180));
+        dc.DrawEllipse(halo,null,center,1.65*r,1.65*r);
+        dc.PushTransform(new RotateTransform(-22,x,y));
+        var rng=new Random(413);
+        for(int i=0;i<22;i++){
+            double t=i/21d;
+            Ring(dc,x,y,(.88+t*.85)*r,(.18+t*.19)*r,0,P((byte)(155-125*t),93,230,236,.6));
+        }
+        for(int i=0;i<13;i++)Ring(dc,x,y,r*(.72+.018*i),r*(.72+.018*i),0,P((byte)(158-11*i),105,250,235,1.4));
+        dc.DrawEllipse(U.B("#040C20"),P(245,202,255,249,1.8),center,r*.705,r*.705);
+        var ice=U.B("#BAFFED");var cyan=U.B("#54DEE0");var gold=U.B("#EABB70");
+        // Foreground disk with a brighter inner rim and a lensed upper arc.
+        for(int i=0;i<19;i++){
+            double t=i/18d;
+            var rim=P((byte)(134-116*t),255,207,123,.86);
+            var curve=new StreamGeometry();
+            using(var g=curve.Open()){
+                g.BeginFigure(new Point(x-1.55*r,y+.01*r),false,false);
+                g.BezierTo(new Point(x-.85*r,y+.03*r),new Point(x-1.12*r,y-(1+.24*t)*r),new Point(x,y-(.76+.19*t)*r),true,true);
+                g.BezierTo(new Point(x+1.12*r,y-(1+.24*t)*r),new Point(x+.85*r,y+.03*r),new Point(x+1.55*r,y+.01*r),true,true);
+            }
+            dc.DrawGeometry(null,rim,curve);
+        }
+        for(int i=0;i<2100;i++){
+            double t=rng.NextDouble(),a=rng.NextDouble()*Math.PI;
+            double u=(.59+1.14*t)*r*Math.Cos(a),v=r*((.14+.20*t)*Math.Sin(a)+.04*(rng.NextDouble()-.5));
+            var brush=i%5==0?ice:i%3==0?cyan:gold;
+            dc.DrawEllipse(brush,null,new Point(x+u,y+v),(.4+r/100)*(1-.6*t),.46);
+        }
+        dc.Pop();
+    }
     static void DrawMobius(DrawingContext dc,double x,double y,double r){
         dc.PushTransform(new RotateTransform(24,x,y));
         Func<double,double,Point> point=(t,v)=>{

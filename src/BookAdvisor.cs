@@ -82,14 +82,56 @@ internal static class BookAdvisor {
         "数学物理方程,equationsofmathematicalphysics|pde,fourier,potential",
         "金融数学,mathematicalfinance|binomial,pricing,riskmodel"
     };
+    static readonly string[] PhysicsRules={
+        "大学物理,普通物理,费曼物理学讲义,universityphysics,fundamentalsofphysics,feynmanlectures|motion,newton,work,mom,osc,charge,firstlaw,photon",
+        "经典力学,理论力学,分析力学,classicalmechanics|newton,work,rotate,central,lagrange,hamilton,noether",
+        "牛顿力学,力学基础,力学教程|motion,newton,work,mom,rotate,gravity",
+        "振动与波,振动和波,wavesandoscillations|osc,damp,modes,wave,sound",
+        "流体力学,fluidmechanics,fluiddynamics|pressure,flow,viscous,vortex,boundary,turbulence",
+        "弹性力学,连续介质力学,continuummechanics|strain,stress,elastic,elasticwave,plate",
+        "电磁学,电磁场,electricityandmagnetism,electromagnetism|charge,gauss,potential,ampere,faraday,maxwell",
+        "电动力学,electrodynamics|gauss,laplace,maxwell,emwave,gauge,retard,radiation",
+        "工程光学,物理光学,光学教程,principlesofoptics|ray,lens,interf,diffraction,polar,fourieropt",
+        "光子学,激光原理,photonics|resonator,laser,fiber,nonlinear,photonic",
+        "等离子体物理,plasmaphysics|plasma,vlasov,mhd",
+        "热学,热力学,thermodynamics,thermalphysics|temp,gas,firstlaw,secondlaw,entropy,free,phaseeq",
+        "统计物理,统计力学,statisticalphysics,statisticalmechanics|microstate,ensemble,boltz,partition,grand,fermi,bose",
+        "量子力学,量子物理,quantummechanics,quantumphysics|wavefun,sch,well,qosc,operator,angular,spin,perturb",
+        "量子光学,quantumoptics|qfield,rabi,cavity,openq",
+        "量子信息,量子计算,quantumcomputation,quantuminformation|qubit,entangle,channel,qalg,qec",
+        "原子物理,atomicphysics|atom,fine,manyatom,selection",
+        "分子光谱,molecularspectroscopy|molecule,spectra,raman",
+        "固体物理,凝聚态物理,solidstatephysics,condensedmatter|lattice,reciprocal,phonon,bloch,tight,magnet",
+        "半导体物理,semiconductorphysics|carriers,junction,transistor,exciton",
+        "超导物理,superconductivity|meissner,london,gl,bcs",
+        "量子场论,quantumfieldtheory|field,kg,dirac,canonical,prop,wick,renorm",
+        "粒子物理,particlephysics|particle,threshold,quark,qed,qcd,ew",
+        "原子核物理,核物理,nuclearphysics|nucleus,decay,shell,collective,nucleon",
+        "狭义相对论,specialrelativity|light,sr,sr4,doppler",
+        "广义相对论,引力论,generalrelativity,gravitation|equivalence,metric,geodesic,curvature,einstein,schwarz",
+        "天体物理,astrophysics|distance,photometry,redshift,stellar,hr,galaxy",
+        "宇宙学,cosmology|hubble,cosmo,thermalhistory,cmb,inflation",
+        "数学物理方法,数学物理方程,mathematicalmethods|complex,vec,ode,fourier,pde,special,green",
+        "计算物理,computationalphysics|simulation,iteration,pdesim,mc,nbody",
+        "宇宙物理,天文学基础,天文学导论,introductiontoastronomy|sky,distance,photometry,kepler,stellar,galaxy",
+        "非线性动力学,混沌导论,nonlineardynamics|phase,bifur,chaos,poincare,kam",
+        "多体物理,多体理论,manybodyphysics,manybodytheory|secondq,meanq,tensor,hubbard",
+        "相变与临界现象,criticalphenomena|ising,meanfield,landau,critical,rg",
+        "生物物理,软物质,biophysics,softmatter|brown,polymer,colloid,membrane",
+        "天体力学,celestialmechanics|central,three,kepler,orbitcheck",
+        "广义相对论与宇宙学|metric,einstein,cosmo,cmb",
+        "误差分析,测量不确定度,erroranalysis|prob,uncertainty,calibrate,fit,bootstrap",
+        "物理实验,实验物理,experimentalphysics|observe,uncertainty,calibrate,design,fit,research"
+    };
     static string Normalize(string value){return new string((value??"").Where(char.IsLetterOrDigit).Select(char.ToLowerInvariant).ToArray());}
     public static List<Topic> Suggest(Model model,string title){
         string text=Normalize(title);var ids=new List<string>();if(text.Length<2)return new List<Topic>();
         foreach(var t in model.Topics){string key=Normalize(t.Name);if(key.Length>=2&&text.Contains(key))ids.Add(t.Id);}
         if(!model.Data.Custom){
-            foreach(var rule in model.Data.IsMath?MathematicsRules:Rules){var halves=rule.Split('|');
+            string prefix=model.Data.IsPhysics?"p_":model.Data.IsMath?"m_":"";
+            foreach(var rule in model.Data.IsPhysics?PhysicsRules:model.Data.IsMath?MathematicsRules:Rules){var halves=rule.Split('|');
                 if(halves[0].Split(',').Any(text.Contains))
-                    ids.AddRange(halves[1].Split(',').Select(id=>model.Data.IsMath?"m_"+id:id));}
+                    ids.AddRange(halves[1].Split(',').Select(id=>prefix+id));}
         }
         if(ids.Count==0){
             var separators=new[]{"、","与","及","和","，"};

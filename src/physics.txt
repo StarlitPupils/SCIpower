@@ -1,0 +1,448 @@
+# 力学与连续介质|运动与相互作用
+p_motion|运动学与参考系|1||从位置曲线求速度和加速度，比较两位观察者的轨迹。|p_units|本科
+p_newton|牛顿定律与受力图|1|p_motion|为相连物体分画受力图，检查合力和加速度方向。|p_vec|本科
+p_work|功、动能与势能|1|p_newton|由变力沿路径的积分计算速率变化，指出保守力的条件。||本科
+p_mom|动量守恒与质心|1|p_newton|比较实验室系与质心系中的弹性碰撞。|p_work|本科
+p_rotate|角动量与转矩|2|p_mom|计算偏心力引起的角动量变化并核对方向。|p_vec|本科
+p_frame|非惯性系与科里奥利力|2|p_newton,p_vec|在转动坐标系推导自由质点轨迹并与惯性系对照。|p_rotate|本科
+# 力学与连续介质|引力与刚体
+p_gravity|万有引力与轨道|2|p_work,p_rotate|由能量与角动量确定近心距和远心距。|p_vec|本科
+p_central|中心力与有效势|3|p_gravity|用有效势的曲率判断圆轨道稳定性。|p_ode,p_scale|硕士
+p_three|限制性三体问题|4|p_central,p_frame|列出共转系的平衡条件，线性化检验一处平动点。|p_matrix,p_simulation|博士
+p_inertia|惯量张量与主轴|2|p_rotate,p_matrix|写出不对称刚体的惯量张量并求主轴。||本科
+p_eulerbody|欧拉方程与进动|3|p_inertia,p_frame|比较绕三个主轴转动时小扰动的增长率。|p_ode,p_matrix|硕士
+p_orbitcheck|轨道共振的长期验证|5|p_three,p_sympl|改变积分步长和初相位，检验共振角振荡是否稳定。|p_chaos,p_uncertainty|博士后研究
+# 力学与连续介质|振动与声学
+p_osc|简谐振动与相位|1|p_work|从初值恢复相位，画出一个周期内的动能和势能。||本科
+p_damp|阻尼振动与受迫共振|2|p_osc,p_ode|比较位移和速度响应峰的位置及半高宽。|p_complex,p_fit|本科
+p_modes|耦合振子与简正模|2|p_osc,p_matrix|对角化双振子动力学矩阵并重建拍频。|p_simulation|本科
+p_wave|波动方程与驻波|2|p_osc,p_ode|从弦元受力导出波速，求固定端模态。|p_fourier,p_vec|本科
+p_sound|声阻抗与多普勒效应|2|p_wave|由界面连续条件求声压反射系数，区分声源与接收者运动。|p_scale|本科
+p_acoustic|声学超材料与带隙|4|p_sound,p_modes|计算周期链的色散关系并定位禁带。|p_bloch,p_simulation|博士
+# 力学与连续介质|分析力学
+p_variation|变分法与驻定作用量|2|p_work|写出泛函一阶变分，说明端点固定的作用。|p_ode|本科
+p_lagrange|拉格朗日方程与约束|2|p_variation,p_newton|选取广义坐标，建立双摆方程并做小角度检查。|p_modes,p_ode|本科
+p_noether|连续对称性与守恒量|3|p_lagrange|对时间平移和转动分别求诺特荷。|p_rotate,p_variation|硕士
+p_hamilton|哈密顿方程与相空间|3|p_lagrange|作勒让德变换，解释正则动量与机械动量的区别。||硕士
+p_poisson|正则变换与泊松括号|3|p_hamilton|验证一组变量保持正则括号并求生成函数。|p_matrix|硕士
+p_actionangle|哈密顿–雅可比与作用量|4|p_poisson|分离可积系统的特征函数，求轨道频率。|p_central|博士
+# 力学与连续介质|非线性动力学
+p_phase|相图与线性稳定性|2|p_ode,p_matrix|用雅可比矩阵分类平衡点并与相轨线比较。|p_damp|本科
+p_bifur|分岔与极限环|3|p_phase|跟踪控制参数，画出稳定支与不稳定支。||硕士
+p_chaos|混沌与李雅普诺夫指数|3|p_phase|估计映射的最大指数并报告暂态长度的影响。|p_simulation,p_fit|硕士
+p_poincare|庞加莱截面与返回映射|3|p_hamilton,p_phase|为耦合振子生成截面，区分环面与混沌海。|p_chaos|硕士
+p_kam|KAM 环面与微扰|4|p_actionangle,p_poincare|用频率比比较近共振和远共振轨道的破裂。|p_chaos,p_simulation|博士
+p_chaosrep|有限时间混沌的稳健性|5|p_chaos,p_poincare|对照多种采样窗和初值集合，量化混沌区域的分类误差。|p_bootstrap,p_uncertainty|博士后研究
+# 力学与连续介质|弹性与连续介质
+p_strain|应变与形变梯度|2|p_vec|分离小变形中的刚性转动、剪切与体积变化。||本科
+p_stress|应力张量与平衡|2|p_strain,p_newton|由指定法向求牵引力，验证静力平衡条件。|p_matrix,p_vec|本科
+p_elastic|各向同性弹性与胡克定律|2|p_stress|从单轴应力数据换算杨氏模量与泊松比。||本科
+p_elasticwave|弹性波与偏振|3|p_elastic,p_wave|推出纵波和横波速度的模量依赖关系。|p_modes|硕士
+p_plate|梁弯曲与薄板|3|p_elastic,p_ode|推导简支梁挠度并核对边界条件。||硕士
+p_visco|黏弹性与松弛谱|4|p_elastic,p_damp|用两种本构模型拟合同一松弛曲线，比较长时预测。|p_fit,p_uncertainty|博士
+# 力学与连续介质|流体力学
+p_pressure|流体静力学与浮力|1|p_newton|对浸没表面压力积分并核对排开流体的重量。||本科
+p_flow|质量连续性与伯努利方程|2|p_pressure,p_work|用流管推导连续性方程，判断何时可忽略黏性。|p_vec|本科
+p_viscous|黏性与纳维–斯托克斯方程|3|p_flow,p_vec|推导平板间稳态速度分布并检查无滑移条件。|p_scale,p_ode|硕士
+p_vortex|涡量与环量|3|p_viscous|求旋转流场的涡量，检验环量守恒的假设。||硕士
+p_boundary|边界层与相似解|3|p_viscous,p_scale|由量级平衡估计边界层厚度并检验相似变量。||硕士
+p_turbulence|湍流级联与结构函数|4|p_vortex,p_scale|从量纲构造惯性区谱，比较有限尺度结构函数。|p_fourier,p_fit|博士
+# 力学与连续介质|地球与复杂流动
+p_surface|张力、毛细与润湿|2|p_pressure,p_work|由表面能求球形界面的压强差及毛细长度。||本科
+p_waterwave|重力波与浅水方程|3|p_flow,p_wave|比较浅水与深水的相速及群速。|p_surface|硕士
+p_geoflow|地转平衡与罗斯贝波|3|p_frame,p_waterwave|估算罗斯贝数，解释行星涡度梯度对传播的影响。||硕士
+p_weather|大气稳定度与对流|3|p_pressure,p_firstlaw|比较环境直减率与绝热直减率，判断气团稳定性。|p_geoflow|硕士
+p_seismic|地震波与地球内部|3|p_elasticwave|由走时曲线反推分层介质的速度变化。|p_inverse,p_fit|硕士
+p_flowrep|湍流封闭与跨尺度验证|5|p_turbulence,p_pdesim|对照不同网格下的能谱和耗散率，分离离散误差与封闭误差。|p_uncertainty,p_reproduce|博士后研究
+# 电磁学与光学|静电与介质
+p_charge|库仑定律与电场叠加|1||用对称性说明带电圆环轴线上电场的方向和远场极限。|p_vec|本科
+p_gauss|电通量与高斯定律|1|p_charge|求球对称电荷分布内外的电场并检验连续性。|p_vec|本科
+p_potential|电势与静电能|2|p_charge,p_work|从电势梯度恢复电场，比较两种充电路径的功。|p_gauss,p_vec|本科
+p_capac|电容与电介质|2|p_potential,p_gauss|比较恒压与恒电荷条件下插入介质的能量变化。||本科
+p_laplace|泊松方程与边值问题|3|p_potential,p_vec|用分离变量解矩形区域的电势，检查边界残差。|p_pde,p_fourier|硕士
+p_multipole|多极展开与镜像法|3|p_laplace|求偶极远场首项并用镜像法验证接地平面电势。|p_scale|硕士
+# 电磁学与光学|电流与磁场
+p_current|电流密度与电阻网络|1|p_charge|对节点应用电荷守恒，核对各支路的耗散功率。||本科
+p_rc|暂态电路与时间常数|2|p_current,p_capac|从充放电曲线估计时间常数并给出残差。|p_ode,p_fit|本科
+p_lorentz|洛伦兹力与回旋运动|2|p_charge,p_newton|推导均匀磁场中的角频率，说明磁力为何不做功。|p_rotate,p_ode|本科
+p_ampere|毕奥–萨伐尔与安培定律|2|p_current,p_vec|用环量定律求长直导体内外磁场。|p_lorentz|本科
+p_faraday|电磁感应与自感|2|p_ampere|求随时间变化磁通对应的感应电动势并说明符号。|p_work,p_vec|本科
+p_ac|交流响应与谐振|2|p_faraday,p_rc,p_complex|绘制串联谐振的幅相曲线，核对品质因数。|p_damp,p_fit|本科
+# 电磁学与光学|经典电动力学
+p_maxwell|麦克斯韦方程组|2|p_gauss,p_faraday,p_vec|从电荷连续性说明位移电流的必要性。||本科
+p_emwave|平面电磁波与能流|2|p_maxwell,p_wave|求真空平面波的场强比与平均坡印廷矢量。|p_complex|本科
+p_gauge|标势、矢势与规范|3|p_maxwell,p_potential|验证规范变换保持场强，比较两种常用规范。|p_laplace|硕士
+p_retard|推迟势与因果传播|3|p_gauge,p_emwave|由波动方程的格林函数写出推迟时间。|p_green,p_fourier|硕士
+p_radiation|偶极辐射与角分布|3|p_retard|由远区场积分求总辐射功率的频率标度。|p_multipole,p_scale|硕士
+p_covem|电磁场的协变表述|4|p_maxwell,p_sr4|写出场强张量并检验两个洛伦兹不变量。|p_gauge,p_tensorcalc|博士
+# 电磁学与光学|波传播与等离子体
+p_fresnel|电磁边界与菲涅耳公式|2|p_emwave|推导正入射能量反射率，检验无损界面能量守恒。||本科
+p_disp|色散、吸收与因果性|3|p_emwave,p_damp|从振子模型绘制折射率和吸收峰，区分群速与相速。|p_complex,p_fit|硕士
+p_guide|波导与谐振腔|3|p_emwave,p_pde|求矩形波导最低阶模式的截止频率。|p_special|硕士
+p_plasma|德拜屏蔽与等离子振荡|3|p_gauss,p_osc,p_boltz|推出屏蔽长度和电子振荡频率的密度依赖。||硕士
+p_vlasov|弗拉索夫方程与朗道阻尼|4|p_plasma,p_kinetic|比较相速度附近分布斜率与无碰撞阻尼方向。|p_fourier,p_complex|博士
+p_mhd|磁流体与阿尔芬波|4|p_plasma,p_viscous,p_maxwell|线性化理想磁流体方程，求沿背景场的波速。|p_vortex,p_scale|博士
+# 电磁学与光学|几何光学与成像
+p_ray|反射、折射与费马原理|1||用光程驻值导出折射定律，判断全反射条件。|p_motion|本科
+p_lens|薄透镜与高斯成像|1|p_ray|画出主光线并验证物距、像距的符号约定。||本科
+p_abcd|近轴传输矩阵|2|p_lens,p_matrix|用矩阵乘积计算双透镜系统的等效焦距。|p_vec|本科
+p_aberr|球差、色差与像质|2|p_lens|比较不同孔径和波长下的焦点偏移。|p_abcd,p_fit|本科
+p_micro|显微系统与数值孔径|2|p_lens,p_diffraction|估计不同介质中显微物镜的横向分辨率。|p_uncertainty|本科
+p_tomography|光学层析与反演|4|p_micro,p_inverse|在模拟投影上比较角度缺失对重建误差的影响。|p_fourieropt,p_simulation|博士
+# 电磁学与光学|波动光学
+p_interf|双光束干涉与光程差|1|p_ray,p_wave|由相位差求亮纹间距，预测插入薄片后的位移。||本科
+p_diffraction|单缝与光栅衍射|2|p_interf|由孔径叠加推导暗纹位置和光栅主极大条件。||本科
+p_polar|偏振与琼斯矩阵|2|p_wave,p_matrix|求线偏振光通过波片与检偏器后的强度。|p_emwave,p_complex|本科
+p_coherence|时间与空间相干性|3|p_interf,p_prob|从条纹可见度估计互相干度并说明归一化方式。|p_fit|硕士
+p_fourieropt|傅里叶光学与空间滤波|3|p_diffraction,p_fourier|求圆孔成像的频域截止范围并比较滤波前后的图像。||硕士
+p_hologram|全息术与相位恢复|4|p_fourieropt,p_coherence|在合成干涉图上分离衍射级次，比较相位展开误差。|p_inverse,p_sampling|博士
+# 电磁学与光学|光子学与非线性光学
+p_resonator|光学谐振腔与纵模|2|p_interf,p_abcd|由往返相位计算自由光谱范围，检验腔稳定条件。||本科
+p_laser|受激辐射与激光阈值|3|p_resonator,p_atom|比较增益和损耗，求简化速率方程的阈值解。|p_boltz,p_ode|硕士
+p_fiber|光纤模式与脉冲色散|3|p_guide,p_fresnel,p_disp|用归一化频率判断模式数，估计脉冲展宽。||硕士
+p_nonlinear|非线性极化与倍频|3|p_disp,p_polar|由二阶极化列出混频项并估计相干长度。|p_laser,p_complex|硕士
+p_photonic|光子晶体与腔耦合|4|p_guide,p_bloch|推导一维周期介质的禁带条件，检查界面态局域性。|p_fiber|博士
+p_pulse|超快光谱与脉冲表征|4|p_nonlinear,p_fourier|计算变换极限脉宽并分析啁啾对时频分布的影响。|p_laser,p_sampling|博士
+# 电磁学与光学|前沿光场与介质
+p_nearfield|近场光学与表面极化激元|4|p_fresnel,p_disp|求金属界面束缚模的色散和穿透深度。|p_plasma|博士
+p_meta|超表面与几何相位|4|p_nearfield,p_polar|比较局域相位模型与全波计算的偏差。|p_photonic|博士
+p_topolight|拓扑光子学|4|p_photonic,p_berry|计算带隙两侧的几何相位并检验边缘模。||博士
+p_plasrep|等离子体模型的观测检验|5|p_mhd,p_fit|比较公开波动数据和理想模型，报告非均匀性带来的偏差。|p_vlasov,p_uncertainty|博士后研究
+p_optrep|亚波长成像复核|5|p_nearfield,p_fourieropt,p_uncertainty|用盲测样本区分分辨率提升与重建先验的影响。|p_tomography,p_design|博士后研究
+p_comb|频率梳与时频比对|5|p_pulse,p_laser,p_noise|分解拍频数据中的重复频率与偏置漂移，估计比对不确定度。|p_uncertainty|博士后研究
+# 热学与统计物理|平衡热力学
+p_temp|温标与热平衡|1||用两点标定温标并判断热接触后的平衡条件。|p_units|本科
+p_gas|理想气体与物态方程|1|p_temp|画出等温和等压曲线，说明理想近似何时失效。|p_pressure|本科
+p_firstlaw|热力学第一定律|1|p_gas|比较不同路径的热和功，核对内能改变量。|p_work,p_units|本科
+p_heatcap|热容与绝热过程|2|p_firstlaw|导出理想气体绝热线并比较定压与定容热容。||本科
+p_secondlaw|热力学第二定律与热机|2|p_firstlaw|计算可逆循环的效率并辨认不可逆环节。||本科
+p_entropy|熵与可逆路径|2|p_secondlaw|求自由膨胀的熵变，解释为何可换用可逆路径。|p_heatcap,p_prob|本科
+# 热学与统计物理|热力学势与相平衡
+p_free|热力学势与自然变量|2|p_entropy|由内能作勒让德变换并选取恒温恒压判据。||本科
+p_relations|麦克斯韦关系与响应系数|3|p_free|从混合偏导关系推导热容差的一般表达式。|p_vec,p_scale|硕士
+p_chem|化学势与吉布斯–杜亥姆关系|3|p_free|从广延性推出强度量间的约束。||硕士
+p_phaseeq|相图与克拉珀龙方程|2|p_free|由两相平衡条件求共存线斜率。|p_chem|本科
+p_realgas|范德瓦耳斯气体|2|p_phaseeq,p_gas|求临界点并构造等面积线。||本科
+p_mix|混合自由能与相分离|3|p_chem,p_phaseeq|作公切线，区分共存曲线和失稳曲线。||硕士
+# 热学与统计物理|经典统计系综
+p_microstate|微观态与玻尔兹曼熵|2|p_entropy,p_prob|计算二能级系统的多重度及最可几分布。||本科
+p_ensemble|微正则系综与态密度|2|p_microstate|由相空间体积求孤立理想气体的温度关系。|p_hamilton|本科
+p_boltz|正则系综与玻尔兹曼分布|2|p_microstate|从小系统与热库的总态数导出正则概率。||本科
+p_partition|配分函数与热涨落|2|p_boltz|由配分函数的导数求平均能量和能量方差。|p_free|本科
+p_grand|巨正则系综与粒子数涨落|3|p_partition,p_chem|用逸度展开求平均粒子数并检查稀薄极限。||硕士
+p_equiv|系综等价与大偏差|4|p_grand,p_ensemble|比较有限系统的能量分布并提取速率函数。|p_scale,p_prob|博士
+# 热学与统计物理|量子统计
+p_quantstat|全同粒子与占据数|2|p_partition,p_ident|区分可分辨、玻色和费米粒子的态计数。||本科
+p_fermi|费米气体与低温展开|3|p_quantstat,p_grand|计算三维费米能并求低温热容首项。||硕士
+p_bose|玻色气体与凝聚|3|p_quantstat,p_grand|积分激发态密度，估计临界温度的密度标度。||硕士
+p_blackbody|黑体辐射与光子气体|2|p_partition,p_photon|求光子模式密度并检查普朗克谱的低频极限。|p_emwave|本科
+p_debye|德拜模型与晶格热容|3|p_blackbody,p_modes|推导低温立方律，说明截止频率的物理来源。|p_phonon,p_scale|硕士
+p_cold|稀薄量子气体与超流|4|p_bose,p_perturb|分析弱相互作用气体的集体激发谱。|p_scattering,p_scale|博士
+# 热学与统计物理|动理学与输运
+p_maxwellgas|分子速率分布与碰撞|2|p_boltz,p_mom|求最概然速率、平均速率和方均根速率。||本科
+p_diffuse|扩散定律与随机游走|2|p_prob|用独立步长的方差推出扩散尺度。|p_ode|本科
+p_heatflow|热传导与扩散方程|2|p_diffuse,p_firstlaw|从局部能量平衡导出热方程，检查边界通量。|p_pde,p_scale|本科
+p_kinetic|玻尔兹曼输运方程|3|p_maxwellgas,p_diffuse|检验碰撞项的守恒矩，说明分子混沌假设。|p_scale|硕士
+p_transport|弛豫时间与输运系数|3|p_kinetic|由线性化分布估计扩散系数和平均自由程。|p_viscous|硕士
+p_kubo|线性响应与格林–久保公式|4|p_transport,p_correl|用平衡关联函数积分估算输运系数及截断偏差。|p_fourier|博士
+# 热学与统计物理|随机过程与非平衡
+p_brown|布朗运动与朗之万方程|3|p_diffuse,p_damp|求速度自相关，区分弹道区与扩散区。|p_prob|硕士
+p_correl|关联函数与涨落耗散|3|p_brown,p_partition|比较噪声谱与响应函数，检查平衡约束。|p_fourier,p_noise|硕士
+p_master|主方程与细致平衡|3|p_boltz,p_prob|解两态跃迁矩阵并计算稳态概率流。|p_matrix,p_ode|硕士
+p_fp|福克–普朗克方程|3|p_master,p_diffuse|求谐势下的稳态解并验证概率归一化。|p_brown,p_pde|硕士
+p_irreversible|昂萨格互易与熵产生|3|p_entropy,p_transport|判定两种耦合流的输运矩阵是否满足正耗散。||硕士
+p_stochthermo|随机热力学与涨落关系|4|p_master,p_irreversible|比较正反轨迹概率，检验有限采样下的功关系。|p_bootstrap|博士
+# 热学与统计物理|临界现象与重整化
+p_ising|伊辛模型与序参量|2|p_partition|枚举小自旋链的状态，画出磁化强度随温度的变化。||本科
+p_meanfield|平均场与自洽方程|3|p_ising|求自发磁化的非零解并判定稳定性。|p_phase|硕士
+p_landau|朗道相变理论|3|p_meanfield,p_free|根据展开系数区分连续相变与一级相变。||硕士
+p_critical|临界指数与标度假设|3|p_landau,p_scale|由奇异自由能的齐次性推导指数关系。|p_correl,p_fit|硕士
+p_rg|实空间重整化群|4|p_critical|对自旋链作粗粒化，区分相关与无关扰动。||博士
+p_fss|有限尺寸标度验证|5|p_rg,p_mc|对不同系统大小做数据塌缩，估计临界指数与修正项。|p_bootstrap,p_uncertainty|博士后研究
+# 热学与统计物理|复杂系统与统计前沿
+p_percolation|渗流与连通阈值|3|p_prob,p_simulation|计算不同格点占据率下的贯通概率。|p_critical,p_mc|硕士
+p_network|复杂网络与集体动力学|3|p_prob,p_matrix|比较随机网络和异质网络的度分布与同步阈值。|p_phase,p_simulation|硕士
+p_active|主动物质与自组织|4|p_brown,p_viscous|比较有无自驱动时的均方位移与取向关联。||博士
+p_glassy|玻璃态与慢弛豫|4|p_correl,p_landau|从双时间关联函数辨认老化与时间平移对称破缺。|p_fit|博士
+p_largedev|稀有事件的抽样核验|5|p_equiv,p_mc|比较倾斜抽样与直接抽样的尾部误差及有效样本量。|p_uncertainty,p_bootstrap|博士后研究
+p_quench|非平衡普适性比较|5|p_rg,p_fp|比较不同淬火速率下的关联长度，检验标度区间敏感性。|p_fss,p_simulation|博士后研究
+# 量子与原子物理|量子现象与波函数
+p_photon|光子与光电效应|1||用截止电压与频率的关系区分光强和光子能量。|p_ray|本科
+p_matterwave|物质波与波粒二象性|1|p_photon,p_mom|计算电子德布罗意波长并预测衍射角。|p_diffraction|本科
+p_wavefun|波函数与概率诠释|2|p_matterwave,p_prob,p_complex|对高斯波包归一化并求区间概率。|p_fourier|本科
+p_sch|薛定谔方程与概率流|2|p_wavefun,p_ode|从含时方程推出连续性方程并检查量纲。|p_work,p_complex|本科
+p_well|势阱与量子隧穿|2|p_sch|匹配势垒两侧波函数，核对反射率与透射率之和。||本科
+p_qosc|量子谐振子与阶梯算符|2|p_sch,p_osc|由对易关系求能谱并验证基态均方位移。|p_operator,p_matrix|本科
+# 量子与原子物理|量子力学形式体系
+p_ket|态矢与希尔伯特空间|2|p_matrix,p_complex|用正交基展开一个态并比较两种基下的内积。|p_wavefun|本科
+p_operator|厄米算符与测量|2|p_ket,p_prob|求可观测量的谱分解，计算重复测量的条件概率。||本科
+p_uncertain|对易子与不确定性关系|2|p_operator|由柯西不等式推导方差下界，检查等号条件。|p_wavefun|本科
+p_unitary|幺正演化与绘景|3|p_operator,p_sch|比较两种绘景下同一可观测量的时间演化。|p_matrix|硕士
+p_density|密度矩阵与约化态|3|p_operator|区分混态与叠加态，对双体纯态做偏迹。|p_prob|硕士
+p_path|路径积分与经典极限|4|p_unitary,p_lagrange|由短时传播子构造自由粒子路径积分并检验鞍点极限。|p_simulation|博士
+# 量子与原子物理|角动量与对称性
+p_angular|量子角动量代数|2|p_operator,p_rotate|用升降算符确定允许的磁量子数。||本科
+p_spin|自旋与泡利矩阵|2|p_angular|求自旋沿两个不共线方向测量的联合概率。||本科
+p_couple|角动量耦合|3|p_spin|构造两个自旋二分之一的单态和三重态。|p_matrix|硕士
+p_ident|全同粒子与交换对称性|2|p_ket,p_spin|写出两粒子的对称与反对称态，判断允许的自旋组合。|p_operator|本科
+p_selection|对称性与跃迁选择定则|3|p_angular,p_operator|由宇称和角动量判断电偶极矩阵元何时为零。|p_couple|硕士
+p_berry|绝热演化与贝里相位|4|p_unitary,p_spin|计算缓变磁场中自旋的几何相位并检查规范不变性。|p_simulation|博士
+# 量子与原子物理|近似方法与散射
+p_perturb|定态微扰与简并劈裂|3|p_operator,p_well|求弱势引起的能级移动，在简并子空间内对角化。|p_matrix|硕士
+p_variational|量子变分法|2|p_operator,p_sch|对试探波函数求最优参数并验证基态能量上界。|p_optimization|本科
+p_wkb|WKB 近似与转折点|3|p_well|计算缓变势下的隧穿指数并检查转折点附近的失效。|p_actionangle,p_scale|硕士
+p_timedep|含时微扰与费米黄金律|3|p_unitary,p_perturb|计算有限时间激发概率，说明长时间极限的条件。|p_fourier,p_fit|硕士
+p_scattering|分波散射与相移|3|p_sch,p_angular|从球对称势的相移求低能截面并检验幺正性。|p_well|硕士
+p_born|玻恩近似与散射振幅|3|p_scattering,p_fourier|对短程弱势求一阶散射振幅并检查低能适用性。|p_green,p_complex|硕士
+# 量子与原子物理|原子与分子
+p_atom|氢原子与束缚态|2|p_sch,p_angular,p_potential|分离径向方程，核对主量子数与简并度。||本科
+p_fine|精细结构与塞曼效应|3|p_atom,p_couple,p_perturb|画出弱场能级分裂并列出允许的谱线。|p_selection,p_fit|硕士
+p_manyatom|多电子原子与壳层|3|p_atom,p_ident|用交换对称性说明氦原子单态和三重态的能差。|p_variational|硕士
+p_molecule|玻恩–奥本海默近似|3|p_manyatom,p_variational|分离电子与核的运动并分析近简并时的近似误差。|p_scale|硕士
+p_spectra|分子转动与振动光谱|3|p_molecule,p_qosc,p_selection|从谱线间距估算转动惯量和键的力常数。|p_fit|硕士
+p_raman|拉曼散射与分子对称性|4|p_spectra,p_polar|由极化率变化判别拉曼活性，解释两侧频移。|p_timedep|博士
+# 量子与原子物理|量子光学与精密测量
+p_rabi|双能级系统与拉比振荡|3|p_unitary,p_spin|写出旋转坐标系的哈密顿量并求失谐响应。|p_atom,p_ode|硕士
+p_qfield|光场量子化与相干态|3|p_qosc,p_emwave|由相干态展开计算光子数分布与涨落。|p_prob|硕士
+p_cavity|腔量子电动力学|4|p_qfield,p_rabi|在单激发子空间求耦合本征态和真空拉比分裂。|p_resonator|博士
+p_openq|开放量子系统|4|p_density,p_unitary|求两能级系统的退相干时间并检验迹守恒。|p_master,p_simulation|博士
+p_metrology|量子参数估计|4|p_density,p_fit|对单参数相位模型求费舍尔信息并比较测量界限。|p_rabi,p_uncertainty|博士
+p_clock|原子钟系统误差复核|5|p_fine,p_rabi,p_uncertainty|分析公开频移数据，比较两套修正模型的误差预算。|p_metrology,p_stability|博士后研究
+# 量子与原子物理|量子信息
+p_qubit|量子比特与量子门|2|p_ket,p_operator|在布洛赫球上表示单比特门前后的状态。|p_spin|本科
+p_entangle|纠缠与贝尔不等式|3|p_qubit,p_density|求贝尔态的关联函数，检查经典关联上界。||硕士
+p_channel|量子信道与保真度|3|p_density|分析退极化信道的克劳斯表示，核对保迹条件。||硕士
+p_qalg|量子干涉与算法|3|p_qubit,p_unitary|逐步计算小规模相位估计电路的测量分布。|p_fourier,p_matrix|硕士
+p_qec|量子纠错与稳定子|4|p_channel,p_entangle|列出简单位翻转码的校验结果，区分逻辑错误和物理错误。|p_prob|博士
+p_qbench|噪声基准与跨平台复核|5|p_qec,p_fit|比较两种噪声假设下的逻辑错误率区间和抽样偏差。|p_bootstrap,p_uncertainty|博士后研究
+# 量子与原子物理|多体与量子模拟
+p_secondq|二次量子化与福克空间|3|p_ident,p_qosc|推导数算符作用结果并区分对易与反对易关系。||硕士
+p_meanq|哈特里–福克近似|4|p_secondq,p_variational|推导直接项与交换项，检查自洽能量的收敛性。|p_iteration|博士
+p_tensor|张量网络与纠缠谱|4|p_entangle,p_matrix|对短链做施密特分解，量化截断权重的影响。||博士
+p_rydberg|里德伯原子与集体激发|4|p_rabi,p_atom|由相互作用能与线宽比较估计阻塞尺度。|p_manyatom|博士
+p_simq|量子模拟的经典交叉验证|5|p_tensor,p_secondq,p_simulation|比较小系统精确对角化与张量截断结果，报告可验证区间。|p_uncertainty|博士后研究
+p_decohere|退相干模型辨识|5|p_openq,p_fit|对同一衰减曲线比较马尔可夫模型与带记忆模型的预测。|p_correl,p_modelselect|博士后研究
+# 凝聚态与材料|晶体与结构
+p_lattice|晶格、基元与晶胞|1||标出二维点阵的原胞并计算每个原胞的基元数。|p_vec|本科
+p_reciprocal|倒易格子与布里渊区|2|p_lattice,p_vec|构造二维倒格基矢并画出第一布里渊区。||本科
+p_crystal|晶体点群与空间群|2|p_lattice|区分平移、旋转和滑移操作并判断对称等价位置。|p_matrix|本科
+p_bragg|布拉格衍射与结构因子|2|p_reciprocal,p_diffraction|根据结构因子的零点辨别简单晶格的消光条件。|p_crystal,p_fit|本科
+p_defect|点缺陷与位错|2|p_lattice|绘制柏氏回路，区分刃型与螺型位错。|p_stress|本科
+p_diffmat|固体扩散与空位迁移|3|p_defect,p_diffuse,p_boltz|由扩散系数的温度依赖反推表观激活能。|p_fit|硕士
+# 凝聚态与材料|晶格动力学
+p_bond|晶体结合与内聚能|2|p_lattice,p_work|用成对势估计平衡间距和压缩模量。||本科
+p_phonon|晶格振动与声子|2|p_lattice,p_modes|推导双原子链声学支与光学支并检查长波极限。|p_reciprocal,p_matrix|本科
+p_dos|声子态密度与范霍夫奇点|3|p_phonon|由一维色散关系求态密度并检验总模态数。|p_debye|硕士
+p_anharm|非谐效应与热膨胀|3|p_phonon,p_free|解释非对称势阱的平均位移如何随温度变化。|p_bond|硕士
+p_heatmat|晶格热输运|3|p_phonon,p_transport|比较边界散射与声子散射的温度标度。|p_debye,p_fit|硕士
+p_phonrep|非谐声子谱的交叉检验|5|p_anharm,p_heatmat,p_uncertainty|用不同温度窗口拟合峰宽，评估仪器展宽对寿命估计的影响。|p_spectra,p_fit|博士后研究
+# 凝聚态与材料|电子结构
+p_drude|德鲁德模型与霍尔效应|2|p_current,p_lorentz|从电导和霍尔系数估计载流子密度及迁移率。|p_transport,p_fit|本科
+p_electron|自由电子气与费米面|3|p_fermi,p_reciprocal|由电子密度求费米波矢并画出折叠后的费米面。||硕士
+p_bloch|布洛赫定理与能带|3|p_reciprocal,p_sch|从平移对称性导出布洛赫形式并解释带隙起源。|p_well,p_fourier|硕士
+p_tight|紧束缚与局域轨道|3|p_bloch,p_matrix|构造单轨道链的色散并从带宽反求跃迁积分。|p_electron,p_reciprocal|硕士
+p_effective|有效质量与空穴|3|p_bloch|由能带曲率给出有效质量张量，解释带顶空穴描述。|p_drude|硕士
+p_dft|密度泛函与自洽场|4|p_meanq,p_bloch|比较两种泛函下的平衡晶格常数，分离基组误差。|p_iteration,p_optimization|博士
+# 凝聚态与材料|半导体与器件物理
+p_carriers|半导体载流子统计|3|p_effective,p_fermi|由电中性条件估算本征与掺杂样品的化学势。|p_chem|硕士
+p_junction|PN 结与耗尽层|3|p_carriers,p_gauss|由分段电荷密度求势垒和耗尽宽度。||硕士
+p_transistor|场效应与沟道输运|3|p_junction,p_capac|对照转移特性提取阈值，检查长沟道假设。|p_drude,p_fit|硕士
+p_exciton|激子与光学跃迁|3|p_effective,p_atom|对类氢激子估算束缚能和半径。|p_selection|硕士
+p_nano|量子阱、线与点|3|p_well,p_effective|比较不同限域维数下的电子态密度。|p_exciton|硕士
+p_meso|介观输运与电导量子|4|p_nano,p_scattering|用透射概率求多通道电导并分析接触电阻。|p_drude,p_fit|博士
+# 凝聚态与材料|磁性与自旋
+p_magnet|磁矩与物质磁化|2|p_ampere,p_rotate|从磁化曲线区分顺磁、抗磁和铁磁响应。||本科
+p_paramag|局域磁矩与居里定律|3|p_magnet,p_spin,p_partition|由二能级配分函数求弱场磁化率。||硕士
+p_exchange|交换作用与海森堡模型|3|p_ident,p_couple|比较双自旋不同耦合符号下的基态。|p_paramag|硕士
+p_magnon|自旋波与磁振子|4|p_exchange,p_secondq|对铁磁链作小振幅展开，求低能色散。|p_phonon|博士
+p_domainwall|畴壁与磁各向异性|3|p_magnet,p_landau|平衡交换能与各向异性能，估算畴壁宽度。|p_exchange,p_scale|硕士
+p_spintron|自旋输运与磁阻|4|p_exchange,p_transport|由双通道电导比较平行与反平行态的电阻。|p_meso|博士
+# 凝聚态与材料|超导与强关联
+p_meissner|超导相与迈斯纳效应|2|p_magnet,p_faraday|由冷却前后磁通变化区分完全导体与超导体。||本科
+p_london|伦敦方程与磁通量子化|3|p_meissner,p_wavefun|求平面边界磁场的穿透长度，解释相位绕数。|p_maxwell|硕士
+p_gl|金兹堡–朗道理论|4|p_london,p_landau|求相干长度并判别两类超导体的界面能趋势。|p_pde|博士
+p_bcs|库珀对与 BCS 理论|4|p_secondq,p_fermi,p_phonon|从简化能隙方程求弱耦合极限的标度。|p_meissner|博士
+p_hubbard|哈伯德模型与莫特转变|4|p_tight,p_secondq|比较原子极限和无相互作用极限下的能谱。|p_exchange|博士
+p_correp|强关联相图可重复性|5|p_hubbard,p_simulation|改变有限尺寸、边界与拟合范围，给出相界不确定带。|p_tensor,p_bootstrap|博士后研究
+# 凝聚态与材料|拓扑与低维体系
+p_qhall|量子霍尔效应|4|p_lorentz,p_fermi,p_sch|求朗道能级简并度与整数填充因子。|p_meso|博士
+p_chern|贝里曲率与陈数|4|p_berry,p_bloch|数值积分两带模型的曲率并检验网格收敛。|p_qhall|博士
+p_topo|拓扑绝缘体与体边对应|4|p_chern,p_tight|在开边界谱中辨认跨带隙边缘态。||博士
+p_graphene|石墨烯与狄拉克锥|3|p_tight|构造蜂窝晶格哈密顿量并在谷点附近线性化。||硕士
+p_moire|莫尔超晶格与平带|4|p_graphene,p_reciprocal|由扭角预测莫尔周期并比较带宽与相互作用能。||博士
+p_toporep|拓扑信号的替代解释|5|p_topo,p_meso|对照无序与平庸边界模型，列出区分两者的输运观测量。|p_uncertainty,p_fit|博士后研究
+# 凝聚态与材料|软物质与交叉材料
+p_polymer|聚合物链与熵弹性|2|p_diffuse,p_entropy|从随机链模型推导末端距标度和小形变回复力。||本科
+p_liquidcrystal|液晶与取向序|3|p_landau,p_polar|构造向列相序参量并说明偏光图像的对称性。||硕士
+p_colloid|胶体与界面相互作用|3|p_brown,p_surface|估算沉降长度并比较热运动与表面作用的量级。|p_scale|硕士
+p_membrane|薄膜弯曲与生物物理|3|p_elastic,p_entropy|比较弯曲能和涨落能对膜形状的贡献。|p_polymer|硕士
+p_granular|颗粒物质与堵塞|4|p_stress,p_simulation|分析接触数变化，区分受力网络与几何邻接网络。|p_glassy|博士
+p_matrep|材料预测的外推检验|5|p_dft,p_fit|按材料家族划分验证集，检查形成能预测在新结构上的偏差。|p_uncertainty,p_design|博士后研究
+# 场论与粒子核物理|相对论粒子与对称性
+p_particle|粒子谱与守恒量|1||用电荷和轻子数核对给定粒子反应的初末态。|p_units|本科
+p_mass|能质关系与质量亏损|1|p_particle|用静质量差计算体系的能量变化，核对单位。|p_work|本科
+p_threshold|不变质量与反应阈值|2|p_sr4,p_mass|由四动量守恒比较固定靶和对撞系的阈值。|p_units|本科
+p_discrete|宇称、电荷共轭与时间反演|3|p_particle,p_operator|比较极矢量和轴矢量在离散变换下的符号。|p_angular|硕士
+p_lie|李群、生成元与表示|3|p_angular,p_matrix|从生成元的对易关系构造低维表示。|p_crystal|硕士
+p_flavor|同位旋与味对称性|3|p_lie,p_particle|用多重态表示同位旋伙伴并解释质量差的来源。|p_discrete|硕士
+# 场论与粒子核物理|经典场与相对论量子论
+p_field|场的拉格朗日密度|3|p_lagrange,p_wave|由场的作用量推出欧拉方程，辨认边界项。|p_noether,p_vec|硕士
+p_kg|克莱因–戈尔登场|3|p_field,p_sr4|求平面波色散关系并讨论守恒流的符号。||硕士
+p_dirac|狄拉克方程与旋量|4|p_kg,p_spin|验证矩阵反对易关系并取非相对论极限。|p_lie|博士
+p_currentfield|场论中的诺特流|3|p_field,p_noether|对复标量场的整体相位变换求守恒流。|p_kg,p_variation|硕士
+p_yang|非阿贝尔规范场|4|p_gauge,p_lie,p_currentfield|求协变导数的对易子，辨认场的自相互作用项。||博士
+p_ssb|自发对称破缺与戈德斯通模|4|p_field,p_landau|展开连续对称势的极小值附近涨落并统计无质量模。|p_lie|博士
+# 场论与粒子核物理|量子场论
+p_canonical|自由场的正则量子化|4|p_kg,p_secondq|将自由标量场展开为振子，核对等时对易关系。||博士
+p_prop|传播子与时间序|4|p_canonical,p_green|对比费曼与推迟边界条件，验证传播子方程。||博士
+p_wick|威克定理与费曼图|4|p_prop,p_perturb|展开四点关联函数，计算不同收缩的对称因子。||博士
+p_smatrix|S 矩阵与散射截面|4|p_wick,p_threshold|从不变振幅得到两体末态的角分布。|p_scattering,p_scale|博士
+p_functional|生成泛函与有效作用量|4|p_path,p_field|用源项求自由场的二点函数并检查归一化。|p_prop|博士
+p_renorm|正则化与重整化|5|p_wick,p_scale|比较两种正则化下的发散结构并说明重整化条件。|p_rg,p_residue|博士
+# 场论与粒子核物理|基本相互作用
+p_qed|量子电动力学|4|p_dirac,p_smatrix,p_covem|检查树级振幅对外线偏振规范变换的不变性。||博士
+p_qcd|量子色动力学与渐近自由|5|p_yang,p_renorm|由一圈系数判断耦合随能标的变化。|p_flavor|博士
+p_higgs|希格斯机制|4|p_ssb,p_yang|统计对称破缺前后的自由度并辨认矢量场质量项。||博士
+p_ew|电弱统一与弱流|5|p_higgs,p_dirac|写出中性场混合并比较不同手征分量的耦合。||博士
+p_neutrino|中微子混合与振荡|3|p_particle,p_unitary|由两味叠加态导出振荡概率和特征长度。|p_mass,p_matrix|硕士
+p_cp|味混合与 CP 破坏|5|p_ew,p_discrete|从混合矩阵中构造不随相位约定变化的量。|p_flavor|博士
+# 场论与粒子核物理|核结构与天体核物理
+p_nucleus|原子核、同位素与结合能|1|p_mass|从质量表求同位素的平均结合能并画出趋势。||本科
+p_decay|衰变律与半衰期|2|p_nucleus,p_prob|由计数时间序列拟合指数律，比较半衰期和平均寿命。|p_fit,p_uncertainty|本科
+p_shell|核壳层与魔数|3|p_nucleus,p_couple|根据角动量耦合填写能级简并度并讨论壳闭合。||硕士
+p_collective|核集体转动与振动|3|p_nucleus,p_qosc,p_rotate|比较两种谱型的能量比并判断集体运动特征。|p_shell|硕士
+p_nucleon|核子散射与有效相互作用|4|p_scattering,p_nucleus|从低能相移估算散射长度，比较不同近似的有效范围。||博士
+p_nucleosynth|恒星核合成与元素丰度|4|p_decay,p_boltz|由公开丰度图分析峰位与反应时间尺度的关系。|p_stellar,p_simulation|博士
+# 场论与粒子核物理|强子与格点方法
+p_quark|夸克模型与强子谱|3|p_flavor,p_couple|枚举轻介子多重态并用自旋解释谱线分组。||硕士
+p_parton|部分子与深度非弹性散射|4|p_threshold,p_quark|从运动学量构造标度变量并解释标度破坏。|p_qcd|博士
+p_chiral|手征对称性与低能定理|5|p_ssb,p_quark|用对称性计数轻赝标量模，追踪显式破缺项。||博士
+p_latticeq|格点场论与欧氏关联|5|p_functional,p_mc|从两点函数提取有效质量，检查有限体积偏差。|p_qcd,p_fit|博士
+p_hadronmatter|强相互作用物质与热相变|5|p_qcd,p_grand|比较压力与能量密度的无量纲曲线，解释偏离理想气体的原因。|p_latticeq|博士
+p_spectrumrep|格点谱的连续极限|5|p_latticeq,p_fit|联合比较格距和体积外推，报告不同拟合区间的系统误差。|p_uncertainty,p_bootstrap|博士后研究
+# 场论与粒子核物理|粒子实验数据分析
+p_counts|计数统计与本底|2|p_prob|比较小样本泊松区间与正态近似，估计净计数误差。|p_uncertainty|本科
+p_resolution|能谱分辨与响应矩阵|3|p_counts,p_matrix|对模拟能谱做卷积，区分内禀宽度与测量展宽。|p_fit|硕士
+p_events|末态重建与事件运动学|3|p_threshold,p_counts|由公开四矢量重建不变质量谱并检查选择偏差。|p_uncertainty|硕士
+p_likelihood|似然比与显著性|3|p_counts,p_fit|比较有无信号模型并模拟零假设下的统计量分布。|p_bootstrap|硕士
+p_unfold|分布展开与正则化|4|p_resolution,p_inverse|在模拟样本上做闭合检验，比较偏差和方差。||博士
+p_eventrep|公开事件分析复现|5|p_events,p_likelihood,p_uncertainty|改变分箱与背景参数化，核对显著性对分析选择的依赖。|p_unfold,p_design|博士后研究
+# 场论与粒子核物理|有效理论与基础前沿
+p_eft|有效场论与幂次计数|5|p_renorm,p_field|按算符量纲组织低能展开并估计首个遗漏项。|p_scale|博士
+p_anomaly|量子反常与一致性|5|p_currentfield,p_dirac,p_renorm|比较经典守恒方程和量子修正，核对反常抵消条件。|p_qed|博士
+p_cft|共形对称与关联函数|5|p_rg,p_field|由平移、旋转与标度不变性限制二点函数的形式。|p_lie|博士
+p_axion|轻场与宇宙学约束|5|p_eft,p_cosmo|对简化轻场模型检查不同观测约束的假设交集。|p_darkmatter|博士
+p_eftrep|有效理论截断误差|5|p_eft,p_likelihood|按不同能标上限重复拟合，检查展开系数与遗漏项的稳定性。|p_uncertainty|博士后研究
+p_bootstrapfield|共形自举的数值稳定性|5|p_cft,p_optimization|调整算符截断和数值精度，比较允许区域边界的变化。|p_iteration|博士后研究
+# 引力与天体物理|狭义相对论
+p_light|光速不变与同时性|1|p_motion|用光钟比较两个惯性系的计时，区分观测延迟与同时性。||本科
+p_sr|洛伦兹变换与时空间隔|2|p_light|求两个事件在不同参考系的坐标并验证间隔不变。||本科
+p_sr4|四矢量与能动量关系|2|p_sr,p_mom|构造四动量，核对静质量壳条件。|p_mass|本科
+p_doppler|相对论多普勒与光行差|2|p_sr|用光子四动量推导纵向频移。|p_photon|本科
+p_diagram|闵可夫斯基图与因果锥|2|p_sr|画出一组事件的光锥并判断因果可达性。||本科
+p_proper|固有加速度与双生子问题|3|p_sr4,p_diagram|沿两条世界线积分固有时，解释时间差的几何来源。|p_scale|硕士
+# 引力与天体物理|广义相对论
+p_equivalence|等效原理与引力红移|2|p_gravity,p_light|用弱场近似比较不同高度时钟的走时。||本科
+p_metric|度规与协变导数|3|p_sr,p_vec|计算曲线坐标下的联络并验证度规相容。|p_matrix|硕士
+p_geodesic|测地线与自由落体|3|p_metric,p_lagrange|从固有时变分推导测地线方程。|p_equivalence,p_ode|硕士
+p_curvature|曲率与潮汐效应|4|p_geodesic|计算球面的曲率标量，区分坐标奇性和内禀曲率。||博士
+p_einstein|爱因斯坦场方程|4|p_curvature,p_field|检查场方程的散度和弱场牛顿极限。|p_currentfield,p_tensorcalc|博士
+p_schwarz|史瓦西时空与轨道|4|p_einstein,p_central|求圆轨道的稳定条件并解释光子球。|p_equivalence|博士
+# 引力与天体物理|致密天体与引力波
+p_compact|简并压与致密星|3|p_gravity,p_fermi|估计冷白矮星质量半径关系并说明相对论修正方向。|p_stellar|硕士
+p_tov|中子星结构与物态方程|4|p_compact,p_einstein|数值求解一组简化物态方程下的质量半径曲线。|p_simulation,p_uncertainty|博士
+p_kerr|旋转黑洞与参考系拖曳|5|p_schwarz,p_rotate|比较赤道面顺行和逆行稳定圆轨道。|p_metric|博士
+p_gw|线性引力波与偏振|4|p_einstein,p_wave|写出横向无迹扰动，说明两种偏振对试验粒子环的作用。||博士
+p_chirp|双星啁啾与波形匹配|4|p_gw,p_gravity,p_fourier|用时频演化估计啁啾质量，比较不同噪声权重。|p_noise,p_fit|博士
+p_gwrep|引力波参数推断复现|5|p_chirp,p_likelihood|用公开应变数据比较两类波形模型，报告参数退化及先验敏感性。|p_bayes,p_uncertainty|博士后研究
+# 引力与天体物理|观测与辐射
+p_sky|天球坐标与时间|1||把一颗星的赤道坐标换算为给定时刻的地平坐标。|p_vec|本科
+p_distance|视差、星等与距离模数|1|p_sky|从视差估计距离，换算绝对星等并传播误差。|p_uncertainty,p_prob|本科
+p_photometry|天体测光与消光|2|p_distance|从多波段流量求色指数并校正消光。|p_fit,p_uncertainty|本科
+p_redshift|谱线、红移与径向速度|2|p_doppler,p_diffraction|由多条谱线交叉估计红移，检查低速近似。||本科
+p_radiative|辐射转移与光学深度|3|p_blackbody,p_ode|求均匀介质的出射强度并检验光学薄厚极限。||硕士
+p_interferometer|射电干涉与孔径合成|4|p_coherence,p_fourieropt|用不完整空间频率采样重建模拟源并解释旁瓣。|p_inverse|博士
+# 引力与天体物理|恒星与行星
+p_kepler|开普勒定律与行星系统|1|p_gravity|用周期和半长轴反求中心天体质量。||本科
+p_exoplanet|系外行星凌星与视向速度|2|p_kepler,p_photometry|从凌星深度估计半径比，说明倾角对质量估计的影响。|p_redshift,p_fit|本科
+p_stellar|恒星结构与静力平衡|3|p_gravity,p_pressure,p_gas|用维里量级估计恒星中心温度及压强。|p_radiative,p_scale|硕士
+p_hr|赫罗图与恒星演化|2|p_photometry,p_blackbody|由光度与有效温度求半径并解释主序分布。|p_stellar|本科
+p_sun|太阳物理与磁活动|3|p_stellar,p_maxwell|从公开黑子数据估计周期和不同纬度的转速。|p_mhd,p_fourier|硕士
+p_evolution|晚期演化与超新星遗迹|4|p_stellar,p_compact,p_nucleosynth|比较两类遗迹的丰度和膨胀尺度，讨论年龄估计误差。|p_hr|博士
+# 引力与天体物理|星系与大尺度结构
+p_galaxy|星系形态与旋转曲线|2|p_kepler,p_redshift|从速度曲线估算包围质量并注明对称性假设。||本科
+p_darkmatter|暗物质的动力学证据|3|p_galaxy|比较恒星质量模型和动力学质量的径向偏差。|p_fit|硕士
+p_ism|星际介质与恒星形成|3|p_gravity,p_gas,p_wave|由压强与自引力竞争求金斯长度。|p_radiative|硕士
+p_accretion|吸积盘与活动星系核|4|p_viscous,p_gravity,p_blackbody|由角动量输运估算盘温随半径的变化。|p_schwarz,p_scale|博士
+p_lensing|引力透镜与质量重建|4|p_schwarz,p_lens|由爱因斯坦环估计投影质量，分析简并性。|p_galaxy,p_uncertainty|博士
+p_lss|大尺度结构与密度扰动|4|p_cosmo,p_fourier|比较线性增长因子与模拟功率谱的尺度依赖。|p_darkmatter,p_simulation|博士
+# 引力与天体物理|宇宙学
+p_hubble|哈勃关系与距离阶梯|2|p_distance,p_redshift|对低红移样本拟合膨胀率，检查距离标定误差。||本科
+p_cosmo|宇宙学原理与弗里德曼方程|3|p_hubble,p_ode|推导物质主导时期的尺度因子并核对年龄量纲。|p_einstein|硕士
+p_thermalhistory|热历史与早期宇宙|3|p_cosmo,p_blackbody|追踪光子温度随红移的变化，估计退耦条件。|p_nucleosynth,p_scale|硕士
+p_cmb|微波背景与声学峰|4|p_thermalhistory,p_sound|解释声学尺度与首峰角位置的联系。|p_lss|博士
+p_inflation|暴胀与原初扰动|4|p_cosmo,p_field|推导共动哈勃半径的演化并检查慢滚条件。|p_cmb|博士
+p_darkenergy|暗能量与距离测度|4|p_cosmo,p_fit|对比两种状态方程的光度距离并绘制残差。|p_bayes,p_uncertainty|博士
+# 引力与天体物理|引力与宇宙前沿
+p_bhentropy|视界热力学|5|p_schwarz,p_entropy|分析面积熵与质量标度并推导温度的质量依赖。|p_qfield|博士
+p_curvedq|弯曲时空量子场|5|p_canonical,p_metric|在简化背景中比较两组模展开的粒子数定义。|p_bhentropy|博士
+p_qgravity|量子引力的有效描述|5|p_einstein,p_eft|依据曲率尺度估计高阶项相对大小，说明有效理论边界。||博士
+p_survey|宇宙巡天选择效应|5|p_lss,p_likelihood|从模拟星表重建选择函数，量化掩膜对关联函数的偏差。|p_bootstrap,p_uncertainty|博士后研究
+p_tension|宇宙参数联合约束复核|5|p_cmb,p_darkenergy,p_bayes|对比联合和独立似然，追踪共同标定误差对张力的影响。|p_uncertainty|博士后研究
+p_multimess|多信使天文关联检验|5|p_chirp,p_photometry,p_counts|构造时间和天区重合统计量，用随机置换估计偶然关联率。||博士后研究
+# 实验与计算物理|量纲与数学工具
+p_units|物理量、单位与有效数字|1||将观测值换算到国际单位制，给出合理的有效位数。||本科
+p_scale|量纲分析与相似律|1|p_units|构造无量纲组合，预测尺度放大后的可测量变化。||本科
+p_vec|矢量与场的微积分|1||计算简单场的散度和旋度，用边界积分核对结果。|p_units|本科
+p_complex|复数、相量与复指数|1||用复指数合成不同初相位的简谐信号。|p_motion|本科
+p_matrix|线性空间与矩阵分解|2||用正交投影求最小二乘解，以奇异值检查有效秩。|p_vec|本科
+p_ode|常微分方程与初值|1||解常系数二阶方程，用初值确定系数并代回检验。|p_complex|本科
+# 实验与计算物理|数学物理方程
+p_fourier|傅里叶级数与变换|2|p_complex|展开周期方波，核对帕塞瓦尔关系和截断误差。||本科
+p_pde|分离变量与边界条件|2|p_ode,p_vec|对一维扩散或波动方程分离变量，写出本征函数。|p_fourier,p_matrix|本科
+p_special|特殊函数与正交展开|3|p_pde|在球坐标与柱坐标中分别辨认勒让德和贝塞尔方程。|p_fourier|硕士
+p_green|格林函数与响应核|3|p_pde|对点源构造解并检验导数跳跃和边界条件。|p_fourier,p_ode|硕士
+p_residue|复变积分与渐近法|3|p_complex,p_fourier|选取积分围道完成实积分并检查大圆弧贡献。|p_scale|硕士
+p_tensorcalc|张量分析与指标运算|3|p_vec,p_matrix|在坐标变换前后核对张量缩并得到的标量。|p_metric|硕士
+# 实验与计算物理|测量与实验设计
+p_observe|观测、对照与实验记录|1||写明可检验假设、控制变量、读数规则和原始记录格式。||本科
+p_prob|随机变量与测量分布|1||用重复观测计算均值、方差与标准误并说明独立性假设。|p_observe|本科
+p_uncertainty|不确定度传播与协方差|2|p_units,p_prob|比较相关与独立输入对派生量不确定度的贡献。|p_observe|本科
+p_calibrate|标定曲线与系统偏差|2|p_observe,p_uncertainty|用参考数据检查零点漂移和量程非线性。|p_fit|本科
+p_design|实验设计与混杂控制|2|p_observe,p_prob|安排随机顺序与重复观测，说明如何分离环境漂移。|p_uncertainty|本科
+p_research|论文精读与可复现实验|3|p_design,p_fit|对照原文复算一个图点，记录数据版本、近似和差异。|p_calibrate|硕士
+# 实验与计算物理|仪器与信号处理
+p_sampling|采样定理与频谱混叠|2|p_fourier|对同一信号改变采样率，预测混叠频率并比较频谱。||本科
+p_noise|噪声谱与信噪比|2|p_sampling,p_prob|区分白噪声与低频漂移，计算给定带宽内的均方值。|p_fit|本科
+p_filter|数字滤波与传递函数|2|p_sampling,p_complex|比较两种滤波窗的通带误差和群延迟。|p_ac|本科
+p_lockin|相敏测量与同步解调|3|p_noise,p_filter|从模拟弱周期信号恢复同相和正交分量。|p_uncertainty|硕士
+p_sensor|传感器响应与读出|2|p_calibrate,p_rc|根据阶跃响应估计测量带宽和读数延迟。|p_noise,p_fit|本科
+p_stability|阿伦方差与长期稳定性|4|p_noise,p_uncertainty|从时间序列判别平均时间增加何时不再降低误差。|p_lockin,p_bootstrap|博士
+# 实验与计算物理|物理数据推断
+p_fit|最小二乘与残差诊断|2|p_prob,p_matrix|拟合带不等方差的直线，检查残差结构与参数协方差。|p_uncertainty|本科
+p_optimization|数值优化与参数退化|3|p_fit|比较梯度法和阻尼最小二乘在病态参数空间的行为。|p_matrix|硕士
+p_bootstrap|重抽样与置信区间|3|p_prob,p_fit|用模拟重复实验核对自助法区间的覆盖率。||硕士
+p_bayes|贝叶斯推断与后验检查|3|p_prob,p_fit|用先验和似然更新参数分布，检验后验预测。|p_mc,p_uncertainty|硕士
+p_inverse|物理反问题与正则化|3|p_matrix,p_fit|比较截断奇异值和二次惩罚对含噪反演的影响。|p_optimization,p_uncertainty|硕士
+p_modelselect|模型选择与后验比较|4|p_bayes,p_bootstrap|在保留数据上比较预测误差和复杂度惩罚。|p_design,p_uncertainty|博士
+# 实验与计算物理|数值模拟
+p_simulation|数值积分与时间步长|2|p_ode|以解析解为基准估计欧拉与龙格–库塔法的收敛阶。|p_osc,p_scale|本科
+p_iteration|线性求解与误差控制|2|p_matrix|对病态矩阵比较相对残差和解的前向误差。|p_fit|本科
+p_sympl|辛积分与守恒漂移|3|p_simulation,p_hamilton|对谐振子比较长时相空间面积与能量误差。|p_phase,p_uncertainty|硕士
+p_pdesim|有限差分与稳定性|3|p_pde,p_simulation|做傅里叶模稳定性分析，用网格加密验证误差阶。|p_iteration,p_scale|硕士
+p_fem|有限元与弱形式|3|p_pde,p_iteration|推导一维单元刚度矩阵，比较不同网格下的误差。|p_variation,p_green|硕士
+p_nbody|多体与分子动力学|3|p_simulation,p_newton|比较不同时间步长下的总能量漂移和径向分布。|p_sympl,p_scale|硕士
+# 实验与计算物理|随机计算与数据驱动物理
+p_mc|蒙特卡洛积分与方差缩减|2|p_prob|用有解析值的积分比较直接估计与对偶变量法的误差。||本科
+p_mcmc|马尔可夫链蒙特卡洛|3|p_mc,p_master|验证提议分布的接受率，估算有效样本量。|p_bayes,p_bootstrap|硕士
+p_fft|快速傅里叶变换与谱方法|3|p_sampling,p_pde|比较谱微分和差分对光滑及间断函数的误差。|p_pdesim,p_fourier|硕士
+p_dataphys|物理数据的监督回归|3|p_fit,p_design|按实验批次划分数据并检查训练集与测试集泄漏。|p_optimization|硕士
+p_pinn|物理约束神经网络|4|p_dataphys,p_pdesim|用方程残差和边界误差分别评估预测并与数值基线对照。|p_optimization|博士
+p_operatorlearn|神经算子与跨网格泛化|5|p_pinn,p_fft|对新网格和未见边界条件比较预测误差及计算成本。|p_modelselect,p_uncertainty|博士后研究
+# 实验与计算物理|研究工程与验证
+p_reproduce|数据溯源与数值复现|2|p_observe,p_simulation|用独立脚本从原始表格重建图像，保存单位与软件环境。||本科
+p_parallel|并行计算与可扩展性|3|p_simulation|比较强扩展与弱扩展，报告通信和舍入误差的影响。|p_nbody,p_scale|硕士
+p_uq|不确定度量化与敏感度|4|p_mc,p_uncertainty|分离输入不确定度和数值误差，计算全局敏感度指标。|p_pdesim,p_design|博士
+p_blind|盲分析与独立复核|4|p_design,p_research|预先固定评价指标，用隐藏标签检查分析者偏差。|p_likelihood,p_uncertainty|博士
+p_replication|跨实验室结果合并|5|p_blind,p_uncertainty|比较共同系统误差下的联合估计与独立加权结果。|p_bayes,p_bootstrap|博士后研究
+p_benchmark|可复用物理基准构建|5|p_reproduce,p_uq,p_research|发布可核对的基准定义，分别报告精度、计算成本和失效区间。|p_parallel,p_design|博士后研究

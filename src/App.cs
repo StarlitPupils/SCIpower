@@ -30,7 +30,7 @@ internal class Profile {
     public string Path;
     public string Key {get{return System.IO.Path.GetFileName(Path);}}
     public Model M;
-    public string DisplayName {get{return M.Data.Custom&&M.Data.Name=="数学"?"数学（自定义）":M.Data.Name;}}
+    public string DisplayName {get{return M.Data.Custom&&(M.Data.Name=="数学"||M.Data.Name=="物理学"||M.Data.Name=="物理")?M.Data.Name+"（自定义）":M.Data.Name;}}
     public string FeedPath,FeedProblem;
     public FrontierSnapshot Bulletin=new FrontierSnapshot(),Pending;
     public List<Topic> Readings=new List<Topic>();
@@ -55,11 +55,11 @@ internal partial class MainWindow:Window {
         dataDir=directory;Directory.CreateDirectory(directory);
         string pictures=Environment.GetFolderPath(Environment.SpecialFolder.MyPictures);
         chartDir=Path.Combine(string.IsNullOrWhiteSpace(pictures)?directory:pictures,"星序图表");
-        string primary=Path.Combine(directory,"library.xml"),math=Path.Combine(directory,"mathematics.xml");
-        foreach(string path in new[]{primary,math}.Concat(Directory.GetFiles(directory,"subject-*.xml").OrderBy(p=>p))){
+        string primary=Path.Combine(directory,"library.xml"),math=Path.Combine(directory,"mathematics.xml"),physics=Path.Combine(directory,"physics.xml");
+        foreach(string path in new[]{primary,math,physics}.Concat(Directory.GetFiles(directory,"subject-*.xml").OrderBy(p=>p))){
             try {
-                var library=path==math&&!File.Exists(path)?Library.Mathematics():Repository.Load(path);
-                if((path==math)!=library.IsMath)throw new InvalidDataException("内置学科与数据文件不匹配。");
+                var library=File.Exists(path)?Repository.Load(path):path==math?Library.Mathematics():path==physics?Library.Physics():new Library();
+                if((path==math)!=library.IsMath||(path==physics)!=library.IsPhysics)throw new InvalidDataException("内置学科与数据文件不匹配。");
                 profiles.Add(new Profile{Path=path,M=new Model(library)});
             }
             catch(Exception ex){throw new InvalidDataException("读取 "+Path.GetFileName(path)+" 失败。可检查同目录的 .bak 备份。\n"+ex.Message,ex);}
@@ -185,8 +185,8 @@ internal partial class MainWindow:Window {
         var atom=Motion.Atom(85);
         atom.Margin=new Thickness(0,-10,12,-8);
         body.Children.Add(U.Margin(U.End(libraryTitle,atom),0,0,0,20));
-        var cards=new System.Windows.Controls.Primitives.UniformGrid{Columns=2,Margin=new Thickness(-8,0,-8,0)};
-        cards.SizeChanged+=(s,e)=>cards.Columns=e.NewSize.Width<850?1:2;
+        var cards=new System.Windows.Controls.Primitives.UniformGrid{Columns=3,Margin=new Thickness(-8,0,-8,0)};
+        cards.SizeChanged+=(s,e)=>cards.Columns=e.NewSize.Width<890?1:3;
         foreach(var p in profiles.Where(item=>!item.M.Data.Custom))cards.Children.Add(U.Margin(SubjectCard(p),8,0,8,16));
         body.Children.Add(cards);
         body.Children.Add(U.Margin(U.T("自定义学科",17,U.Ink,true),0,5,0,11));
@@ -194,33 +194,39 @@ internal partial class MainWindow:Window {
         body.Children.Add(U.Card(U.End(U.Col(U.T("空白学科模板",15,U.Ink,true),U.Margin(U.T("自定义能力维度，再添加知识分支和验证任务。",12,U.Soft),0,4,0,0)),U.Button("创建学科",CreateProfile,false,"\uE710")),15));
     }
     FrameworkElement SubjectCard(Profile profile){
-        var atlas=profile.M;bool math=atlas.Data.IsMath;
+        var atlas=profile.M;bool math=atlas.Data.IsMath,physics=atlas.Data.IsPhysics;
         var hero=new Grid{Height=270,ClipToBounds=true};
         hero.SizeChanged+=(s,e)=>hero.Clip=new RectangleGeometry(new Rect(e.NewSize),8,8);
-        hero.Background=new LinearGradientBrush(U.B("#09182F").Color,U.B(math?"#1C2251":"#0D304C").Color,0);
-        hero.Children.Add(new StarField(true,math?388:1706));
-        hero.Children.Add(new AtlasArt{IsHitTestVisible=false,Mathematics=math});
+        hero.Background=new LinearGradientBrush(U.B("#09182F").Color,U.B(physics?"#133A4B":math?"#1C2251":"#0D304C").Color,0);
+        hero.Children.Add(new StarField(true,physics?435:math?388:1706));
+        hero.Children.Add(new AtlasArt{IsHitTestVisible=false,Mathematics=math,Physics=physics});
         Motion.Scan(hero);
         var shade=new System.Windows.Shapes.Rectangle{IsHitTestVisible=false};
         var fade=new LinearGradientBrush();fade.StartPoint=new Point(0,0);fade.EndPoint=new Point(1,0);
         fade.GradientStops.Add(new GradientStop(U.B("#0A1B32").Color,0));fade.GradientStops.Add(new GradientStop(Color.FromArgb(210,10,27,50),.34));fade.GradientStops.Add(new GradientStop(Color.FromArgb(0,10,27,50),.67));
         shade.Fill=fade;hero.Children.Add(shade);
-        var enter=U.Button(math?"打开数学模块":"打开学习模块",()=>OpenSubject(profile),true,"\uE76C");enter.HorizontalAlignment=HorizontalAlignment.Left;
-        var title=U.T(math?"数学":"计算机科学\n与人工智能",28,U.Ink,true);
-        var subtitle=U.Number(math?"MATHEMATICS":"COMPUTER SCIENCE  /  AI",11,math?U.Lilac:U.Mint);
+        var enter=U.Button(physics?"打开物理学模块":math?"打开数学模块":"打开学习模块",()=>OpenSubject(profile),true,"\uE76C");enter.HorizontalAlignment=HorizontalAlignment.Left;
+        var title=U.T(physics?"物理学":math?"数学":"计算机科学\n与人工智能",28,U.Ink,true);
+        var subtitle=U.Number(physics?"PHYSICS":math?"MATHEMATICS":"COMPUTER SCIENCE  /  AI",11,math?U.Lilac:U.Mint);
         var core=atlas.Topics.Where(t=>t.PaperId==null).ToList();
-        string summary=atlas.Areas.Length+" 个维度   ·   "+core.Select(t=>new{t.Area,t.Branch}).Distinct().Count()+" 个分支   ·   "+core.Count+" 个知识点";
+        int branches=core.Select(t=>new{t.Area,t.Branch}).Distinct().Count();
+        var summary=new System.Windows.Controls.Primitives.UniformGrid{Columns=3};
+        foreach(string value in new[]{atlas.Areas.Length+" 个维度",branches+" 个分支",core.Count+" 个知识点"}){
+            var label=U.T(value,12,U.Soft);label.HorizontalAlignment=HorizontalAlignment.Center;summary.Children.Add(label);
+        }
+        hero.Children.Add(new Border{Child=summary,VerticalAlignment=VerticalAlignment.Bottom,
+            Background=U.B("#CA0A1B32"),BorderBrush=U.B("#483C8499"),BorderThickness=new Thickness(0,1,0,0),Padding=new Thickness(0,12,0,12)});
         var titles=U.Col(title);titles.MinHeight=70;
-        if(math)titles.Children.Add(U.Margin(U.T("纯粹数学与应用数学",15,U.Ink),0,6,0,0));
-        var heroContent=U.Col(subtitle,U.Margin(titles,0,9,0,7),U.T(summary,12,U.Soft),U.Margin(enter,0,20,0,0));
+        if(math||physics)titles.Children.Add(U.Margin(U.T(physics?"理论、实验与计算":"纯粹数学与应用数学",14,U.Ink),0,6,0,0));
+        var heroContent=U.Col(subtitle,U.Margin(titles,0,10,0,7),U.Margin(enter,0,15,0,0));
         heroContent.VerticalAlignment=VerticalAlignment.Center;heroContent.HorizontalAlignment=HorizontalAlignment.Left;
-        heroContent.Margin=new Thickness(24,0,0,0);hero.Children.Add(heroContent);
+        heroContent.Margin=new Thickness(18,0,0,42);hero.Children.Add(heroContent);
         var stats=new System.Windows.Controls.Primitives.UniformGrid{Columns=3};string[] names={"已学习","正在学习","未学习"};string[] tones={U.Mint,U.Aqua,U.Gold};
         for(int i=0;i<3;i++){string name=names[i];int state=Array.IndexOf(Model.States,name);
             var b=U.Button(name,()=>OpenSubject(profile,name));b.HorizontalContentAlignment=HorizontalAlignment.Stretch;b.Background=U.B(U.Surface);b.BorderBrush=U.B(U.Edge);
             b.Content=U.Col(U.End(U.T(name,13,U.Soft),U.Icon("\uE72A",12,U.Muted)),U.Margin(U.Number(atlas.Data.Entries.Count(x=>x.State==state).ToString("00"),25,tones[i]),0,9,0,0));
-            b.Padding=new Thickness(12,11,12,11);stats.Children.Add(U.Margin(b,0,0,i==2?0:10,0));}
-        return U.Col(U.Card(hero,0,U.Field,math?"#494779":"#26617D",9),U.Margin(stats,0,10,0,0));
+            b.Padding=new Thickness(8,11,8,11);stats.Children.Add(U.Margin(b,0,0,i==2?0:10,0));}
+        return U.Col(U.Card(hero,0,U.Field,physics?"#2C686C":math?"#494779":"#26617D",9),U.Margin(stats,0,10,0,0));
     }
     void Export(string title,Func<Plot> create){
         try{string folder=chartDir;Directory.CreateDirectory(folder);

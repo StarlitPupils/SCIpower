@@ -31,8 +31,13 @@ public static class Frontier {
         {"math.LO","m_syntax"},{"math.RT","m_rep"},{"math.NT","m_prime"},{"math.CA","m_series"},
         {"math.DG","m_manifold"},{"math.PR","m_probmeasure"},{"math.CO","m_count"},{"math.NA","m_conditioning"}
     };
+    static readonly Dictionary<string,string> PhysicsAnchors=new Dictionary<string,string>{
+        {"physics.class-ph","p_lagrange"},{"physics.optics","p_interf"},{"cond-mat.stat-mech","p_partition"},
+        {"quant-ph","p_operator"},{"cond-mat.str-el","p_bloch"},{"hep-th","p_field"},
+        {"gr-qc","p_metric"},{"physics.comp-ph","p_simulation"}
+    };
     static Dictionary<string,string> Categories(CurriculumKind kind){
-        return kind==CurriculumKind.Mathematics?MathAnchors:Anchors;
+        return kind==CurriculumKind.Physics?PhysicsAnchors:kind==CurriculumKind.Mathematics?MathAnchors:Anchors;
     }
     static readonly Regex Number=new Regex(@"^\d{4}\.\d{4,5}$",RegexOptions.CultureInvariant);
     static readonly Regex ArxivGuid=new Regex(@"^oai:arXiv\.org:(\d{4}\.\d{4,5})(?:v(\d+))?$",RegexOptions.IgnoreCase|RegexOptions.CultureInvariant);
@@ -50,8 +55,9 @@ public static class Frontier {
             Topic basis;if(!core.Index.TryGetValue(anchor,out basis))continue;
             yield return new Topic{Id="arxiv-"+paper.Number,PaperId=paper.Number,Revision=paper.Version,Name=paper.Title,
                 Announced=paper.DateUtc.ToString("yyyy-MM-dd",CultureInfo.InvariantCulture),Area=basis.Area,Branch="前沿研读 · "+paper.Category,
-                Level=5,Stage="研究选读",Needs=new List<string>{basis.Id,core.Data.IsMath?"m_research":"research"},
-                Outcome=core.Data.IsMath?"写明主结论和适用条件，重建一个关键引理的证明或复算一个数值例子，核对边界情形并标注论文版本。":
+                Level=5,Stage="研究选读",Needs=new List<string>{basis.Id,core.Data.IsPhysics?"p_research":core.Data.IsMath?"m_research":"research"},
+                Outcome=core.Data.IsPhysics?"注明预印本版本、物理假设与可观测量。检查量纲和极限，复算一项预测或重建图表并分析误差来源。":
+                    core.Data.IsMath?"写明主结论和适用条件，重建一个关键引理的证明或复算一个数值例子，核对边界情形并标注论文版本。":
                     "对照原文记录研究问题、关键假设、证据和局限，核对一项推导或公开评测，并标明所读版本。"};
         }
     }

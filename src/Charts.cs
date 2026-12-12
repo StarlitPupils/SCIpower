@@ -67,10 +67,11 @@ internal static class Charts {
     public static Plot Recommendations(Model m,List<Direction> board,bool normalized){
         const int width=1140;
         double y=149;
-        var p=new Plot(width,y+board.Count*96+48);
-        p.Rect(0,0,width,y+board.Count*96+48,U.Bg);
+        var rhythm=m.Planner.Rhythm;
+        var p=new Plot(width,y+board.Count*96+76);
+        p.Rect(0,0,width,y+board.Count*96+76,U.Bg);
         var goal=m.Planner.FocusId;
-        p.Header("下一步推荐  ·  "+(normalized?"归一化百分比":"独立推荐度"),m.Data.Name,width);
+        p.Header("下一步推荐  ·  "+(normalized?"归一化百分比":"独立推荐度"),m.Data.Name+(rhythm.Personal?"   ·   自定权重":"   ·   默认权重"),width);
         p.Text(32,108,goal==null?"尚未指定目标":"当前目标  ·  "+U.Short(m.Index[goal].Name,46),15,U.Ink);
         p.Text(882,108,"基础",13,U.Soft);p.Text(997,108,goal==null?"当前":"目标加权",13,U.Soft);
         foreach(var d in board){
@@ -83,7 +84,9 @@ internal static class Charts {
             p.Rect(882,y+40,208,5,U.Edge,2);p.Rect(882,y+40,208*(normalized?d.AfterTenths/1000.0:d.PlanFit/100),5,color,2);
             y+=96;
         }
-        p.Text(32,y,normalized?"按本组候选归一化，每列合计 100.0%。":"各项独立计算，100% 为最高推荐。数值表示优先级，不代表成功概率。",13,U.Muted);
+        string settings=string.Join("    ",StudyRhythm.Labels.Select((label,i)=>label+" "+rhythm.Weights[i]+"%"));
+        p.Text(32,y,settings+"    ·    近期记录半衰期 "+rhythm.HalfLife+" 天",13,U.Aqua);
+        p.Text(32,y+26,normalized?"按本组候选归一化，每列合计 100.0%。":"各项独立计算，100% 为最高推荐。数值表示优先级，不代表成功概率。",13,U.Muted);
         return p;
     }
     public static Plot Assessment(Model m,string area=null){

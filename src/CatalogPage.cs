@@ -22,7 +22,7 @@ internal partial class MainWindow {
     void ResetCatalog(){catalogView=new CatalogFilter();}
     void InitializeFrontier(bool autoRefresh){
         foreach(var p in profiles.Where(item=>!item.M.Data.Custom)){
-            p.FeedPath=Path.Combine(dataDir,p.M.Data.IsMath?"mathematics-frontier.xml":"frontier.xml");
+            p.FeedPath=Path.Combine(dataDir,p.M.Data.IsPhysics?"physics-frontier.xml":p.M.Data.IsMath?"mathematics-frontier.xml":"frontier.xml");
             p.Bulletin=Frontier.Load(p.FeedPath);
             if(p.Bulletin.Items.Count>0)SetFrontierModel(p);
         }

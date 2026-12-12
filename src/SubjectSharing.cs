@@ -81,9 +81,16 @@ public sealed class SubjectSharing {
     readonly Dictionary<Topic,double> estimates=new Dictionary<Topic,double>();
     public SubjectSharing(IDictionary<string,Model> subjects,SharingSettings settings){
         foreach(var model in subjects.Values)model.ResetSharing();
-        Model cs,math;
-        if(subjects.TryGetValue("library.xml",out cs)&&subjects.TryGetValue("mathematics.xml",out math)
-            &&!cs.Data.Custom&&!cs.Data.IsMath&&math.Data.IsMath)BuiltIn(cs,math);
+        var curricula=new Dictionary<string,Model>();
+        foreach(var entry in subjects){
+            var model=entry.Value;
+            string key=model.Data.IsPhysics?"physics.xml":model.Data.IsMath?"mathematics.xml":"library.xml";
+            if(model.Data.Custom||entry.Key!=key)continue;
+            var extraIds=new HashSet<string>(model.Data.Extra.Select(t=>t.Id));
+            foreach(var t in model.Topics.Where(t=>t.PaperId==null&&!extraIds.Contains(t.Id)))curricula[t.Id]=model;
+        }
+        BuiltIn("bridges",curricula);
+        BuiltIn("physics-links",curricula);
         var disabled=new HashSet<string>(settings.Disabled);
         foreach(var row in Connections)row.Disabled=disabled.Contains(row.Rule);
         foreach(var link in settings.Links){
@@ -122,23 +129,28 @@ public sealed class SubjectSharing {
         return Connections.Any(c=>c.Source==a&&c.Destination==b&&c.Target==u&&c.Inputs.Contains(t)
             ||c.Source==b&&c.Destination==a&&c.Target==t&&c.Inputs.Contains(u));
     }
-    void BuiltIn(Model cs,Model math){
-        using(var reader=new StreamReader(Assembly.GetExecutingAssembly().GetManifestResourceStream("bridges"))){
+    void BuiltIn(string resource,Dictionary<string,Model> owners){
+        using(var reader=new StreamReader(Assembly.GetExecutingAssembly().GetManifestResourceStream(resource))){
             string line;
             while((line=reader.ReadLine())!=null){
                 if(line.Length==0||line[0]=='#')continue;
                 var fields=line.Split('|');
-                var target=cs.Index[fields[1]];
-                var parts=fields[2].Split(',').Select(id=>math.Index[id]).ToArray();
+                var ids=fields[2].Split(',');
+                // Only the bundled catalog supplies an ID. Skip a whole bundle
+                // if its subject is unavailable, never lower its denominator.
+                Model left,right;
+                if(!owners.TryGetValue(fields[1],out left)||!owners.TryGetValue(ids[0],out right))continue;
+                var target=left.Index[fields[1]];
+                var parts=ids.Select(id=>right.Index[id]).ToArray();
                 BuiltInPairs+=parts.Length;
                 switch(fields[0]){
                     case "=":
-                        Add(math,parts,cs,target,parts.Length==1?TransferKind.Equivalent:TransferKind.Bundle);
-                        foreach(var part in parts)Add(cs,new[]{target},math,part,parts.Length==1?TransferKind.Equivalent:TransferKind.Overview);
+                        Add(right,parts,left,target,parts.Length==1?TransferKind.Equivalent:TransferKind.Bundle);
+                        foreach(var part in parts)Add(left,new[]{target},right,part,parts.Length==1?TransferKind.Equivalent:TransferKind.Overview);
                         break;
-                    case "<":Add(math,parts,cs,target,TransferKind.Foundation);break;
+                    case "<":Add(right,parts,left,target,TransferKind.Foundation);break;
                     case ">":
-                        foreach(var part in parts)Add(cs,new[]{target},math,part,TransferKind.Foundation);
+                        foreach(var part in parts)Add(left,new[]{target},right,part,TransferKind.Foundation);
                         break;
                     default:throw new InvalidDataException("未知的跨学科关系。");
                 }

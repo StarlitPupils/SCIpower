@@ -1,19 +1,28 @@
 # SCIpower · Orbit Atlas
 
-[中文版](README.md) · [Download for Windows](https://github.com/StarlitPupils/SCIpower/releases/latest) · [v1.1.2 release notes](releases/v1.1.2.md)
+[中文版](README.md) · [Download for Windows](https://github.com/StarlitPupils/SCIpower/releases/latest) · [v1.2.0 release notes](releases/v1.2.0.md)
 
 Orbit Atlas is a Windows study planner with a Chinese interface. Track reading and practice, find missing prerequisites, and use skill charts to decide what to study next. **Cross-subject progress works offline. Your study records stay on your computer.**
 
-The two built-in subjects cover 648 offline topics. Each has completed, planned and active shelves, a roadmap, an assessment view and a topic catalog. You can also create subjects of your own.
+The three built-in subjects cover 1,032 offline topics in 176 branches. Each has completed, planned and active shelves, a roadmap, an assessment view and a topic catalog. You can also create subjects of your own.
 
 | Subject | Dimensions | Branches | Offline topics | Undergraduate | Master's | Doctoral | Postdoctoral |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
 | Computer Science and Artificial Intelligence | 8 | 55 | 306 | 126 | 125 | 39 | 16 |
 | Mathematics | 8 | 57 | 342 | 118 | 146 | 50 | 28 |
+| Physics | 8 | 64 | 384 | 132 | 131 | 93 | 28 |
+
+![The three built-in subjects with sample records](subjects.png)
+
+## Start with Physics
+
+Open 物理学 → 正在学习, add *Quantum Mechanics* and review the suggested topics. Keep only what you actually studied. Set 量子纠错与稳定子 as a goal to see which quantum channels and entanglement concepts you still need. Mathematics can then recommend relevant coding theory.
+
+The [384 physics tasks](https://github.com/StarlitPupils/SCIpower/blob/v1.2.0/src/physics.txt) cover mechanics and continua, electromagnetism and optics, thermodynamics and statistical physics, quantum and atomic physics, condensed matter and materials, field theory and particle and nuclear physics, gravity and astrophysics, and experimental and computational physics. Each dimension contains eight branches and 48 topics. Open 来源与评分口径 → 查看物理学分支索引 to jump to a branch.
 
 ## Cross-subject progress
 
-Suppose you have read 192 of 320 pages of a linear algebra book in Mathematics and linked it to six topics covering matrices, vector spaces, determinants, eigenvalues, inner products and spectral decomposition. Computing shows **60% progress** for Vector Spaces and Matrix Decomposition. All six topics must be complete to finish the combined topic. Supervised learning still requires other prerequisites, including statistics.
+Suppose you have read 192 of 320 pages of a linear algebra book in Mathematics and linked it to six topics covering matrices, vector spaces, determinants, eigenvalues, inner products and spectral decomposition. Computing shows **60% progress** for Vector Spaces and Matrix Decomposition. All six topics must be complete to finish the combined topic. Physics uses four of the six topics for its own linear algebra requirement. Supervised learning still requires other prerequisites, including statistics.
 
 ![Sample data showing 60% shared progress in linear algebra while supervised learning remains unstudied](cross-subject.png)
 
@@ -22,7 +31,7 @@ Suppose you have read 192 of 320 pages of a linear algebra book in Mathematics a
 3. Open 添加关联 to connect two subjects, including your own. By default the left topic supports the right one. Only choose 同一知识 for comparable learning tasks. The picker excludes research feed entries.
 4. Set 监督学习与泛化 as your computing goal. Mathematics can now suggest a foundation for that goal or an earlier prerequisite that you can start today. Open 目标依据 for source details. Assessments and exported skill charts count the topics whose scores actually use shared evidence.
 
-The [built-in table](https://github.com/StarlitPupils/SCIpower/blob/v1.1.2/src/bridges.txt) links 114 computing topics to 130 mathematics topics across 316 pairs. The interface groups them by recipient and direction. Only original records from a direct source can contribute. A third subject cannot relay the same credit back.
+There are **790 linked pairs**. [Computing and mathematics](https://github.com/StarlitPupils/SCIpower/blob/v1.2.0/src/bridges.txt) share 316 pairs. The [physics table](https://github.com/StarlitPupils/SCIpower/blob/v1.2.0/src/physics-links.txt) covers 194 physics topics, with 342 links to mathematics and 132 to computing. The interface groups them by recipient and direction. Only original records from a direct source can contribute. A third subject cannot relay the same credit back.
 
 | Relationship | How it affects learning |
 | --- | --- |
@@ -56,15 +65,17 @@ A node lights up once it and all of its required ancestors have been completed. 
 
 ## Curriculum stages and research updates
 
-Each dimension in both subjects covers all four stages. Every topic has a task to check understanding. Postdoctoral tasks emphasize independent replication and the limits of a result. Stage, difficulty and prerequisite assignments are study guidance developed for this app. They do not certify academic qualifications.
+Each dimension in all three subjects covers all four stages. Every topic has a task to check understanding. Postdoctoral tasks emphasize independent replication and the limits of a result. Stage, difficulty and prerequisite assignments are study guidance developed for this app. They do not certify academic qualifications.
 
 - Computing draws on [CS2023](https://csed.acm.org/), [CMU doctoral research areas](https://www.cs.cmu.edu/education/phd/) and [Stanford CS336](https://cs336.stanford.edu/).
 - Mathematics draws on [MSC2020](https://msc2020.org/), [MIT Course 18](https://math.mit.edu/academics/undergrad/major/course18/index.html) and [MIT mathematics doctoral qualifying exams](https://math.mit.edu/academics/grad/phd/timeline/quals.html).
+- Physics draws on the [MIT physics major](https://physics.mit.edu/academic-programs/undergrads/major/), [doctoral guidelines](https://physics.mit.edu/academic-programs/graduate-students/doctoral-guidelines/) and [AAPT laboratory curriculum recommendations](https://www.aapt.org/Resources/upload/LabGuidlinesDocument_EBendorsed_nov10.pdf).
 
-Orbit Atlas checks both arXiv caches at startup and every 15 minutes while running. Manually refresh the current subject in Knowledge Points → Research Reading. Each feed keeps up to six recent papers per [primary category](https://arxiv.org/category_taxonomy), deduplicates arXiv IDs and prefers newer versions.
+Orbit Atlas checks all three arXiv caches at startup and every 15 minutes while running. Manually refresh the current subject in Knowledge Points → Research Reading. Each feed keeps up to six recent papers per [primary category](https://arxiv.org/category_taxonomy), deduplicates arXiv IDs and prefers newer versions.
 
 - Computing covers algorithms, architecture, distributed computing, programming languages, databases, machine learning, logic and human-computer interaction.
 - Mathematics covers logic, representation theory, number theory, classical analysis and ODEs, differential geometry, probability, combinatorics and numerical analysis.
+- Physics covers classical physics, optics, statistical mechanics, quantum physics, strongly correlated electrons, high energy theory, general relativity and quantum cosmology, and computational physics.
 
 Updates follow [arXiv announcement batches](https://info.arxiv.org/help/rss.html). Each preprint becomes a research-reading topic in the map, route, recommendations and assessment, with a date, link, prerequisites and a verification task. L5 describes the task's difficulty. Check claims against the cited preprint and subsequent publications.
 
@@ -80,17 +91,28 @@ Changes to page, total, unit or shelf are timestamped. Each history entry preser
 
 **Normalized shares** retain the previous calculation. Each weight is `exp(fit / 16)` divided by the sum of weights in the group. Largest-remainder rounding gives exactly 100.0% for each column. Switching modes keeps the candidates, order and goal intact. Both views export to SVG. Neither measure estimates the probability of success.
 
-Computing has 599 required and 178 helpful links. Mathematics has 803 required and 335 helpful links. They use the same ranking algorithm. When sharing is on, the inputs include the progress and evidence described above. The full route follows a topological order over required edges. Helpful background contributes to the ranking without blocking a topic.
+### Subject weights and study pace
 
-| Baseline factor | Weight | Evidence |
-| --- | ---: | --- |
-| Prerequisite readiness | 26% | 70% over the full prerequisite chain and 30% from the weakest direct requirement |
-| Difficulty fit | 16% | Distance from the learner's current level, prioritizing evidence from the same branch |
-| Continuity | 14% | 70% progress, 20% recent progress logs or self-tests with a 30-day half-life, and 10% existing records |
-| Related learning | 14% | 70% familiarity with neighbors and 30% with topics in the same branch |
-| Path compactness | 12% | Shortest distance to prior learning and the number of outstanding prerequisite topics |
-| Helpful background | 8% | Coverage of supporting topics, with a neutral value when none are specified |
-| Downstream value | 10% | Credit for each unfinished successor discounted by its other gaps |
+Open 路线图 → 下一步推荐 → 学科权重. Enter seven integer percentages totaling 100%. Save or restore defaults separately in each subject. These preferences leave ability scores, book progress and prerequisite gates intact. Open 计算依据 for the active pace and factor contributions.
+
+| Default weights | CS and AI | Mathematics | Physics | Custom |
+| --- | ---: | ---: | ---: | ---: |
+| Prerequisite readiness | 22% | 34% | 27% | 26% |
+| Difficulty fit | 13% | 17% | 14% | 16% |
+| Continuity | 20% | 10% | 14% | 14% |
+| Related learning | 12% | 9% | 11% | 14% |
+| Path compactness | 10% | 17% | 10% | 12% |
+| Helpful background | 8% | 7% | 16% | 8% |
+| Downstream value | 15% | 6% | 8% | 10% |
+
+- **Computing** favors ongoing projects, recent coding practice and topics that unlock several directions. The baseline activity half-life is 14 days.
+- **Mathematics** puts more weight on proof dependencies and weaker prerequisites, with smaller difficulty steps and a 42-day half-life.
+- **Physics** connects derivation, computation and observation. For multiple supporting topics, it uses 65% of average familiarity and 35% of the weakest value. The baseline is 28 days.
+- **Custom subjects** start with general weights and a 30-day half-life.
+
+Each subject uses up to 13 distinct local days with progress or self-tests. After five days of activity, the baseline half-life is multiplied by `√(median gap / 3 days)`, bounded to 0.75–1.5 times the baseline and rounded to whole days. Existing records contribute 10% of continuity. Recent activity contributes 30%, 15%, 25% or 20% in table order, and current progress supplies the rest. These are heuristic settings without empirical calibration against learning outcomes.
+
+The three curricula contain 599, 803 and 690 required links and 178, 335 and 413 helpful links respectively. The weakest direct requirement contributes 25%, 45%, 35% or 30% to readiness in table order. The full chain supplies the rest. Difficulty fit considers nearby and same-area learning. With relevant experience, the suggested level rises by 0.60, 0.30, 0.45 or 0.50. Related learning combines neighbors (70%) and same-branch familiarity (30%). Compactness uses graph distance and the number of outstanding prerequisites.
 
 Shared ancestors count once, weighted by inverse shortest prerequisite distance. Completed paths get a completion factor of 1, while gaps use 0.6 times progress. Readiness credit is the completion factor times `0.55 + 0.45 × evidence`. Topics without requirements start fully ready. Familiarity combines 45% progress and 55% assessed evidence. Each unfinished direct successor contributes `1 / (1 + other missing requirements)`. For total u, downstream value is `u / (u + 3)`.
 
@@ -119,11 +141,11 @@ Click a branch axis to open its mind map or select its detail row to visit the f
 
 Books, notes, progress history, chosen goals, self-test history and assessment results are stored under `%LOCALAPPDATA%\SCIpower`. Each subsequent save retains the previous XML version as a `.bak` file. Charts are exported to the `星序图表` folder in Windows Pictures. To move records to another computer, exit the app and copy the entire study-data directory.
 
-Computing keeps its original `library.xml`. Mathematics creates `mathematics.xml` on first save. Each custom subject retains its `subject-*.xml` file. A pre-existing custom subject named 数学 appears as 数学（自定义） and stays separate. Return to 模板库 to switch subjects.
+Computing keeps its original `library.xml`. Mathematics and Physics create `mathematics.xml` and `physics.xml` on first save. Each subject stores its own weights. Custom subjects keep their `subject-*.xml` files. Existing custom subjects named 数学, 物理 or 物理学 carry the 自定义 suffix and retain their own records. Return to 模板库 to switch subjects.
 
 Sharing settings, disabled directions and manual links are stored in `cross-subject.xml` as needed. Sync runs between subjects on this computer. Editing or removing an original record recalculates its contributions. Pausing or unlinking keeps your books, page history, notes and practice logs intact.
 
-The two feeds use `frontier.xml` and `mathematics-frontier.xml` respectively. Offline sessions use the last successful result. A paper linked to a record, goal, custom topic, self-test or calibration is also preserved in the local study file. Feed requests use fixed public URLs and carry no learning records. The manual software update check requests public release metadata from this project's GitHub Releases API. To update, exit the existing application and replace the executable with the new release. The new version opens the same local records.
+The three feeds use `frontier.xml`, `mathematics-frontier.xml` and `physics-frontier.xml`. Offline sessions use the last successful result. A paper linked to a record, goal, custom topic, self-test or calibration is also preserved in the local study file. Feed requests use fixed public URLs and carry no learning records. The manual software update check requests public release metadata from this project's GitHub Releases API. To update, exit the existing application and replace the executable with the new release. The new version opens the same local records.
 
 ## Build and package
 

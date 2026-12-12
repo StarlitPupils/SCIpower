@@ -7,9 +7,9 @@ public class Direction {
     public Topic Target, FirstStep, Weakest;
     public int RequiredCount;
     public double WeakestCredit;
-    public static readonly int[] Weights={26,16,14,14,12,8,10};
+    public StudyRhythm Rhythm {get;internal set;}
     public double[] Factors {get{return new[]{Readiness,LevelFit,Momentum,Relatedness,Compactness,Support,Unlock};}}
-    public double RawFit {get{return Factors.Select((v,i)=>v*Weights[i]).Sum();}}
+    public double RawFit {get{return Factors.Select((v,i)=>v*Rhythm.Weights[i]).Sum();}}
     public string Percent(bool normalized,bool withGoal){
         if(normalized)return withGoal?After:Before;
         return (withGoal?PlanFit:BaseFit).ToString("0.0")+"%";
@@ -27,6 +27,8 @@ public class Direction {
 // A deterministic graph heuristic. Cross-subject links never bypass required prerequisites.
 public sealed class StudyPlanner {
     readonly Model model;
+    public readonly StudyRhythm Rhythm;
+    internal readonly DateTime Day=DateTime.Today;
     readonly Dictionary<string,double> progress, familiarity;
     readonly Dictionary<string,List<string>> neighbors;
     readonly Dictionary<string,int> distanceFromLearning;
@@ -37,7 +39,7 @@ public sealed class StudyPlanner {
     public IEnumerable<Direction> Scores { get { return scores.Values; } }
 
     public StudyPlanner(Model m) {
-        model=m;
+        model=m;Rhythm=new StudyRhythm(m.Data);
         progress=m.Topics.ToDictionary(t=>t.Id,m.Progress);
         familiarity=m.Topics.ToDictionary(t=>t.Id,t=>.45*progress[t.Id]+.55*m.EvidenceFor(t).Value);
         children=m.Topics.SelectMany(t=>t.Needs.Select(id=>new {id,t})).ToLookup(p=>p.id,p=>p.t);
@@ -89,7 +91,7 @@ public sealed class StudyPlanner {
             double weight=familiarity[other.Id]*(other.Area==target.Area?(other.Branch==target.Branch?3:1):.5);
             numerator+=weight*other.Level;denominator+=weight;
         }
-        return Math.Min(5,numerator/denominator+(denominator>1?.5:0));
+        return Math.Min(5,numerator/denominator+(denominator>1?Rhythm.Step:0));
     }
     static double Gated(double fit, Direction d){
         return d.Ready?fit:Math.Min(56,fit*(.48+.27*d.Readiness));
@@ -110,21 +112,21 @@ public sealed class StudyPlanner {
                 d.Weakest=topic;d.WeakestCredit=credit;
             }
         }
-        d.Readiness=.7*sum/total+.3*d.WeakestCredit;
+        d.Readiness=(1-Rhythm.Weakest)*sum/total+Rhythm.Weakest*d.WeakestCredit;
     }
     Direction Evaluate(Topic t,DateTime now){
         var chain=UnmetChain(t.Id);
         var missing=chain.Keys.Where(id=>id!=t.Id&&!model.Done(model.Index[id])).Select(id=>model.Index[id])
             .OrderBy(n=>model.Graph.Depth[n.Id]).ThenBy(n=>n.Level).ThenBy(n=>n.Name).ToList();
-        var d=new Direction{Target=t,Missing=missing};
+        var d=new Direction{Target=t,Missing=missing,Rhythm=Rhythm};
         Prerequisites(d);
         double diff=t.Level-TypicalLevel(t);
         d.LevelFit=Math.Exp(-Math.Abs(diff)*(diff>0?.66:.22));
-        DateTime last=model.For(t).SelectMany(e=>e.History).Select(h=>h.Utc).DefaultIfEmpty(DateTime.MinValue).Max();
-        var practice=model.PracticesFor(t).FirstOrDefault();
+        DateTime last=model.For(t).SelectMany(e=>e.History).Where(h=>h.State!=0&&(h.Page>0||h.State==2)&&h.Utc<=now).Select(h=>h.Utc).DefaultIfEmpty(DateTime.MinValue).Max();
+        var practice=model.PracticesFor(t).FirstOrDefault(p=>p.Utc<=now);
         if(practice!=null&&practice.Utc>last)last=practice.Utc;
-        double recency=last==DateTime.MinValue?0:Math.Pow(.5,Math.Max(0,(now-last.ToUniversalTime()).TotalDays)/30);
-        d.Momentum=.7*progress[t.Id]+.2*recency+.1*(model.For(t).Any()||practice!=null?1:0);
+        double recency=last==DateTime.MinValue?0:Math.Pow(.5,Math.Max(0,(now-last.ToUniversalTime()).TotalDays)/Rhythm.HalfLife);
+        d.Momentum=(.9-Rhythm.Recent)*progress[t.Id]+Rhythm.Recent*recency+.1*(model.For(t).Any()||practice!=null?1:0);
         var near=neighbors[t.Id].Distinct().ToList();
         double edges=near.Count==0?0:near.Average(id=>familiarity[id]);
         double branch=model.Topics.Where(n=>n.Branch==t.Branch&&n.Area==t.Area&&n.Id!=t.Id).Select(n=>familiarity[n.Id]).DefaultIfEmpty(0).Average();
@@ -133,6 +135,8 @@ public sealed class StudyPlanner {
         double proximity=distanceFromLearning.TryGetValue(t.Id,out distance)?1.0/(1+distance*.55):0;
         d.Compactness=.55*proximity+.45/(1+missing.Count);
         d.Support=t.Helpful.Count==0?.5:t.Helpful.Average(id=>familiarity[id]);
+        if(Rhythm.BalanceTools&&t.Helpful.Count>1)
+            d.Support=.65*d.Support+.35*t.Helpful.Min(id=>familiarity[id]);
         // Use a fixed saturation scale, never the maximum degree of another candidate.
         double unlock=children[t.Id].Where(n=>!model.Done(n)).Sum(n=>
             1.0/(1+n.Needs.Count(id=>id!=t.Id&&!model.Graph.Continuous.Contains(id))));
