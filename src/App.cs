@@ -17,12 +17,36 @@ internal static class Program {
         using(var stream=Assembly.GetExecutingAssembly().GetManifestResourceStream("theme"))
             app.Resources.MergedDictionaries.Add((ResourceDictionary)XamlReader.Load(stream));
     }
-    [STAThread] public static void Main(){
+    [STAThread] public static void Main(string[] args){
+        if(args.Length>0&&args[0]=="--uninstall"){
+            try{Desktop.Uninstall(args);}catch(Exception ex){MessageBox.Show(ex.GetBaseException().Message,"卸载OrbitAtlas");}
+            return;
+        }
         bool owner;
-        using(var mutex=new Mutex(true,@"Local\SCIpower.Orbit.Desktop",out owner)){
-            if(!owner){MessageBox.Show("星序已在运行，可以从任务栏返回学习工作台。","星序");return;}
-            try {var app=new Application();Theme(app);app.Run(new MainWindow(Repository.Folder));}
-            catch(Exception ex){MessageBox.Show("无法打开学习工作台。\n"+ex.GetBaseException().Message+"\n\n数据目录  "+Repository.Folder,"星序",MessageBoxButton.OK,MessageBoxImage.Error);}
+        using(var mutex=new Mutex(true,ReleaseInfo.DesktopMutex,out owner)){
+            if(!owner&&args.Length>=2&&args[0]=="--installed"){Environment.ExitCode=1;return;}
+            if(!owner){MessageBox.Show("OrbitAtlas 已在运行，可以从任务栏返回学习工作台。","OrbitAtlas");return;}
+            try {
+                var app=new Application();Theme(app);
+                var main=new MainWindow(Repository.Folder);
+                if(args.Length>=2&&args[0]=="--installed")main.Loaded+=(s,e)=>Started(args);
+                app.Run(main);
+            }
+            catch(Exception ex){
+                if(args.Length>=2&&args[0]=="--installed"){Environment.ExitCode=1;return;}
+                MessageBox.Show("无法打开学习工作台。\n"+ex.GetBaseException().Message+"\n\n数据目录  "+Repository.Folder,"OrbitAtlas",MessageBoxButton.OK,MessageBoxImage.Error);}
+        }
+    }
+    static async void Started(string[] args){
+        Guid id;
+        if(!Guid.TryParseExact(args[1],"N",out id))return;
+        try{using(var signal=EventWaitHandle.OpenExisting(Desktop.EventName(args[1])))signal.Set();}
+        catch(WaitHandleCannotBeOpenedException){return;}
+        if(args.Length!=3||!Guid.TryParseExact(args[2],"N",out id))return;
+        var package=Desktop.TempFile(args[2]);
+        for(int i=0;i<12&&File.Exists(package);i++){
+            await System.Threading.Tasks.Task.Delay(1000);
+            Desktop.TryDelete(package);
         }
     }
 }
@@ -54,7 +78,7 @@ internal partial class MainWindow:Window {
     internal MainWindow(string directory,bool autoRefresh){
         dataDir=directory;Directory.CreateDirectory(directory);
         string pictures=Environment.GetFolderPath(Environment.SpecialFolder.MyPictures);
-        chartDir=Path.Combine(string.IsNullOrWhiteSpace(pictures)?directory:pictures,"星序图表");
+        chartDir=Path.Combine(string.IsNullOrWhiteSpace(pictures)?directory:pictures,"OrbitAtlas图表");
         string primary=Path.Combine(directory,"library.xml"),math=Path.Combine(directory,"mathematics.xml"),physics=Path.Combine(directory,"physics.xml");
         foreach(string path in new[]{primary,math,physics}.Concat(Directory.GetFiles(directory,"subject-*.xml").OrderBy(p=>p))){
             try {
@@ -64,7 +88,7 @@ internal partial class MainWindow:Window {
             }
             catch(Exception ex){throw new InvalidDataException("读取 "+Path.GetFileName(path)+" 失败。可检查同目录的 .bak 备份。\n"+ex.Message,ex);}
         }
-        subject=profiles[0];InitializeFrontier(autoRefresh);InitializeSharing();Title="星序 · 科学学习工作台  "+ReleaseInfo.Tag;
+        subject=profiles[0];InitializeFrontier(autoRefresh);InitializeSharing();Title="OrbitAtlas · 科学学习工作台  "+ReleaseInfo.Tag;
         U.SetWindow(this,1240,820,770,525);
         shell=new Grid{Background=U.B(U.Bg)};sideWidth=new ColumnDefinition{Width=new GridLength(203)};
         shell.ColumnDefinitions.Add(sideWidth);shell.ColumnDefinitions.Add(new ColumnDefinition());
@@ -73,7 +97,8 @@ internal partial class MainWindow:Window {
         sky.Children.Add(Motion.Sky());
         var left=new DockPanel{Background=new LinearGradientBrush(U.B("#0B1B31").Color,U.B("#071020").Color,90)};
         var footer=U.Col(U.Line(),U.Margin(U.Flat("来源与评分口径",Sources),0,10,0,2),
-            U.Flat("打开本地数据目录",()=>OpenPath(dataDir)),U.Flat("GitHub 更新  ·  "+ReleaseInfo.Tag,Updates,U.Aqua));
+            U.Flat("打开本地数据目录",()=>OpenPath(dataDir)),U.Flat("设置",()=>Settings(false),U.Ink),
+            U.Flat("GitHub 更新  ·  "+ReleaseInfo.Tag,Updates,U.Aqua));
         DockPanel.SetDock(footer,Dock.Bottom);left.Children.Add(U.Margin(footer,15,8,15,17));
         side=new StackPanel();left.Children.Add(new ScrollViewer{Content=side,VerticalScrollBarVisibility=ScrollBarVisibility.Auto});
         shell.Children.Add(new Border{Child=left,BorderThickness=new Thickness(0,0,1,0),BorderBrush=U.B(U.Edge)});
@@ -142,8 +167,8 @@ internal partial class MainWindow:Window {
     }
     void Render(){
         currentMap=currentRoute=null;refreshFeedLabel=null;side.Children.Clear();body.Children.Clear();top.Children.Clear();
-        var brand=U.Row(Motion.Atom(42),U.Margin(U.Col(U.T("星序",23,U.Ink,true),U.Number("ORBIT ATLAS",10,U.Aqua)),11,0,0,0));
-        side.Children.Add(U.Margin(brand,19,25,8,27));var nav=U.Col();nav.Margin=new Thickness(12,0,12,0);side.Children.Add(nav);
+        var brand=U.Row(Motion.Atom(36),U.Margin(U.Col(U.Number("OrbitAtlas",18,U.Ink),U.T("科学学习工作台",10,U.Aqua)),7,0,0,0));
+        side.Children.Add(U.Margin(brand,sideWidth.Width.Value<180?8:19,25,4,27));var nav=U.Col();nav.Margin=new Thickness(12,0,12,0);side.Children.Add(nav);
         nav.Children.Add(U.Margin(U.T("工作空间",11,U.Muted,true),12,0,0,7));
         nav.Children.Add(Nav("模板库","\uE80A",()=>Navigate("模板库"),page=="模板库"));
         nav.Children.Add(Nav("跨学科同步","\uE895",()=>Navigate("跨学科同步"),page=="跨学科同步"));

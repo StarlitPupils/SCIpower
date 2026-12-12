@@ -106,6 +106,7 @@ internal static class Motion {
         var label=U.Number(text,17,color);label.HorizontalAlignment=HorizontalAlignment.Center;
         view.Children.Add(label);return view;
     }
+#if !SETUP
     public static FrameworkElement Scope(RadarView radar,bool polygon){
         if(!polygon)return radar;
         double r=(radar.Height-142)*.5,x=radar.Width*.5,y=radar.Height*.5;
@@ -118,5 +119,6 @@ internal static class Motion {
         Loop(dial,turn,RotateTransform.AngleProperty,new DoubleAnimation(0,360,TimeSpan.FromSeconds(105)));
         grid.Children.Add(plane);grid.Children.Add(radar);return grid;
     }
+#endif
 }
 }

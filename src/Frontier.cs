@@ -89,7 +89,7 @@ public static class Frontier {
         ServicePointManager.SecurityProtocol|=SecurityProtocolType.Tls12;
         using(var handler=new HttpClientHandler{AutomaticDecompression=DecompressionMethods.GZip|DecompressionMethods.Deflate})
         using(var client=new HttpClient(handler){Timeout=TimeSpan.FromSeconds(25),MaxResponseContentBufferSize=16000000}){
-            client.DefaultRequestHeaders.UserAgent.ParseAdd("SCIpower/"+ReleaseInfo.Current.ToString(3));
+            client.DefaultRequestHeaders.UserAgent.ParseAdd("OrbitAtlas/"+ReleaseInfo.Current.ToString(3));
             using(var response=await client.GetAsync(feed).ConfigureAwait(false)){
                 response.EnsureSuccessStatusCode();
                 using(var data=await response.Content.ReadAsStreamAsync().ConfigureAwait(false))return Parse(data,previous,DateTime.UtcNow,kind);

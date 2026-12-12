@@ -1,8 +1,8 @@
-# SCIpower · Orbit Atlas
+# OrbitAtlas
 
-[中文版](README.md) · [Download for Windows](https://github.com/StarlitPupils/SCIpower/releases/latest) · [v1.3.0 release notes](releases/v1.3.0.md)
+[中文版](README.md) · [Windows installer](https://github.com/StarlitPupils/OrbitAtlas/releases/download/v1.3.1/OrbitAtlas-v1.3.1-Setup.exe) · [Portable edition and checksums](https://github.com/StarlitPupils/OrbitAtlas/releases/latest) · [v1.3.1 release notes](releases/v1.3.1.md)
 
-Orbit Atlas is a Windows study planner with a Chinese interface. Track reading and practice, find missing prerequisites, and use skill charts to decide what to study next. **Cross-subject progress works offline. Your study records stay on your computer.**
+OrbitAtlas is a Windows study planner with a Chinese interface. Track reading and practice, find missing prerequisites, and use skill charts to decide what to study next. **Cross-subject progress works offline. Your study records stay on your computer.**
 
 The three built-in subjects cover 1,032 offline topics in 176 branches. Each has completed, planned and active shelves, a roadmap, an assessment view and a topic catalog. You can also create subjects of your own.
 
@@ -14,9 +14,24 @@ The three built-in subjects cover 1,032 offline topics in 176 branches. Each has
 
 ![The three built-in subjects with sample records](subjects.png)
 
+## Install, update and uninstall
+
+OrbitAtlas requires Windows 10 or 11 with .NET Framework 4.8 or later. The interface is in Simplified Chinese.
+
+1. Run [OrbitAtlas-v1.3.1-Setup.exe](https://github.com/StarlitPupils/OrbitAtlas/releases/download/v1.3.1/OrbitAtlas-v1.3.1-Setup.exe) and select 一键安装并启动. Use the default per-user folder `%LOCALAPPDATA%\Programs\OrbitAtlas`, type another writable path or select 浏览… to browse. The installer works offline.
+2. The desktop shortcut is optional. To create it later, open 设置 → 创建桌面快捷方式. The installer also creates a Start menu entry.
+3. Use 设置 → 检查新版本 for the latest stable GitHub release. Select 下载更新并重启 to download and restart. OrbitAtlas checks the source, size, SHA-256 digest and version before closing. The updated program starts from the same location. You may cancel the download.
+4. Select 一键卸载 in the installed app’s settings and confirm. Alternatively, close the application and use the same button in Setup, the 卸载 OrbitAtlas shortcut in the installation folder or Windows Installed apps. Study data and unrelated files remain on the computer.
+
+**Upgrading from v1.3.0 or earlier**　Close the previous version and run the new installer once. OrbitAtlas opens your existing local files. Subsequent versions support in-app updates.
+
+**Portable edition**　Extract the [Windows ZIP](https://github.com/StarlitPupils/OrbitAtlas/releases/download/v1.3.1/OrbitAtlas-v1.3.1-windows.zip) and run `OrbitAtlas.exe`. It can update in place in a writable folder. Its desktop shortcut points to that copy. To remove it, close the app and remove the portable files and their shortcut. Portable copies have no uninstall registration.
+
+The Windows binaries are unsigned. Compare the PowerShell output of `Get-FileHash .\OrbitAtlas-v1.3.1-Setup.exe -Algorithm SHA256` with [SHA256SUMS.txt](https://github.com/StarlitPupils/OrbitAtlas/releases/download/v1.3.1/SHA256SUMS.txt).
+
 ## Choose a textbook for your next topic
 
-All **1,032 built-in topics** have reading recommendations. The [offline catalog](https://github.com/StarlitPupils/SCIpower/blob/v1.3.0/src/textbooks.txt) contains 340 textbooks, monographs and specialist readings with 1,455 topic links. Computing has 156 titles, mathematics 148 and physics 133. The counts overlap because one book may serve several subjects.
+All **1,032 built-in topics** have reading recommendations. The [offline catalog](https://github.com/StarlitPupils/OrbitAtlas/blob/v1.3.1/src/textbooks.txt) contains 340 textbooks, monographs and specialist readings with 1,455 topic links. Computing has 156 titles, mathematics 148 and physics 133. The counts overlap because one book may serve several subjects.
 
 1. Open 知识点 (topics) or 路线图 → 下一步推荐 (next steps). Independent scores, normalized shares and personal goals show suggested reading. The recommendation explanation includes a book for the first missing prerequisite. SVG exports include the title and authors.
 2. Open 教材库 from any shelf. Search by title, author, university, course code or topic. Try `MIT 6.006`, `CMU` or `CLRS`. 教材详情 lists the authors, difficulty, source, covered topics and related topics in other subjects.
@@ -27,7 +42,7 @@ For example, *Introduction to Algorithms* covers eight computing topics. At 50% 
 
 ![Books and course references on a sample next-step board](textbooks.png)
 
-**Sources**　The selection draws from 20 universities in the [QS 2027 global top 100](https://www.topuniversities.com/student-info/choosing-university/worlds-top-100-universities). The [source index](https://github.com/StarlitPupils/SCIpower/blob/v1.3.0/src/book-sources.txt) links 67 entries to course materials, including [MIT 6.006](https://ocw.mit.edu/courses/6-006-introduction-to-algorithms-fall-2011/pages/readings/), [CMU 15-213](https://www.cs.cmu.edu/~213/textbook.html), [MIT 18.06](https://ocw.mit.edu/courses/18-06-linear-algebra-spring-2010/pages/syllabus/) and [MIT 8.04](https://ocw.mit.edu/courses/8-04-quantum-physics-i-spring-2016/pages/syllabus/). These include past syllabi and optional readings. A listing does not imply current adoption or endorsement. Other references link to author or publisher pages or a WorldCat search. Orbit Atlas maps themes to topics. Research-level recommendations provide background for independent verification.
+**Sources**　The selection draws from 20 universities in the [QS 2027 global top 100](https://www.topuniversities.com/student-info/choosing-university/worlds-top-100-universities). The [source index](https://github.com/StarlitPupils/OrbitAtlas/blob/v1.3.1/src/book-sources.txt) links 67 entries to course materials, including [MIT 6.006](https://ocw.mit.edu/courses/6-006-introduction-to-algorithms-fall-2011/pages/readings/), [CMU 15-213](https://www.cs.cmu.edu/~213/textbook.html), [MIT 18.06](https://ocw.mit.edu/courses/18-06-linear-algebra-spring-2010/pages/syllabus/) and [MIT 8.04](https://ocw.mit.edu/courses/8-04-quantum-physics-i-spring-2016/pages/syllabus/). These include past syllabi and optional readings. A listing does not imply current adoption or endorsement. Other references link to author or publisher pages or a WorldCat search. OrbitAtlas maps themes to topics. Research-level recommendations provide background for independent verification.
 
 The app includes bibliographic metadata. It does not distribute textbook files. New preprints and custom topics receive background suggestions from prerequisites, related branches or a research methods book. Reading a background text does not complete a preprint. Opening a source is optional. WorldCat searches use only public book titles and authors.
 
@@ -35,7 +50,7 @@ The app includes bibliographic metadata. It does not distribute textbook files. 
 
 Open 物理学 → 正在学习, add *Quantum Mechanics* and review the suggested topics. Keep only what you actually studied. Set 量子纠错与稳定子 as a goal to see which quantum channels and entanglement concepts you still need. Mathematics can then recommend relevant coding theory.
 
-The [384 physics tasks](https://github.com/StarlitPupils/SCIpower/blob/v1.3.0/src/physics.txt) cover mechanics and continua, electromagnetism and optics, thermodynamics and statistical physics, quantum and atomic physics, condensed matter and materials, field theory and particle and nuclear physics, gravity and astrophysics, and experimental and computational physics. Each dimension contains eight branches and 48 topics. Open 来源与评分口径 → 查看物理学分支索引 to jump to a branch.
+The [384 physics tasks](https://github.com/StarlitPupils/OrbitAtlas/blob/v1.3.1/src/physics.txt) cover mechanics and continua, electromagnetism and optics, thermodynamics and statistical physics, quantum and atomic physics, condensed matter and materials, field theory and particle and nuclear physics, gravity and astrophysics, and experimental and computational physics. Each dimension contains eight branches and 48 topics. Open 来源与评分口径 → 查看物理学分支索引 to jump to a branch.
 
 ## Cross-subject progress
 
@@ -48,7 +63,7 @@ Suppose you have read 192 of 320 pages of a linear algebra book in Mathematics a
 3. Open 添加关联 to connect two subjects, including your own. By default the left topic supports the right one. Only choose 同一知识 for comparable learning tasks. The picker excludes research feed entries.
 4. Set 监督学习与泛化 as your computing goal. Mathematics can now suggest a foundation for that goal or an earlier prerequisite that you can start today. Open 目标依据 for source details. Assessments and exported skill charts count the topics whose scores actually use shared evidence.
 
-There are **790 linked pairs**. [Computing and mathematics](https://github.com/StarlitPupils/SCIpower/blob/v1.3.0/src/bridges.txt) share 316 pairs. The [physics table](https://github.com/StarlitPupils/SCIpower/blob/v1.3.0/src/physics-links.txt) covers 194 physics topics, with 342 links to mathematics and 132 to computing. The interface groups them by recipient and direction. Only original records from a direct source can contribute. A third subject cannot relay the same credit back.
+There are **790 linked pairs**. [Computing and mathematics](https://github.com/StarlitPupils/OrbitAtlas/blob/v1.3.1/src/bridges.txt) share 316 pairs. The [physics table](https://github.com/StarlitPupils/OrbitAtlas/blob/v1.3.1/src/physics-links.txt) covers 194 physics topics, with 342 links to mathematics and 132 to computing. The interface groups them by recipient and direction. Only original records from a direct source can contribute. A third subject cannot relay the same credit back.
 
 | Relationship | How it affects learning |
 | --- | --- |
@@ -58,7 +73,7 @@ There are **790 linked pairs**. [Computing and mathematics](https://github.com/S
 
 ## Get started
 
-1. Download the Windows ZIP from Releases, extract it and open `SCIpower.exe`. The application requires Windows 10 or 11 with .NET Framework 4.8 or later.
+1. Open OrbitAtlas from the Start menu, its desktop shortcut or an extracted portable folder.
 2. Open a subject and add books, courses or projects to the completed, active or planned shelf. Review any title-based topic suggestions against the chapters you actually studied.
 3. Open Roadmap for the horizontal learning route. Columns advance from prerequisites to applications. Fields at the same depth can progress in parallel. Hover over a group to inspect its links or click it to see its topics and related fields. Switch to all topics or enable all connections for the full detail.
 4. Next-step recommendations show an independent rating for each of up to six directions. Switch to normalized shares or select a goal to compare baseline and goal-adjusted ratings within the same group.
@@ -88,7 +103,7 @@ Each dimension in all three subjects covers all four stages. Every topic has a t
 - Mathematics draws on [MSC2020](https://msc2020.org/), [MIT Course 18](https://math.mit.edu/academics/undergrad/major/course18/index.html) and [MIT mathematics doctoral qualifying exams](https://math.mit.edu/academics/grad/phd/timeline/quals.html).
 - Physics draws on the [MIT physics major](https://physics.mit.edu/academic-programs/undergrads/major/), [doctoral guidelines](https://physics.mit.edu/academic-programs/graduate-students/doctoral-guidelines/) and [AAPT laboratory curriculum recommendations](https://www.aapt.org/Resources/upload/LabGuidlinesDocument_EBendorsed_nov10.pdf).
 
-Orbit Atlas checks all three arXiv caches at startup and every 15 minutes while running. Manually refresh the current subject in Knowledge Points → Research Reading. Each feed keeps up to six recent papers per [primary category](https://arxiv.org/category_taxonomy), deduplicates arXiv IDs and prefers newer versions.
+OrbitAtlas checks all three arXiv caches at startup and every 15 minutes while running. Manually refresh the current subject in Knowledge Points → Research Reading. Each feed keeps up to six recent papers per [primary category](https://arxiv.org/category_taxonomy), deduplicates arXiv IDs and prefers newer versions.
 
 - Computing covers algorithms, architecture, distributed computing, programming languages, databases, machine learning, logic and human-computer interaction.
 - Mathematics covers logic, representation theory, number theory, classical analysis and ODEs, differential geometry, probability, combinatorics and numerical analysis.
@@ -156,13 +171,13 @@ Click a branch axis to open its mind map or select its detail row to visit the f
 
 ## Local storage and updates
 
-Books, notes, progress history, chosen goals, self-test history and assessment results are stored under `%LOCALAPPDATA%\SCIpower`. Each subsequent save retains the previous XML version as a `.bak` file. Charts are exported to the `星序图表` folder in Windows Pictures. To move records to another computer, exit the app and copy the entire study-data directory.
+For backward compatibility, books, notes, progress history, goals, self-tests and assessments remain under `%LOCALAPPDATA%\SCIpower`. Each subsequent save retains the previous XML version as a `.bak` file. Charts are exported to the `OrbitAtlas图表` folder in Windows Pictures. To move records to another computer, exit the app and copy the entire study-data directory.
 
 Computing keeps its original `library.xml`. Mathematics and Physics create `mathematics.xml` and `physics.xml` on first save. Each subject stores its own weights. Custom subjects keep their `subject-*.xml` files. Existing custom subjects named 数学, 物理 or 物理学 carry the 自定义 suffix and retain their own records. Return to 模板库 to switch subjects.
 
 Sharing settings, disabled directions and manual links are stored in `cross-subject.xml` as needed. Sync runs between subjects on this computer. Editing or removing an original record recalculates its contributions. Pausing or unlinking keeps your books, page history, notes and practice logs intact.
 
-The three feeds use `frontier.xml`, `mathematics-frontier.xml` and `physics-frontier.xml`. Offline sessions use the last successful result. A paper linked to a record, goal, custom topic, self-test or calibration is also preserved in the local study file. Feed requests use fixed public URLs and carry no learning records. The manual software update check requests public release metadata from this project's GitHub Releases API. To update, exit the existing application and replace the executable with the new release. The new version opens the same local records.
+The three feeds use `frontier.xml`, `mathematics-frontier.xml` and `physics-frontier.xml`. Offline sessions use the last successful result. A paper linked to a record, goal, custom topic, self-test or calibration is also preserved in the local study file. Feed requests use fixed public URLs and carry no learning records. The manual software update check requests public release metadata from this project's GitHub Releases API. The app downloads a package only when you request the update. Update requests do not include study records.
 
 ## Build and package
 
@@ -174,6 +189,6 @@ Run these commands in Windows PowerShell. The build uses the .NET Framework comp
 .\package.ps1
 ```
 
-Outputs are written to `dist`. Packaging reads the executable's version, requires the corresponding bilingual release notes and generates a ZIP with a SHA-256 checksum.
+Outputs are written to `dist`. Packaging reads the executable's version, requires the corresponding bilingual release notes and produces a standalone installer, a portable ZIP and SHA-256 checksums for both.
 
 The built-in curriculum uses a December 2026 baseline and supports local additions. [CC2020](https://www.acm.org/binaries/content/assets/education/curricula-recommendations/cc2020.pdf) · [CS2023](https://csed.acm.org/knowledge-areas/) · [AAAI research areas](https://aaai.org/conference/aaai/aaai-27/areas-and-topics/) · [Stanford CS336](https://cs336.stanford.edu/) · [Stanford CS329Z](https://cs329z.stanford.edu/)

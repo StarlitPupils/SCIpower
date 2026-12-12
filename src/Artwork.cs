@@ -56,6 +56,7 @@ internal sealed class StarField:FrameworkElement {
         }
     }
 }
+#if !SETUP
 // Subject emblems share an orbital grid and the animated scan path.
 internal sealed class AtlasArt : FrameworkElement {
     public bool Mathematics,Physics;
@@ -174,4 +175,5 @@ internal sealed class AtlasArt : FrameworkElement {
         dc.Pop();
     }
 }
+#endif
 }

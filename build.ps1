@@ -7,7 +7,7 @@ Push-Location $PSScriptRoot
 try {
     New-Item -ItemType Directory -Path 'dist' -Force | Out-Null
     $options = @('/nologo','/target:winexe','/optimize+','/platform:anycpu','/codepage:65001','/utf8output',
-        '/out:dist\SCIpower.exe','/win32icon:src\orbit.ico','/win32manifest:src\app.manifest',
+        '/out:dist\OrbitAtlas.exe','/win32icon:src\orbit.ico','/win32manifest:src\app.manifest',
         '/resource:src\theme.xaml,theme','/resource:src\curriculum.txt,curriculum','/resource:src\research.txt,research',
         '/resource:src\mathematics.txt,mathematics','/resource:src\bridges.txt,bridges',
         '/resource:src\textbooks.txt,textbooks','/resource:src\book-sources.txt,book-sources',
@@ -15,9 +15,16 @@ try {
     foreach ($dll in 'PresentationCore','PresentationFramework','WindowsBase') {
         $options += '/reference:' + (Join-Path $framework "WPF\$dll.dll")
     }
-    $options += '/reference:System.Xaml.dll','/reference:System.Xml.Linq.dll','/reference:System.Core.dll','/reference:System.Net.Http.dll','/reference:System.Web.Extensions.dll'
+    $options += '/reference:Microsoft.CSharp.dll','/reference:System.Xaml.dll','/reference:System.Xml.Linq.dll','/reference:System.Core.dll','/reference:System.Net.Http.dll','/reference:System.Web.Extensions.dll'
     $sources = Get-ChildItem -LiteralPath src -Filter '*.cs' | ForEach-Object FullName
     & (Join-Path $framework 'csc.exe') @options @sources
     if ($LASTEXITCODE -ne 0) { throw '编译失败' }
-    Get-Item -LiteralPath 'dist\SCIpower.exe' | Select-Object FullName,Length
+    $digest = (Get-FileHash -Algorithm SHA256 -LiteralPath 'dist\OrbitAtlas.exe').Hash.ToLowerInvariant()
+    Set-Content -Encoding Ascii -LiteralPath 'dist\program.sha256' -Value $digest
+    $installer = @($options | Where-Object { $_ -notmatch '^/out:|^/resource:.+\.txt,' })
+    $installer += '/reference:System.Windows.Forms.dll','/define:SETUP','/out:dist\OrbitAtlas-Setup.exe','/resource:dist\OrbitAtlas.exe,desktop','/resource:dist\program.sha256,checksum'
+    $shared = @('src\Version.cs','src\Desktop.cs','src\Ui.cs','src\Motion.cs','src\Artwork.cs','setup\Deployment.cs','setup\Setup.cs')
+    & (Join-Path $framework 'csc.exe') @installer @shared
+    if ($LASTEXITCODE -ne 0) { throw '安装程序编译失败' }
+    Get-Item -LiteralPath 'dist\OrbitAtlas.exe','dist\OrbitAtlas-Setup.exe' | Select-Object FullName,Length
 } finally { Pop-Location }

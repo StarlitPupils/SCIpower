@@ -107,6 +107,7 @@ public class Library {
     }
 }
 public class Repository {
+    // Preserve all pre-rename libraries without migration or duplicate copies.
     public static readonly string Folder = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),"SCIpower");
     public static readonly string PathName = Path.Combine(Folder,"library.xml");
     static readonly XmlSerializer Codec = new XmlSerializer(typeof(Library));

@@ -105,7 +105,7 @@ internal partial class MainWindow {
             d.Fields.Children.Add(U.Margin(U.T("仅通过已启用的跨学科关联同步，不会重复添加记录。",11,U.Muted),0,4,0,0));
         }
         if(scope.Count==0)d.Fields.Children.Add(U.T("请在添加记录时手动核对并选择本学科的知识点。",13,U.Gold));
-        d.Fields.Children.Add(U.Margin(U.T("覆盖范围由星序按知识主题整理，可能因版次而异。高校出处说明该课程曾列出此书，具体章节请对照目录。",12,U.Muted),0,12,0,0));
+        d.Fields.Children.Add(U.Margin(U.T("覆盖范围由 OrbitAtlas 按知识主题整理，可能因版次而异。高校出处说明该课程曾列出此书，具体章节请对照目录。",12,U.Muted),0,12,0,0));
         d.ShowDialog();
     }
 

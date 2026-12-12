@@ -15,7 +15,7 @@ internal class FormWindow:Window {
     public readonly Button Accept;
     public Func<bool> Submit;
     public FormWindow(Window owner,string title,string caption,double width=650,double height=590,string ok="保存"){
-        Owner=owner;Title=title+" · 星序";U.SetWindow(this,width,height,Math.Min(430,width),Math.Min(350,height));WindowStartupLocation=WindowStartupLocation.CenterOwner;ShowInTaskbar=false;
+        Owner=owner;Title=title+" · OrbitAtlas";U.SetWindow(this,width,height,Math.Min(430,width),Math.Min(350,height));WindowStartupLocation=WindowStartupLocation.CenterOwner;ShowInTaskbar=false;
         var layout=new DockPanel{Background=U.B(U.Bg)};var head=U.Col(U.T(title,22,U.Ink,true),U.Margin(U.T(caption,12,U.Soft),0,6,0,0));
         var header=U.Margin(head,23,16,23,12);DockPanel.SetDock(header,Dock.Top);layout.Children.Add(header);
         var cancel=U.Button("取消",()=>DialogResult=false);cancel.IsCancel=true;
@@ -255,7 +255,7 @@ internal partial class MainWindow {
                 link("MIT · 物理学博士培养与研究方向","https://physics.mit.edu/academic-programs/graduate-students/doctoral-guidelines/");
                 link("AAPT · 本科物理实验课程建议","https://www.aapt.org/Resources/upload/LabGuidlinesDocument_EBendorsed_nov10.pdf");
             }else if(profile.M.Data.IsMath){
-                d.Fields.Children.Add(U.Margin(U.T("参考 MSC2020 的学科分类、MIT 数学专业课程与博士资格考试范围，按八个维度组织证明、计算和建模任务。分支、先修关系和研修阶段由星序编排，不代表院校的学位要求。",13,U.Soft),0,6,0,10));
+                d.Fields.Children.Add(U.Margin(U.T("参考 MSC2020 的学科分类、MIT 数学专业课程与博士资格考试范围，按八个维度组织证明、计算和建模任务。分支、先修关系和研修阶段由 OrbitAtlas 编排，不代表院校的学位要求。",13,U.Soft),0,6,0,10));
                 link("MSC2020 · 数学主题分类","https://msc2020.org/");
                 link("MIT · 数学本科课程","https://math.mit.edu/academics/undergrad/major/course18/index.html");
                 link("MIT · 数学博士资格考试","https://math.mit.edu/academics/grad/phd/timeline/quals.html");

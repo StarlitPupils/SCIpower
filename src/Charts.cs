@@ -56,7 +56,7 @@ internal class Plot {
     public void Header(string name,string subject,double w){
         Rect(0,0,w,95,"#16282B");Rect(24,23,4,46,U.Mint,2);
         Text(42,14,name,25,U.Ink,"start",true);
-        Text(42,56,subject+"  ·  星序  ·  "+DateTime.Now.ToString("yyyy-MM-dd HH:mm"),13,U.Soft);
+        Text(42,56,subject+"  ·  OrbitAtlas  ·  "+DateTime.Now.ToString("yyyy-MM-dd HH:mm"),13,U.Soft);
     }
     public void Save(string path){
         using(var stream=new FileStream(path,FileMode.CreateNew,FileAccess.Write,FileShare.None))
