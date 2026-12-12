@@ -48,7 +48,11 @@ public class Entry {
     }
 }
 public class Measure {
-    public string Area, Test;
+    public const string Standard="GPT-6.3 Astra";
+    public string Area, Test, ReferenceModel;
+    // Through v1.1.0 every calibration used 6.2 and the XML had no model field.
+    public string Benchmark {get{return string.IsNullOrWhiteSpace(ReferenceModel)?"GPT-6.2 Astra":ReferenceModel;}}
+    public bool Current {get{return Benchmark==Standard;}}
     public double Own, Reference;
     public List<string> Topics=new List<string>();
 }
@@ -65,9 +69,18 @@ public class Library {
     public List<Entry> Entries = new List<Entry>();
     public List<Topic> Extra = new List<Topic>();
     public List<Measure> Measures = new List<Measure>();
+    public List<Practice> Practices = new List<Practice>();
+    public Measure CurrentMeasure(string area){return Measures.FirstOrDefault(m=>m.Area==area&&m.Current);}
+    public void SetCalibration(string area,Measure replacement){
+        Measures.RemoveAll(m=>m.Area==area&&m.Current);
+        if(replacement!=null){
+            replacement.ReferenceModel=Measure.Standard;replacement.Area=area;
+            Measures.Add(replacement);
+        }
+    }
     public Library Copy() {
         return new Library { Name=Name, Custom=Custom, Curriculum=Curriculum, FocusTopicId=FocusTopicId, Dimensions=new List<string>(Dimensions),
-            Entries=new List<Entry>(Entries), Extra=new List<Topic>(Extra), Measures=new List<Measure>(Measures) };
+            Entries=new List<Entry>(Entries), Extra=new List<Topic>(Extra), Measures=new List<Measure>(Measures), Practices=new List<Practice>(Practices) };
     }
 }
 public class Repository {
@@ -93,10 +106,10 @@ public class Repository {
 public sealed class AbilityAxis {
     public string Name;
     public double Score, Estimate;
-    public int Completed, Total, Calibrated;
+    public int Completed, Total, Calibrated, Practiced, Repeated, Gaps, Due;
     public Topic Next;
 }
-public class Model {
+public partial class Model {
     public static readonly string[] States={"未学习","正在学习","已学习"};
     public static readonly string[] Levels={"待评估","入门","基础","进阶","高级","研究级"};
     public static readonly string[] Evidence={"阅读记录","闭卷复述","独立解题","项目验证"};
@@ -113,6 +126,7 @@ public class Model {
     public Model(Library data):this(data,Enumerable.Empty<Topic>()) {}
     public Model(Library data,IEnumerable<Topic> papers) {
         Data=data;
+        practiceLog=data.Practices.Where(p=>p.Valid).ToLookup(p=>p.TopicId);
         if(!data.Custom)Topics.AddRange(ReadTopics(data.IsMath?"mathematics":"curriculum"));
         // Unscoped measurements in older files covered only the catalog available then.
         foreach(var measurement in data.Measures.Where(v=>v.Topics.Count==0))
@@ -153,6 +167,7 @@ public class Model {
     public void KeepReferencedPapers(Library next){
         var used=new HashSet<string>(next.Entries.SelectMany(e=>e.Topics).Concat(next.Measures.SelectMany(m=>m.Topics))
             .Concat(next.Extra.SelectMany(t=>t.Needs.Concat(t.Helpful))));
+        used.UnionWith(next.Practices.Select(p=>p.TopicId));
         used.Add(next.FocusTopicId);
         foreach(var t in Topics.Where(n=>n.PaperId!=null&&used.Contains(n.Id))){
             int i=next.Extra.FindIndex(x=>x.Id==t.Id);
@@ -165,6 +180,7 @@ public class Model {
     public bool Active(Topic t) {return !Done(t)&&For(t).Any(e=>e.State==1||(e.State==2&&e.Progress>0));}
     public List<Topic> Missing(Topic t) {return t.Needs.Select(id=>Index[id]).Where(n=>!Done(n)).ToList();}
     public static string Percent(double v) {return (Math.Floor(Math.Min(1,Math.Max(0,v))*1000+1e-9)/10).ToString("0.#")+"%";}
+    public static double Compress(double value){return 100*Math.Pow(Math.Max(0,Math.Min(1,value)),1.6);}
     public static string Points(double v) {return v>0&&v<.1?"< 0.1":v>99.9&&v<100?"99.9":v.ToString("0.0");}
     public string Status(Topic t) {return Done(t)?"已学习":Active(t)?"在学 "+Percent(Progress(t)):For(t).Any()?"已列计划":"待探索";}
     public List<Topic> Route() {
@@ -195,39 +211,35 @@ public class Model {
         if(route.Count!=left.Count)throw new InvalidDataException("知识点的先修关系存在循环。");
         return route;
     }
-    static readonly double[] Weights={0.28,0.43,0.62,0.78};
     public List<AbilityAxis> AbilityAxes(string area=null){
         if(area==null)return Areas.Select(a=>Axis(a,a,Topics.Where(t=>t.Area==a).ToList())).ToList();
         return Topics.Where(t=>t.Area==area).GroupBy(t=>t.Branch)
             .Select(g=>Axis(area,g.Key,g.ToList())).ToList();
     }
     AbilityAxis Axis(string area,string label,List<Topic> group){
-        var test=Data.Measures.FirstOrDefault(m=>m.Area==area);
-        int calibrated=test==null?0:group.Count(t=>test.Topics.Contains(t.Id));
+        var evidence=group.Select(EvidenceFor).ToList();
         double estimate=Estimate(group);
-        return new AbilityAxis{Name=label,Estimate=estimate,Score=calibrated==0?estimate:WeightedScore(group,test),
-            Completed=group.Count(Done),Total=group.Count,Calibrated=calibrated,
+        return new AbilityAxis{Name=label,Estimate=estimate,Score=WeightedScore(group,true),
+            Completed=group.Count(Done),Total=group.Count,Calibrated=evidence.Count(v=>v.Calibrated),
+            Practiced=evidence.Count(v=>v.Days>0),Repeated=evidence.Count(v=>v.Days>=2),
+            Gaps=group.Count(t=>Done(t)&&!Graph.Continuous.Contains(t.Id)),Due=evidence.Count(v=>v.Due),
             Next=group.FirstOrDefault(t=>!Done(t))??group.FirstOrDefault()};
     }
     public double Score(string area) {
-        var m=Data.Measures.FirstOrDefault(x=>x.Area==area);
-        return WeightedScore(Topics.Where(t=>t.Area==area),m);
+        return WeightedScore(Topics.Where(t=>t.Area==area),true);
     }
     public double Estimate(string area) { return Estimate(Topics.Where(t=>t.Area==area)); }
     public double Estimate(IEnumerable<Topic> topics) {
-        return WeightedScore(topics,null);
+        return WeightedScore(topics,false);
     }
-    double WeightedScore(IEnumerable<Topic> topics,Measure measurement) {
-        var group=topics.ToList();
-        if(group.Count==0)return 0;
-        var tested=measurement==null?new HashSet<string>():new HashSet<string>(measurement.Topics);
-        double sum=0;
-        foreach(var t in group) {
-            double evidence=tested.Contains(t.Id)?Math.Min(1,measurement.Own/measurement.Reference):
-                For(t).Select(e=>e.Progress*Weights[e.Evidence]*(e.State==1?0.65:1)).DefaultIfEmpty(0).Max();
-            sum+=t.Level*evidence;
+    double WeightedScore(IEnumerable<Topic> topics,bool calibrated) {
+        double total=0,sum=0;
+        foreach(var t in topics){
+            var e=EvidenceFor(t);
+            int weight=Math.Max(1,t.Level);
+            sum+=weight*(calibrated?e.Value:e.Estimate);total+=weight;
         }
-        return 100*Math.Pow(sum/group.Sum(t=>t.Level),1.6);
+        return total==0?0:Compress(sum/total);
     }
 }
 }

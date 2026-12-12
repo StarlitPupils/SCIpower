@@ -1,6 +1,6 @@
 # SCIpower · Orbit Atlas
 
-[中文版](README.md) · [Download for Windows](https://github.com/StarlitPupils/SCIpower/releases/latest) · [v1.1.0 release notes](releases/v1.1.0.md)
+[中文版](README.md) · [Download for Windows](https://github.com/StarlitPupils/SCIpower/releases/latest) · [v1.1.1 release notes](releases/v1.1.1.md)
 
 Orbit Atlas is a local-first Windows study planner with a Chinese interface. Both built-in subjects have six sections for completed, planned and active studies, a roadmap, assessment and a topic catalog. You can also create custom subjects.
 
@@ -14,9 +14,12 @@ Orbit Atlas is a local-first Windows study planner with a Chinese interface. Bot
 1. Download the Windows ZIP from Releases, extract it and open `SCIpower.exe`. The application requires Windows 10 or 11 with .NET Framework 4.8 or later.
 2. Open a subject and add books, courses or projects to the completed, active or planned shelf. Review any title-based topic suggestions against the chapters you actually studied.
 3. Open Roadmap for the horizontal learning route. Columns advance from prerequisites to applications. Fields at the same depth can progress in parallel. Hover over a group to inspect its links or click it to see its topics and related fields. Switch to all topics or enable all connections for the full detail.
-4. Open the next-step recommendations to compare six directions. You can choose a goal from the candidates or from any remaining topic. The panel compares the baseline and goal-adjusted shares within the same candidate set. With fewer than six topics left, it shows all of them.
+4. Next-step recommendations show an independent rating for each of up to six directions. Switch to normalized shares or select a goal to compare baseline and goal-adjusted ratings within the same group.
 5. In Mind Map, drill into areas, branches and topics. The map redistributes nodes across the available width and height when the window is resized or restored. The map toolbar has its own Back button for retracing searches and cross-branch visits. Fit to Window brings the whole current neighborhood into view.
 6. Knowledge Points, the sixth subject module, includes planned, active and completed topics. Filter by area and study stage, sort difficulty in either direction or sort by prerequisite depth. The filtered list can be exported.
+7. In Assessment → 知识点自测, select a topic, follow its task and record the result. You can review and correct previous attempts.
+
+The top-right 动效 switch controls starlight, electron and satellite orbits, gauges, radar ticks and route animation. The preference stays on this computer. Turning off Windows interface animations keeps the charts and completed routes visible without motion.
 
 ## Start with Mathematics
 
@@ -52,27 +55,38 @@ Changes to page, total, unit or shelf are timestamped. Each history entry preser
 
 ## How directions are ranked
 
+**Independent ratings** are the default. Each direction receives a score from 0 to 100%, with 100% indicating the highest priority. Changing only the number of displayed candidates leaves individual scores unchanged. A single remaining direction can have a rating of 63.2% and a normalized share of 100.0%.
+
+**Normalized shares** retain the previous calculation. Each weight is `exp(fit / 16)` divided by the sum of weights in the group. Largest-remainder rounding gives exactly 100.0% for each column. Switching modes keeps the candidates, order and goal intact. Both views export to SVG. Neither measure estimates the probability of success.
+
 Computing has 599 required and 178 helpful links. Mathematics has 803 required and 335 helpful links. Both use the same algorithm with separate learning histories. The full route follows a topological order over required edges. Helpful background contributes to the ranking without blocking a topic.
 
 | Baseline factor | Weight | Evidence |
 | --- | ---: | --- |
-| Prerequisite readiness | 26% | Continuous completion and progress of direct requirements |
+| Prerequisite readiness | 26% | 70% over the full prerequisite chain and 30% from the weakest direct requirement |
 | Difficulty fit | 16% | Distance from the learner's current level, prioritizing evidence from the same branch |
-| Continuity | 14% | Progress, existing plans and activity with a 30-day half-life |
-| Related learning | 14% | Coverage of graph neighbors and peers in the same branch |
+| Continuity | 14% | 70% progress, 20% recent progress logs or self-tests with a 30-day half-life, and 10% existing records |
+| Related learning | 14% | 70% familiarity with neighbors and 30% with topics in the same branch |
 | Path compactness | 12% | Shortest distance to prior learning and the number of outstanding prerequisite topics |
 | Helpful background | 8% | Coverage of supporting topics, with a neutral value when none are specified |
-| Downstream value | 10% | Log-scaled count of unfinished direct successors |
+| Downstream value | 10% | Credit for each unfinished successor discounted by its other gaps |
+
+Shared ancestors count once, weighted by inverse shortest prerequisite distance. Completed paths get a completion factor of 1, while gaps use 0.6 times progress. Readiness credit is the completion factor times `0.55 + 0.45 × evidence`. Topics without requirements start fully ready. Familiarity combines 45% progress and 55% assessed evidence. Each unfinished direct successor contributes `1 / (1 + other missing requirements)`. For total u, downstream value is `u / (u + 3)`.
 
 With a chosen goal, the baseline factors contribute 76% and graph affinity to the goal contributes 24%. A missing requirement multiplies the fit score by `0.48 + 0.27 × readiness` and caps it at 56. The panel identifies the missing prerequisites and a feasible starting topic.
 
-Candidate selection favors ready topics and diversity across areas and branches. The chosen goal and its actionable prerequisite are retained. Scores are converted to relative shares with `exp(fit / 16)` and rounded by largest remainder to a total of 100.0%. These percentages express priority within the displayed group. The heuristic weights have yet to be calibrated against learning outcomes.
+The board prioritizes actionable directions across fields and keeps the selected goal and its first reachable step. Open 目标依据 to browse missing prerequisites by layer and jump to the starting topic. Each card also shows its individual factor contributions on request.
 
 ## Assessment
 
-Each radar axis includes every topic in its dimension. Unstudied topics remain in the denominator. Reading, recall, independent exercises and projects contribute different evidence weights. Each topic counts its strongest record once. A difficulty-weighted average is compressed with an exponent of 1.6 and scaled to 0–100.
+**[GPT-6.3 Astra](https://deploymentsafety.openai.com/gpt-6-3-astra/agentic-safe-completions) is the reference for 100 points.** Scores are estimated locally. The app sends no questions to a model. For manual calibration, use identical questions, time limits, tools and grading rules. Only covered topics receive `min(1, learner score / GPT-6.3 Astra score)`. The reference score must be positive. GPT-6.2 Astra results from v1.1.0 and earlier remain visible in 查看旧版校准. You can reuse the topic selection and enter new scores. Until then, study records and self-tests determine the estimate.
 
-GPT-6.2 Astra is the reference for 100 points. The default is a record-based estimate. You can enter learner and model results from the same assessment and identify the topics actually tested for manual calibration.
+1. **Study evidence.** Each topic takes the strongest linked record. Multiply progress by 0.28 for reading, 0.43 for recall, 0.62 for exercises or 0.78 for project verification. Incomplete records receive a further factor of 0.65, including partially read books moved to the completed shelf.
+2. **Self-tests.** Log the task, number correct, total questions or rubric points, and how the work was checked. Group results by local date. Retain the full history and use the latest five practice days for scoring. Each day's adjusted accuracy divides weighted successes by total attempts. Closed-book recall, independent problems and transfer tasks carry factors of 0.55, 0.80 and 0.95. Average daily results using up to ten attempts per day and a weight of four for study evidence. With no tests, use study evidence directly. Self-tests leave pages, shelf status and path completion unchanged.
+3. **Review.** Below 70% on the latest practice day, review the next day. At least five attempts and 85% accuracy on each of the last two practice days extend the interval to 21 days. Otherwise it is seven days. Due reviews appear in Assessment and Next Steps.
+4. **Aggregation.** Unstudied topics without evidence contribute zero. Each branch and dimension uses all its topics, weighted by difficulty from 1 to 5. The score is `100 × weighted mean^1.6`. The overall score averages dimensions equally. The charts report distinct tested topics, topics tested across dates and completed topics with prerequisite gaps.
+
+The design draws on meta-analyses of [retrieval practice](https://pubmed.ncbi.nlm.nih.gov/25150680/) and [distributed practice](https://pubmed.ncbi.nlm.nih.gov/16719566/). Users check their own results. Weights, review intervals and score compression are heuristics that have yet to be calibrated against learning outcomes.
 
 Select an axis on the overview or a dimension button to open its branch radar chart. In Artificial Intelligence, for example, statistical learning, generative models and foundation model systems have separate axes. Each branch uses the same 0–100 scoring formula over its own topics. Calibration applies only to topics covered by the recorded assessment. The parent score is calculated over all topics in the dimension.
 
@@ -80,11 +94,11 @@ Click a branch axis to open its mind map or select its detail row to visit the f
 
 ## Local storage and updates
 
-Books, notes, progress history, chosen goals and assessment results are stored under `%LOCALAPPDATA%\SCIpower`. Each subsequent save retains the previous XML version as a `.bak` file. Charts are exported to the `星序图表` folder in Windows Pictures. To move records to another computer, exit the app and copy the entire study-data directory.
+Books, notes, progress history, chosen goals, self-test history and assessment results are stored under `%LOCALAPPDATA%\SCIpower`. Each subsequent save retains the previous XML version as a `.bak` file. Charts are exported to the `星序图表` folder in Windows Pictures. To move records to another computer, exit the app and copy the entire study-data directory.
 
 Computing keeps its original `library.xml`. Mathematics creates `mathematics.xml` on first save. Each custom subject retains its `subject-*.xml` file. A pre-existing custom subject named 数学 appears as 数学（自定义） and stays separate. Return to 模板库 to switch subjects.
 
-The two feeds use `frontier.xml` and `mathematics-frontier.xml` respectively. Offline sessions use the last successful result. A paper linked to a record, goal, custom topic or calibration is also preserved in the local study file. Feed requests use fixed public URLs and carry no learning records. The manual software update check requests public release metadata from this project's GitHub Releases API. To update, exit the existing application and replace the executable with the new release. The new version opens the same local records.
+The two feeds use `frontier.xml` and `mathematics-frontier.xml` respectively. Offline sessions use the last successful result. A paper linked to a record, goal, custom topic, self-test or calibration is also preserved in the local study file. Feed requests use fixed public URLs and carry no learning records. The manual software update check requests public release metadata from this project's GitHub Releases API. To update, exit the existing application and replace the executable with the new release. The new version opens the same local records.
 
 ## Build and package
 

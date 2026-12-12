@@ -44,7 +44,7 @@ internal partial class MainWindow:Window {
     string page="模板库";
     readonly string[] pages={"已学习","未学习","正在学习","路线图","能力评估","知识点"};
     readonly string[] symbols={"\uE8F1","\uE8B7","\uE768","\uE8D4","\uE9F9","\uE82D"};
-    Grid shell;StackPanel side,body;Grid top;ScrollViewer scroller;Border note;ColumnDefinition sideWidth;
+    Grid sky,shell;StackPanel side,body;Grid top;ScrollViewer scroller;Border note;ColumnDefinition sideWidth;
     DispatcherTimer toastTimer=new DispatcherTimer{Interval=TimeSpan.FromSeconds(7)};
     bool poolMode;
     string selectedTopic,selectedArea,librarySearch="",libraryCategory="全部分类",libraryOrder="难度从低到高",poolSearch="",poolArea="全部维度",treeSearch="";
@@ -67,14 +67,17 @@ internal partial class MainWindow:Window {
         U.SetWindow(this,1240,820,770,525);
         shell=new Grid{Background=U.B(U.Bg)};sideWidth=new ColumnDefinition{Width=new GridLength(203)};
         shell.ColumnDefinitions.Add(sideWidth);shell.ColumnDefinitions.Add(new ColumnDefinition());
-        var left=new DockPanel{Background=U.B(U.Side)};
+        Motion.Effects=ReadEffects();
+        sky=new Grid{IsHitTestVisible=false};Grid.SetColumn(sky,1);shell.Children.Add(sky);
+        sky.Children.Add(Motion.Sky());
+        var left=new DockPanel{Background=new LinearGradientBrush(U.B("#0B1B31").Color,U.B("#071020").Color,90)};
         var footer=U.Col(U.Line(),U.Margin(U.Flat("来源与评分口径",Sources),0,10,0,2),
             U.Flat("打开本地数据目录",()=>OpenPath(dataDir)),U.Flat("GitHub 更新  ·  "+ReleaseInfo.Tag,Updates,U.Aqua));
         DockPanel.SetDock(footer,Dock.Bottom);left.Children.Add(U.Margin(footer,15,8,15,17));
         side=new StackPanel();left.Children.Add(new ScrollViewer{Content=side,VerticalScrollBarVisibility=ScrollBarVisibility.Auto});
         shell.Children.Add(new Border{Child=left,BorderThickness=new Thickness(0,0,1,0),BorderBrush=U.B(U.Edge)});
         var main=new DockPanel();
-        top=new Grid{Height=55};var topBorder=new Border{Child=top,BorderBrush=U.B(U.Edge),BorderThickness=new Thickness(0,0,0,1),Padding=new Thickness(27,0,27,0)};
+        top=new Grid{Height=55};var topBorder=new Border{Child=top,Background=U.B("#DE081327"),BorderBrush=U.B(U.Edge),BorderThickness=new Thickness(0,0,0,1),Padding=new Thickness(27,0,27,0)};
         DockPanel.SetDock(topBorder,Dock.Top);main.Children.Add(topBorder);
         body=new StackPanel();scroller=new ScrollViewer{Content=body,VerticalScrollBarVisibility=ScrollBarVisibility.Auto,HorizontalScrollBarVisibility=ScrollBarVisibility.Disabled};
         main.Children.Add(scroller);Grid.SetColumn(main,1);shell.Children.Add(main);
@@ -82,6 +85,18 @@ internal partial class MainWindow:Window {
             Background=U.B("#244248"),BorderBrush=U.B("#709BA2"),BorderThickness=new Thickness(1),Padding=new Thickness(15,8,15,8),CornerRadius=new CornerRadius(7),Margin=new Thickness(16)};
         Grid.SetColumn(note,1);shell.Children.Add(note);toastTimer.Tick+=(s,e)=>{note.Visibility=Visibility.Collapsed;toastTimer.Stop();};
         Content=shell;SizeChanged+=(s,e)=>Resize();PreviewKeyDown+=BackKey;Resize();Render();
+    }
+    string DisplayPath {get{return Path.Combine(dataDir,"display.settings");}}
+    bool ReadEffects(){
+        try{return !File.Exists(DisplayPath)||File.ReadAllText(DisplayPath).Trim()!="reduced";}
+        catch(IOException){return true;}catch(UnauthorizedAccessException){return true;}
+    }
+    void ToggleEffects(){
+        Motion.Effects=!Motion.Effects;
+        sky.Children.Clear();sky.Children.Add(Motion.Sky());Render();
+        try{File.WriteAllText(DisplayPath,Motion.Effects?"animated":"reduced");}
+        catch(IOException){Toast("已切换本次动效，无法保存显示设置。");}
+        catch(UnauthorizedAccessException){Toast("已切换本次动效，无法保存显示设置。");}
     }
     void Resize(){double w=ActualWidth>0?ActualWidth:Width;sideWidth.Width=new GridLength(w<1000?155:203);
         double gap=w<1000?20:32;body.Margin=new Thickness(gap,24,gap,28);}
@@ -103,7 +118,7 @@ internal partial class MainWindow:Window {
         note.Visibility=Visibility.Collapsed;Render();scroller.ScrollToTop();
     }
     void OpenSubject(Profile p,string tab="正在学习",Topic focus=null){
-        Remember();subject=p;mapArea=mapBranch=selectedTopic=selectedArea=null;roadTab=2;mapZoom=1;mapFitAll=false;mapBack=null;routeArea=null;routeLayer=-1;routeOverview=true;routeAllLinks=false;routeSupport=true;ResetCatalog();
+        Remember();subject=p;mapArea=mapBranch=selectedTopic=selectedArea=null;roadTab=2;normalizedRecommendations=false;mapZoom=1;mapFitAll=false;mapBack=null;routeArea=null;routeLayer=-1;routeOverview=true;routeAllLinks=false;routeSupport=true;ResetCatalog();
         if(focus!=null){mapArea=focus.Area;mapBranch=focus.Branch;selectedTopic=focus.Id;roadTab=0;mapBack=backStack.Peek();}
         NavigateCore(tab);
     }
@@ -121,12 +136,12 @@ internal partial class MainWindow:Window {
         var icon=U.Margin(U.Icon(glyph,16,color),0,0,11,0);DockPanel.SetDock(icon,Dock.Left);wrap.Children.Add(icon);
         wrap.Children.Add(U.T(text=="计算机科学与人工智能"?"计算机科学\n与人工智能":text,13,color,active));
         var b=U.Button(text,go);b.Content=wrap;b.HorizontalContentAlignment=HorizontalAlignment.Stretch;
-        b.Background=active?U.B("#213A3E"):Brushes.Transparent;b.BorderBrush=active?U.B("#345358"):Brushes.Transparent;
+        b.Background=active?U.B("#10334B"):Brushes.Transparent;b.BorderBrush=active?U.B("#235B73"):Brushes.Transparent;
         b.Padding=new Thickness(12,10,12,10);return U.Margin(b,0,1,0,1);
     }
     void Render(){
         currentMap=currentRoute=null;refreshFeedLabel=null;side.Children.Clear();body.Children.Clear();top.Children.Clear();
-        var brand=U.Row(new OrbitMark(),U.Margin(U.Col(U.T("星序",23,U.Ink,true),U.Number("ORBIT ATLAS",10,U.Muted)),11,0,0,0));
+        var brand=U.Row(Motion.Atom(42),U.Margin(U.Col(U.T("星序",23,U.Ink,true),U.Number("ORBIT ATLAS",10,U.Aqua)),11,0,0,0));
         side.Children.Add(U.Margin(brand,19,25,8,27));var nav=U.Col();nav.Margin=new Thickness(12,0,12,0);side.Children.Add(nav);
         nav.Children.Add(U.Margin(U.T("工作空间",11,U.Muted,true),12,0,0,7));
         nav.Children.Add(Nav("模板库","\uE80A",()=>Navigate("模板库"),page=="模板库"));
@@ -140,7 +155,16 @@ internal partial class MainWindow:Window {
         }
         var crumbs=U.T(page=="模板库"?"个人工作空间    /    模板库":subject.DisplayName+"    /    "+page,12,U.Soft);
         var back=U.Flat("← 返回",GoBack,U.Aqua);back.IsEnabled=backStack.Count>0;back.ToolTip="返回上一视图（Alt + ←）";
-        top.Children.Add(U.End(U.Row(U.Margin(back,0,0,10,0),crumbs),U.Row(U.T("●",10,U.Mint),U.Margin(U.T("本地存储",11,U.Muted),7,0,0,0))));
+        var effects=U.Flat(Motion.Enabled?"动效开":"动效关",ToggleEffects,Motion.Enabled?U.Aqua:U.Muted);
+        var lamp=U.Card(new Border{Width=9,Height=9,CornerRadius=new CornerRadius(5),Background=U.B(Motion.Enabled?U.Mint:U.Muted),
+            HorizontalAlignment=Motion.Enabled?HorizontalAlignment.Right:HorizontalAlignment.Left},2,Motion.Enabled?"#174354":U.Field,Motion.Enabled?"#347381":U.Edge,8);
+        lamp.Width=26;lamp.VerticalAlignment=VerticalAlignment.Center;
+        effects.Content=U.Row(U.T("动效",11,U.Soft),U.Margin(lamp,7,0,0,0));
+        effects.IsEnabled=SystemParameters.ClientAreaAnimation;
+        effects.ToolTip=effects.IsEnabled?"切换星空、原子轨道与图表动效":"已跟随 Windows 关闭动画";
+        var indicators=U.Row(effects,U.Margin(U.T("│",11,U.Edge),6,0,12,0),U.T("●",9,U.Mint),U.Margin(U.T("本地存储",11,U.Soft),7,0,0,0));
+        top.Children.Add(U.End(U.Margin(crumbs,74,0,5,0),indicators));
+        back.HorizontalAlignment=HorizontalAlignment.Left;top.Children.Add(back);
         if(page=="模板库")Templates();
         else if(page=="路线图")Roadmap();
         else if(page=="能力评估")Assessment();
@@ -149,11 +173,15 @@ internal partial class MainWindow:Window {
         Motion.Arrive(body);
     }
     void Heading(string title,string intro,FrameworkElement action=null){
-        var titleBlock=U.Col(U.T(title,29,U.Ink,true),U.Margin(U.T(intro,13,U.Soft),0,6,0,0));
+        var accent=new Border{Width=3,Height=25,Background=U.B(U.Mint),CornerRadius=new CornerRadius(1.5)};
+        var titleBlock=U.Col(U.Row(U.Margin(accent,0,3,11,0),U.T(title,28,U.Ink,true)),U.Margin(U.T(intro,13,U.Soft),0,6,0,0));
         body.Children.Add(U.Margin(action==null?(FrameworkElement)titleBlock:U.End(titleBlock,U.Margin(action,12,0,0,0)),0,0,0,22));
     }
     void Templates(){
-        Heading("选择学科模板","每个学科独立保存书目、知识路线和能力记录。");
+        var libraryTitle=U.Col(U.T("选择学科模板",29,U.Ink,true),U.Margin(U.T("每个学科独立保存书目、知识路线和能力记录。",13,U.Soft),0,7,0,0));
+        var atom=Motion.Atom(85);
+        atom.Margin=new Thickness(0,-10,12,-8);
+        body.Children.Add(U.Margin(U.End(libraryTitle,atom),0,0,0,20));
         var cards=new System.Windows.Controls.Primitives.UniformGrid{Columns=2,Margin=new Thickness(-8,0,-8,0)};
         cards.SizeChanged+=(s,e)=>cards.Columns=e.NewSize.Width<850?1:2;
         foreach(var p in profiles.Where(item=>!item.M.Data.Custom))cards.Children.Add(U.Margin(SubjectCard(p),8,0,8,16));
@@ -164,18 +192,19 @@ internal partial class MainWindow:Window {
     }
     FrameworkElement SubjectCard(Profile profile){
         var atlas=profile.M;bool math=atlas.Data.IsMath;
-        var hero=new Grid{Height=266,ClipToBounds=true};
+        var hero=new Grid{Height=270,ClipToBounds=true};
         hero.SizeChanged+=(s,e)=>hero.Clip=new RectangleGeometry(new Rect(e.NewSize),8,8);
-        hero.Background=new LinearGradientBrush((Color)ColorConverter.ConvertFromString("#0D303C"),(Color)ColorConverter.ConvertFromString("#0E2D32"),0);
+        hero.Background=new LinearGradientBrush(U.B("#09182F").Color,U.B(math?"#1C2251":"#0D304C").Color,0);
+        hero.Children.Add(new StarField(true,math?388:1706));
         hero.Children.Add(new AtlasArt{IsHitTestVisible=false,Mathematics=math});
         Motion.Scan(hero);
         var shade=new System.Windows.Shapes.Rectangle{IsHitTestVisible=false};
         var fade=new LinearGradientBrush();fade.StartPoint=new Point(0,0);fade.EndPoint=new Point(1,0);
-        fade.GradientStops.Add(new GradientStop(U.B("#0B2934").Color,0));fade.GradientStops.Add(new GradientStop(Color.FromArgb(240,11,41,52),.34));fade.GradientStops.Add(new GradientStop(Color.FromArgb(0,11,41,52),.67));
+        fade.GradientStops.Add(new GradientStop(U.B("#0A1B32").Color,0));fade.GradientStops.Add(new GradientStop(Color.FromArgb(210,10,27,50),.34));fade.GradientStops.Add(new GradientStop(Color.FromArgb(0,10,27,50),.67));
         shade.Fill=fade;hero.Children.Add(shade);
         var enter=U.Button(math?"打开数学模块":"打开学习模块",()=>OpenSubject(profile),true,"\uE76C");enter.HorizontalAlignment=HorizontalAlignment.Left;
         var title=U.T(math?"数学":"计算机科学\n与人工智能",28,U.Ink,true);
-        var subtitle=U.Number(math?"MATHEMATICS":"COMPUTER SCIENCE  /  AI",11,U.Mint);
+        var subtitle=U.Number(math?"MATHEMATICS":"COMPUTER SCIENCE  /  AI",11,math?U.Lilac:U.Mint);
         var core=atlas.Topics.Where(t=>t.PaperId==null).ToList();
         string summary=atlas.Areas.Length+" 个维度   ·   "+core.Select(t=>new{t.Area,t.Branch}).Distinct().Count()+" 个分支   ·   "+core.Count+" 个知识点";
         var titles=U.Col(title);titles.MinHeight=70;
@@ -188,7 +217,7 @@ internal partial class MainWindow:Window {
             var b=U.Button(name,()=>OpenSubject(profile,name));b.HorizontalContentAlignment=HorizontalAlignment.Stretch;b.Background=U.B(U.Surface);b.BorderBrush=U.B(U.Edge);
             b.Content=U.Col(U.End(U.T(name,13,U.Soft),U.Icon("\uE72A",12,U.Muted)),U.Margin(U.Number(atlas.Data.Entries.Count(x=>x.State==state).ToString("00"),25,tones[i]),0,9,0,0));
             b.Padding=new Thickness(12,11,12,11);stats.Children.Add(U.Margin(b,0,0,i==2?0:10,0));}
-        return U.Col(U.Card(hero,0,"#0B2934","#37565B",9),U.Margin(stats,0,10,0,0));
+        return U.Col(U.Card(hero,0,U.Field,math?"#494779":"#26617D",9),U.Margin(stats,0,10,0,0));
     }
     void Export(string title,Func<Plot> create){
         try{string folder=chartDir;Directory.CreateDirectory(folder);

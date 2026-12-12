@@ -4,7 +4,17 @@ using System.Collections.Generic;
 
 namespace Orbit {
 public class Direction {
-    public Topic Target, FirstStep;
+    public Topic Target, FirstStep, Weakest;
+    public int RequiredCount;
+    public double WeakestCredit;
+    public static readonly int[] Weights={26,16,14,14,12,8,10};
+    public double[] Factors {get{return new[]{Readiness,LevelFit,Momentum,Relatedness,Compactness,Support,Unlock};}}
+    public double RawFit {get{return Factors.Select((v,i)=>v*Weights[i]).Sum();}}
+    public string Percent(bool normalized,bool withGoal){
+        if(normalized)return withGoal?After:Before;
+        return (withGoal?PlanFit:BaseFit).ToString("0.0")+"%";
+    }
+    internal Direction Snapshot(){return (Direction)MemberwiseClone();}
     public List<Topic> Missing;
     public double Readiness, LevelFit, Momentum, Relatedness, Compactness, Support, Unlock;
     public double BaseFit, PlanFit, Affinity;
@@ -17,7 +27,7 @@ public class Direction {
 // A deterministic graph heuristic. All scores use local evidence from one subject.
 public sealed class StudyPlanner {
     readonly Model model;
-    readonly Dictionary<string,double> progress;
+    readonly Dictionary<string,double> progress, familiarity;
     readonly Dictionary<string,List<string>> neighbors;
     readonly Dictionary<string,int> distanceFromLearning;
     readonly ILookup<string,Topic> children;
@@ -29,6 +39,7 @@ public sealed class StudyPlanner {
     public StudyPlanner(Model m) {
         model=m;
         progress=m.Topics.ToDictionary(t=>t.Id,m.Progress);
+        familiarity=m.Topics.ToDictionary(t=>t.Id,t=>.45*progress[t.Id]+.55*m.EvidenceFor(t).Value);
         children=m.Topics.SelectMany(t=>t.Needs.Select(id=>new {id,t})).ToLookup(p=>p.id,p=>p.t);
         neighbors=m.Topics.ToDictionary(t=>t.Id,t=>new List<string>());
         foreach(var t in m.Topics){
@@ -38,14 +49,13 @@ public sealed class StudyPlanner {
                 neighbors[id].Add(t.Id);
             }
         }
-        distanceFromLearning=Distances(progress.Where(p=>p.Value>0).Select(p=>p.Key),id=>neighbors[id]);
+        distanceFromLearning=Distances(familiarity.Where(p=>p.Value>0).Select(p=>p.Key),id=>neighbors[id]);
         Topic goal;
         FocusId=m.Data.FocusTopicId!=null&&m.Index.TryGetValue(m.Data.FocusTopicId,out goal)&&!m.Done(goal)?goal.Id:null;
         focusPath=FocusId==null?new Dictionary<string,int>():UnmetChain(FocusId);
         var dates=DateTime.UtcNow;
-        int maxChildren=Math.Max(1,m.Topics.Select(t=>children[t.Id].Count()).DefaultIfEmpty(0).Max());
         foreach(var t in m.Topics.Where(t=>!m.Done(t))){
-            var d=Evaluate(t,maxChildren,dates);
+            var d=Evaluate(t,dates);
             scores.Add(t.Id,d);
         }
         foreach(var d in scores.Values){
@@ -74,8 +84,9 @@ public sealed class StudyPlanner {
     }
     double TypicalLevel(Topic target){
         double numerator=1, denominator=1;
-        foreach(var other in model.Topics.Where(t=>t.Id!=target.Id && progress[t.Id]>0)){
-            double weight=progress[other.Id]*(other.Area==target.Area?(other.Branch==target.Branch?3:1):.18);
+        foreach(var other in model.Topics.Where(t=>t.Id!=target.Id&&familiarity[t.Id]>0&&
+            (t.Area==target.Area||neighbors[target.Id].Contains(t.Id)))){
+            double weight=familiarity[other.Id]*(other.Area==target.Area?(other.Branch==target.Branch?3:1):.5);
             numerator+=weight*other.Level;denominator+=weight;
         }
         return Math.Min(5,numerator/denominator+(denominator>1?.5:0));
@@ -83,26 +94,50 @@ public sealed class StudyPlanner {
     static double Gated(double fit, Direction d){
         return d.Ready?fit:Math.Min(56,fit*(.48+.27*d.Readiness));
     }
-    Direction Evaluate(Topic t,int maxChildren,DateTime now){
+    void Prerequisites(Direction d){
+        if(d.Target.Needs.Count==0){d.Readiness=1;return;}
+        // Breadth-first depth deduplicates shared ancestors in a diamond.
+        var depths=Distances(d.Target.Needs,id=>model.Index[id].Needs);
+        double total=0,sum=0;
+        d.RequiredCount=depths.Count;d.WeakestCredit=1;
+        foreach(var pair in depths){
+            var topic=model.Index[pair.Key];var e=model.EvidenceFor(topic);
+            double completion=model.Graph.Continuous.Contains(topic.Id)?1:.6*progress[topic.Id];
+            double credit=completion*(.55+.45*e.Value);
+            double weight=1.0/(1+pair.Value);
+            sum+=weight*credit;total+=weight;
+            if(pair.Value==0&&(d.Weakest==null||credit<d.WeakestCredit)){
+                d.Weakest=topic;d.WeakestCredit=credit;
+            }
+        }
+        d.Readiness=.7*sum/total+.3*d.WeakestCredit;
+    }
+    Direction Evaluate(Topic t,DateTime now){
         var chain=UnmetChain(t.Id);
-        var missing=chain.Keys.Where(id=>id!=t.Id&&!model.Done(model.Index[id])).Select(id=>model.Index[id]).OrderBy(n=>n.Level).ThenBy(n=>n.Name).ToList();
+        var missing=chain.Keys.Where(id=>id!=t.Id&&!model.Done(model.Index[id])).Select(id=>model.Index[id])
+            .OrderBy(n=>model.Graph.Depth[n.Id]).ThenBy(n=>n.Level).ThenBy(n=>n.Name).ToList();
         var d=new Direction{Target=t,Missing=missing};
-        d.Readiness=t.Needs.Count==0?1:t.Needs.Average(id=>model.Graph.Continuous.Contains(id)?1:.8*progress[id]);
+        Prerequisites(d);
         double diff=t.Level-TypicalLevel(t);
         d.LevelFit=Math.Exp(-Math.Abs(diff)*(diff>0?.66:.22));
         DateTime last=model.For(t).SelectMany(e=>e.History).Select(h=>h.Utc).DefaultIfEmpty(DateTime.MinValue).Max();
+        var practice=model.PracticesFor(t).FirstOrDefault();
+        if(practice!=null&&practice.Utc>last)last=practice.Utc;
         double recency=last==DateTime.MinValue?0:Math.Pow(.5,Math.Max(0,(now-last.ToUniversalTime()).TotalDays)/30);
-        d.Momentum=.7*progress[t.Id]+.2*recency+.1*(model.For(t).Any()?1:0);
+        d.Momentum=.7*progress[t.Id]+.2*recency+.1*(model.For(t).Any()||practice!=null?1:0);
         var near=neighbors[t.Id].Distinct().ToList();
-        double edges=near.Count==0?0:near.Average(id=>progress[id]);
-        double branch=model.Topics.Where(n=>n.Branch==t.Branch&&n.Area==t.Area&&n.Id!=t.Id).Select(n=>progress[n.Id]).DefaultIfEmpty(0).Average();
+        double edges=near.Count==0?0:near.Average(id=>familiarity[id]);
+        double branch=model.Topics.Where(n=>n.Branch==t.Branch&&n.Area==t.Area&&n.Id!=t.Id).Select(n=>familiarity[n.Id]).DefaultIfEmpty(0).Average();
         d.Relatedness=.7*edges+.3*branch;
         int distance;
         double proximity=distanceFromLearning.TryGetValue(t.Id,out distance)?1.0/(1+distance*.55):0;
         d.Compactness=.55*proximity+.45/(1+missing.Count);
-        d.Support=t.Helpful.Count==0?.5:t.Helpful.Average(id=>progress[id]);
-        d.Unlock=Math.Log(1+children[t.Id].Count(n=>!model.Done(n)))/Math.Log(1+maxChildren);
-        double raw=26*d.Readiness+16*d.LevelFit+14*d.Momentum+14*d.Relatedness+12*d.Compactness+8*d.Support+10*d.Unlock;
+        d.Support=t.Helpful.Count==0?.5:t.Helpful.Average(id=>familiarity[id]);
+        // Use a fixed saturation scale, never the maximum degree of another candidate.
+        double unlock=children[t.Id].Where(n=>!model.Done(n)).Sum(n=>
+            1.0/(1+n.Needs.Count(id=>id!=t.Id&&!model.Graph.Continuous.Contains(id))));
+        d.Unlock=unlock/(unlock+3);
+        double raw=d.RawFit;
         d.BaseFit=Gated(raw,d);
         d.PlanFit=d.BaseFit;
         if(FocusId!=null){
@@ -118,6 +153,7 @@ public sealed class StudyPlanner {
     public Direction Get(Topic t){Direction d;return scores.TryGetValue(t.Id,out d)?d:null;}
     public bool OnFocusPath(Topic t){return focusPath.ContainsKey(t.Id);}
     public List<Direction> Board(int limit=6){
+        if(limit<=0)return new List<Direction>();
         var pool=scores.Values.OrderByDescending(d=>d.Ready).ThenByDescending(d=>d.PlanFit)
             .ThenBy(d=>d.Target.Id,StringComparer.Ordinal).ToList();
         var result=new List<Direction>();
@@ -141,8 +177,10 @@ public sealed class StudyPlanner {
                 if(!result.Contains(d))result.Add(d);
             }
         }
+        // A later comparison with a different candidate count must not rewrite an earlier board.
+        result=result.Select(d=>d.Snapshot()).ToList();
         Normalize(result,false);Normalize(result,true);
-        return result.OrderByDescending(d=>d.AfterTenths).ThenBy(d=>d.Target.Id,StringComparer.Ordinal).ToList();
+        return result.OrderByDescending(d=>d.PlanFit).ThenBy(d=>d.Target.Id,StringComparer.Ordinal).ToList();
     }
     // Largest-remainder allocation keeps each displayed column at exactly 100.0%.
     static void Normalize(List<Direction> board,bool selected){

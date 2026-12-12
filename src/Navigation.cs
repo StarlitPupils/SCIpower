@@ -12,14 +12,14 @@ internal partial class MainWindow {
         int roadmap=roadTab, poolN=poolPage, level=levelFilter;
         double zoom=mapZoom,scroll=scroller.VerticalOffset;bool pool=poolMode,fitAll=mapFitAll;
         var mapReturn=mapBack;string routeA=routeArea;int layer=routeLayer;bool support=routeSupport,overview=routeOverview,all=routeAllLinks;
-        var catalog=catalogView.Copy();
+        var catalog=catalogView.Copy();bool normalized=normalizedRecommendations;
         var graphView=currentMap??currentRoute;
         double x=graphView==null?0:graphView.HorizontalOffset,y=graphView==null?0:graphView.VerticalOffset;
         backStack.Push(()=>{
             subject=previous;page=tab;selectedTopic=topic;selectedArea=axis;mapArea=area;mapBranch=branch;
             librarySearch=search;libraryCategory=category;libraryOrder=sort;poolSearch=poolQ;poolArea=poolA;treeSearch=mapQ;
             roadTab=roadmap;poolPage=poolN;levelFilter=level;mapZoom=zoom;mapFitAll=fitAll;poolMode=pool;
-            mapBack=mapReturn;routeArea=routeA;routeLayer=layer;routeSupport=support;routeOverview=overview;routeAllLinks=all;catalogView=catalog.Copy();
+            mapBack=mapReturn;routeArea=routeA;routeLayer=layer;routeSupport=support;routeOverview=overview;routeAllLinks=all;catalogView=catalog.Copy();normalizedRecommendations=normalized;
             Render();var viewport=currentMap??currentRoute;
             Dispatcher.BeginInvoke(DispatcherPriority.Loaded,new Action(()=>{
                 scroller.ScrollToVerticalOffset(scroll);

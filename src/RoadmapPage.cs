@@ -10,6 +10,7 @@ using System.Windows.Media;
 namespace Orbit {
 internal partial class MainWindow {
     int roadTab=2;
+    bool normalizedRecommendations;
     Action mapBack;
     ScrollViewer currentMap,currentRoute;
     string routeArea;
@@ -132,31 +133,71 @@ internal partial class MainWindow {
         if(M.Done(t))return;
         if(page!="路线图"||roadTab!=1)Remember();
         roadTab=1;page="路线图";
-        if(Commit(lib=>lib.FocusTopicId=t.Id,"下一步目标与推荐占比已保存到本机"))scroller.ScrollToTop();
+        if(Commit(lib=>lib.FocusTopicId=t.Id,"下一步目标已保存，推荐已重新计算"))scroller.ScrollToTop();
     }
     void ShowRecommendations(){
         var planner=M.Planner;var board=planner.Board();
+        ReviewReminder();
         if(board.Count==0){body.Children.Add(Empty("\uE73E","已完成当前知识目录","新增知识点后可以继续规划。"));return;}
-        var goal=planner.FocusId==null?null:M.Index[planner.FocusId];
-        var head=U.Col(U.T(goal==null?"选择下一步计划":"我的下一步  ·  "+goal.Name,18,U.Ink,true),
-            U.Margin(U.T(goal==null?"将某个方向设为目标，即可比较选择前后的推荐占比。":"下表在同一组候选中比较基础占比和目标加权后的占比。",12,U.Soft),0,4,0,0));
-        var buttons=U.Wrap(U.Flat("从全部知识点选择",ChooseAnyGoal,U.Aqua));
-        if(goal!=null)buttons.Children.Add(U.Flat("清除目标",()=>Commit(lib=>lib.FocusTopicId="","已恢复基础推荐"),U.Soft));
-        body.Children.Add(U.Margin(U.Card(U.End(head,buttons),15,"#10303C","#285666"),0,0,0,12));
-        var summary=U.T((board.Count<5?"当前仅余 "+board.Count+" 项待学内容":"本组 "+board.Count+" 个方向")+"   ·   推荐占比合计 100%",12,U.Soft);
-        body.Children.Add(U.Margin(U.End(summary,U.Flat("计算依据",()=>Explain(null),U.Aqua)),0,0,0,7));
+        bool normalized=normalizedRecommendations;
+        var goal=board.FirstOrDefault(d=>d.Target.Id==planner.FocusId);
+        var head=U.Col(U.T(goal==null?"下一步学什么":"我的目标  ·  "+goal.Target.Name,17,U.Ink,true));
+        if(goal==null)head.Children.Add(U.Margin(U.T("设定目标后，可比较每个方向的基础值和目标加权值。",12,U.Soft),0,5,0,0));
+        else{
+            var comparison=(normalized?"归一化百分比":"独立推荐度")+"    "+goal.Percent(normalized,false)+"  →  "+goal.Percent(normalized,true);
+            head.Children.Add(U.Margin(U.T(comparison,13,normalized?U.Lilac:U.Mint,true),0,5,0,0));
+            if(!goal.Ready)head.Children.Add(U.Margin(U.T("还缺 "+goal.Missing.Count+" 项先修，建议先学「"+goal.FirstStep.Name+"」。",12,U.Gold),0,4,0,0));
+        }
+        var buttons=U.Col(U.Button("从全部知识点选择",ChooseAnyGoal,false,"\uE8B3"));
+        if(goal!=null){
+            var explain=U.Flat("目标依据",()=>Explain(goal),U.Aqua);
+            var clear=U.Flat("清除目标",()=>Commit(lib=>lib.FocusTopicId="","已恢复基础推荐"),U.Soft);
+            buttons.Children.Add(U.Row(explain,clear));
+        }
+        body.Children.Add(U.Margin(U.Card(U.End(head,U.Margin(buttons,10,0,0,0)),15,"#102638","#24536B"),0,0,0,13));
+        Action<bool> changeMode=value=>{if(value!=normalizedRecommendations){normalizedRecommendations=value;Render();}};
+        var modes=U.Wrap(Switch("独立推荐度",!normalized,()=>changeMode(false)),Switch("归一化百分比",normalized,()=>changeMode(true)));
+        var commands=U.Wrap(U.Flat("计算依据",()=>Explain(null),U.Aqua),
+            U.Flat("导出推荐图",()=>Export("下一步推荐",()=>Charts.Recommendations(M,board,normalized)),U.Aqua));
+        body.Children.Add(U.End(modes,commands));
+        string hint=normalized?"同组方向的相对优先级，每列合计 100.0%。候选变化时，占比会随之变化。":
+            "每项单独按 0–100% 评分，100% 为最推荐。各项无需相加，数值不代表学习成功率。";
+        body.Children.Add(U.Margin(U.T(board.Count+" 个方向    ·    "+hint,12,U.Soft),0,6,0,12));
+        var tiles=new UniformGrid{Columns=2,Margin=new Thickness(-5,0,-5,0)};
+        tiles.SizeChanged+=(s,e)=>tiles.Columns=e.NewSize.Width<850?1:e.NewSize.Width<1400?2:3;
+        int rank=0;
         foreach(var d in board){
             var t=d.Target;bool selected=t.Id==planner.FocusId;
-            var label=U.Col(U.T(t.Name,16,U.Ink,true),U.Margin(U.T(t.Area+" / "+t.Branch+"    ·    "+Difficulty(t.Level),12,U.Soft),0,3,0,0));
-            var pct=U.Col(U.Number(d.After,23,U.Mint),U.T(goal==null?"推荐占比":"基础 "+d.Before,11,U.Muted));
-            var need=t.Needs.Count==0?"必要先修  ·  可直接开始":"必要先修  ·  "+U.Join(t.Needs.Select(id=>M.Index[id].Name+(M.Graph.Continuous.Contains(id)?" ✓":M.Done(M.Index[id])?"（前序有缺口）":"")));
-            var block=U.Col(U.End(label,pct),U.Margin(U.T(need,12,d.Ready?U.Soft:U.Gold),0,8,0,3));
-            if(!d.Ready&&d.FirstStep!=null)block.Children.Add(U.T("先学「"+d.FirstStep.Name+"」，这条路径还有 "+d.Missing.Count+" 项必要先修待完成。",12,U.Gold));
-            if(t.Helpful.Count>0)block.Children.Add(U.T("有助于学习  ·  "+U.Join(t.Helpful.Select(id=>M.Index[id].Name)),12,U.Muted));
+            string color=d.Ready?(normalized?U.Lilac:U.Mint):U.Gold;
+            var title=U.T(U.Short(t.Name,64),16,U.Ink,true);
+            if(t.Name.Length>64)title.ToolTip=t.Name;
+            var topLine=U.Wrap(U.Margin(U.Number((++rank).ToString("00"),13,color),0,2,10,0),
+                U.Pill(selected?"当前目标":d.Ready?"可以开始":"待补先修",color,normalized&&d.Ready?"#302E49":d.Ready?"#103742":"#392F26"),
+                U.Margin(U.T(Difficulty(t.Level),11,U.Muted),9,1,0,0));
+            var label=U.Col(topLine,U.Margin(title,0,7,0,3),U.T(t.Area+"  /  "+t.Branch,12,U.Soft));
+            double fraction=normalized?d.AfterTenths/1000.0:d.PlanFit/100;
+            var dial=Motion.Gauge(fraction,d.Percent(normalized,true),color);
+            var pct=U.Col(dial);
+            if(goal!=null){
+                var baseline=U.T("基础 "+d.Percent(normalized,false),11,U.Soft);
+                baseline.HorizontalAlignment=HorizontalAlignment.Center;pct.Children.Add(U.Margin(baseline,0,4,0,0));
+            }
+            string need=t.Needs.Count==0?"无先修要求，可直接学习。":"必要先修  ·  "+U.Join(t.Needs.Select(id=>M.Index[id].Name+
+                (M.Graph.Continuous.Contains(id)?" ✓":M.Done(M.Index[id])?"（前序有缺口）":"")));
+            var block=U.Col(U.End(label,U.Margin(pct,8,0,0,0)),U.Margin(U.Line(),0,10,0,9),
+                U.T(need,12,d.Ready?U.Soft:U.Gold));
+            if(!d.Ready&&d.FirstStep!=null)block.Children.Add(U.Margin(U.T("先学「"+d.FirstStep.Name+"」，尚缺 "+d.Missing.Count+" 项先修。",12,U.Gold,true),0,5,0,0));
+            else if(d.Weakest!=null&&d.WeakestCredit<.8)
+                block.Children.Add(U.Margin(U.T("建议巩固  ·  "+d.Weakest.Name,12,U.Gold),0,5,0,0));
+            if(t.Helpful.Count>0)block.Children.Add(U.Margin(U.T("辅助知识  ·  "+U.Join(t.Helpful.Select(id=>M.Index[id].Name)),12,U.Muted),0,5,0,0));
             var choose=U.Button(selected?"当前目标":"设为下一步",()=>ChooseGoal(t),!selected);choose.IsEnabled=!selected;
-            block.Children.Add(U.Margin(U.End(U.Flat("查看各因素与先修路径",()=>Explain(d),U.Aqua),choose),0,8,0,0));
-            body.Children.Add(U.Margin(U.Card(block,14,selected?"#10303C":U.Surface,selected?"#38808B":U.Edge),0,0,0,9));
+            var more=U.Flat("查看各因素与先修路径",()=>Explain(d),U.Aqua);
+            more.HorizontalAlignment=HorizontalAlignment.Left;more.Padding=new Thickness(0,5,7,5);
+            var links=U.Margin(U.End(more,choose),0,12,0,0);
+            var cell=new DockPanel();DockPanel.SetDock(links,Dock.Bottom);cell.Children.Add(links);cell.Children.Add(block);
+            tiles.Children.Add(U.Margin(U.Card(cell,15,selected?"#102D3D":U.Surface,selected?"#40ABBF":U.Edge),5,0,5,10));
         }
+        body.Children.Add(tiles);
     }
     void ChooseAnyGoal(){
         var d=new FormWindow(this,"选择下一步计划","可选择任一待学知识点。选择高级目标后，将优先推荐其尚缺的先修。",620,580,"采用目标");
@@ -173,18 +214,44 @@ internal partial class MainWindow {
         if(d.ShowDialog()==true&&picked!=null)ChooseGoal(picked);
     }
     void Explain(Direction item){
-        var d=new FormWindow(this,"推荐依据",item==null?"知识关系与推荐份额":item.Target.Name,680,620,"关闭");
-        d.Fields.Children.Add(U.T("本组推荐占比按 exp(匹配分 ÷ 16) 归一化，并保留一位小数。它表示候选间的相对优先级，学习成功率需要另行测量。",13,U.Soft));
-        string[] labels={"必要先修就绪度","个人难度适配","学习进度与近期活动","已学内容关联度","路径紧凑度","辅助知识覆盖","后续解锁价值"};
-        int[] weights={26,16,14,14,12,8,10};
-        string[] info={"直接必要先修的完成和部分进度","当前难度与已学水平的距离，同分支学习权重更高","当前进度、最近一次进度更新时间与既有计划","图中相邻知识点和同分支知识点的已学比例","到已有学习记录的最短图距离，以及缺失先修链的长度","已覆盖的辅助知识比例，无指定辅助项时取中性值","尚未完成的直接后续数量，按对数缩放"};
-        double[] values=item==null?null:new[]{item.Readiness,item.LevelFit,item.Momentum,item.Relatedness,item.Compactness,item.Support,item.Unlock};
-        for(int i=0;i<labels.Length;i++)d.Fields.Children.Add(U.Margin(U.Col(U.T(labels[i]+"   ·   权重 "+weights[i]+"%"+(values==null?"":"   ·   当前 "+Model.Percent(values[i])),13,U.Ink,true),U.T(info[i],12,U.Muted)),0,9,0,0));
-        d.Fields.Children.Add(U.Margin(U.T("未满足必要先修时，匹配分折减并封顶 56。选择目标后，基础因素占 76%，目标及其先修链的关联度占 24%，先修折减仍然生效。完整路线始终遵循必要先修顺序。",13,U.Soft),0,14,0,8));
-        if(item!=null){d.Fields.Children.Add(U.T("基础匹配 "+item.BaseFit.ToString("0.0")+" / 100    ·    当前匹配 "+item.PlanFit.ToString("0.0")+" / 100",14,U.Aqua,true));
-            d.Fields.Children.Add(U.Margin(U.T(item.Missing.Count==0?"当前必要先修已就绪。":"全部待补必要先修  ·  "+U.Join(item.Missing.Select(t=>t.Name)),13,U.Soft),0,10,0,0));}
+        var d=new FormWindow(this,"推荐依据",item==null?"独立推荐度与归一化百分比":item.Target.Name,700,725,"关闭");
+        d.Fields.Children.Add(U.T("独立推荐度直接显示每项的匹配分，100% 为最高推荐。归一化百分比按 exp(匹配分 ÷ 16) 计算候选权重，再除以本组总权重。用最大余数法保留一位小数，各列合计 100.0%。",13,U.Soft));
+        string[] labels={"先修就绪度","难度适配","学习延续性","已学关联度","路径紧凑度","辅助知识","后续解锁"};
+        string[] info={"整条先修链去重后按距离加权，占 70%。最弱的直接先修占 30%。完成度同时参考学习证据。",
+            "依据同维度和相邻知识的难度与掌握证据估计，优先参考同分支。难度过高时折减更多。",
+            "当前进度占 70%，近期进度或自测占 20%（30 天半衰期），已有记录占 10%。",
+            "相邻知识占 70%，同分支占 30%。熟悉度综合进度 45% 与评估证据 55%。",
+            "距已接触知识的最短距离和去重后的待补先修数量。","按辅助知识的熟悉度计算，无辅助项取 50%。",
+            "每个未学后续按其余缺口数加 1 的倒数计权，合计 u，折算为 u / (u + 3)。"};
+        var values=item==null?null:item.Factors;
+        for(int i=0;i<labels.Length;i++){
+            int w=Direction.Weights[i];
+            var line=U.End(U.T(labels[i]+"   ·   权重 "+w+"%",13,U.Ink,true),
+                U.T(values==null?"":Model.Percent(values[i])+"     +"+(w*values[i]).ToString("0.00")+" 分",12,U.Mint,true));
+            var part=U.Col(line);
+            if(values!=null)part.Children.Add(U.Margin(U.Bar(values[i],U.Mint,3),0,6,0,4));
+            part.Children.Add(U.T(info[i],12,U.Muted));d.Fields.Children.Add(U.Margin(part,0,11,0,0));
+        }
+        d.Fields.Children.Add(U.Margin(U.T("目标加权后，基础因素占 76%，目标关联度占 24%。缺少必要先修时，乘以 0.48 + 0.27 × 就绪度，最高 56%。这些权重是经验设定，用于学习排序，未做成功率校准。",12,U.Soft),0,15,0,8));
+        if(item!=null){
+            var text="加权合计 "+item.RawFit.ToString("0.0")+" 分"+(M.Planner.FocusId==null?"":"    ·    目标关联 "+Model.Percent(item.Affinity))+
+                (item.Ready?"":"    ·    先修系数 "+(.48+.27*item.Readiness).ToString("0.000"));
+            d.Fields.Children.Add(U.T(text,12,U.Muted));
+            d.Fields.Children.Add(U.Margin(U.T("独立推荐度  "+item.Percent(false,true)+"    ·    归一化百分比  "+item.After,14,U.Aqua,true),0,5,0,6));
+            d.Fields.Children.Add(U.T("先修链共 "+item.RequiredCount+" 项"+(item.Ready?"，已就绪。":"，待补 "+item.Missing.Count+" 项。同层可并行。"),13,U.Soft));
+            if(!item.Ready){
+                var start=U.Flat("从「"+item.FirstStep.Name+"」开始  →",()=>{d.DialogResult=true;FocusTopic(item.FirstStep);},U.Aqua);
+                start.HorizontalAlignment=HorizontalAlignment.Left;d.Fields.Children.Add(start);
+                foreach(var layer in item.Missing.GroupBy(t=>M.Graph.Depth[t.Id]))
+                    d.Fields.Children.Add(U.Margin(U.T((layer.Key==0?"起点":"第 "+layer.Key+" 层")+"    "+U.Join(layer.Select(t=>t.Name)),12,U.Soft),0,4,0,3));
+            }
+            if(item.Weakest!=null){
+                var w=item.Weakest;
+                d.Fields.Children.Add(U.Margin(U.End(U.T("最弱直接先修  ·  "+w.Name+"    "+Model.Percent(item.WeakestCredit),12,U.Gold),
+                    U.Flat("自测此项",()=>{d.DialogResult=true;LogPractice(w);},U.Aqua)),0,5,0,0));
+            }
+        }
         d.ShowDialog();
     }
 }
-
 }

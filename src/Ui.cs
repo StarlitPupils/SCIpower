@@ -12,7 +12,8 @@ using System.Windows.Automation;
 
 namespace Orbit {
 internal static class U {
-    public const string Bg="#09141B", Side="#0C1921", Surface="#11252E", Field="#0C1B24", Edge="#29424F", Ink="#E7F5F8", Soft="#BBCCD6", Muted="#92ABB9", Mint="#53E3ED", Aqua="#8EEAF4", Gold="#F0C486";
+    public const string Bg="#060E1D", Side="#091426", Surface="#0E2035", Field="#0A182B", Edge="#223F59", Ink="#EBF6FF",
+        Soft="#BDCEE2", Muted="#91A9C3", Mint="#50E7F1", Aqua="#86EAFB", Gold="#F3C383", Lilac="#B6AEFF";
     public static readonly string[] Colors={Mint,"#87D5E2","#90C9EB","#B1B9EE","#E9B8D3","#92DEEA","#E9CDA3","#8ED9E5"};
     static readonly Dictionary<string,SolidColorBrush> brushes=new Dictionary<string,SolidColorBrush>();
     public static SolidColorBrush B(string color) {
@@ -61,7 +62,7 @@ internal static class U {
     public static Button Flat(string title,Action click,string color=Soft) {
         var b=Button(title,click);b.Content=T(title,12,color);b.Background=Brushes.Transparent;b.BorderBrush=Brushes.Transparent;b.Padding=new Thickness(7,5,7,5);return b;
     }
-    public static Border Pill(string text,string color=Mint,string bg="#23393D"){
+    public static Border Pill(string text,string color=Mint,string bg="#15344A"){
         var b=Card(T(text,11,color),0,bg,bg,4);b.Padding=new Thickness(7,3,7,3);b.HorizontalAlignment=HorizontalAlignment.Left;b.VerticalAlignment=VerticalAlignment.Center;return b;
     }
     public static Border Bar(double ratio,string color=Mint,double height=5) {
@@ -69,7 +70,7 @@ internal static class U {
         var g=new Grid();g.ColumnDefinitions.Add(new ColumnDefinition{Width=new GridLength(ratio,GridUnitType.Star)});
         g.ColumnDefinitions.Add(new ColumnDefinition{Width=new GridLength(1-ratio,GridUnitType.Star)});
         g.Children.Add(new Border{CornerRadius=new CornerRadius(2),Background=B(color)});
-        return new Border{Height=height,Background=B("#29424F"),CornerRadius=new CornerRadius(2),Child=g};
+        return new Border{Height=height,Background=B("#234158"),CornerRadius=new CornerRadius(2),Child=g};
     }
     public static ComboBox Select(IEnumerable<string> values,int selected=0){
         var cb=new ComboBox{FontSize=13};foreach(string s in values)cb.Items.Add(s);

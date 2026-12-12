@@ -64,26 +64,51 @@ internal class Plot {
     }
 }
 internal static class Charts {
+    public static Plot Recommendations(Model m,List<Direction> board,bool normalized){
+        const int width=1140;
+        double y=149;
+        var p=new Plot(width,y+board.Count*96+48);
+        p.Rect(0,0,width,y+board.Count*96+48,U.Bg);
+        var goal=m.Planner.FocusId;
+        p.Header("下一步推荐  ·  "+(normalized?"归一化百分比":"独立推荐度"),m.Data.Name,width);
+        p.Text(32,108,goal==null?"尚未指定目标":"当前目标  ·  "+U.Short(m.Index[goal].Name,46),15,U.Ink);
+        p.Text(882,108,"基础",13,U.Soft);p.Text(997,108,goal==null?"当前":"目标加权",13,U.Soft);
+        foreach(var d in board){
+            var color=d.Ready?(normalized?U.Lilac:U.Mint):U.Gold;
+            p.Line(30,y-6,width-30,y-6,U.Edge);
+            p.Text(32,y,U.Short(d.Target.Name,42),17,U.Ink,"start",true);
+            p.Text(32,y+28,d.Target.Area+"    ·    "+U.Short(d.Target.Branch,25)+"    ·    L"+d.Target.Level,13,U.Soft);
+            p.Text(32,y+51,d.Ready?"先修已就绪":"待补 "+d.Missing.Count+" 项，先学 "+U.Short(d.FirstStep.Name,50),13,color);
+            p.Text(882,y,d.Percent(normalized,false),17,U.Soft);p.Text(997,y,d.Percent(normalized,true),17,color);
+            p.Rect(882,y+40,208,5,U.Edge,2);p.Rect(882,y+40,208*(normalized?d.AfterTenths/1000.0:d.PlanFit/100),5,color,2);
+            y+=96;
+        }
+        p.Text(32,y,normalized?"按本组候选归一化，每列合计 100.0%。":"各项独立计算，100% 为最高推荐。数值表示优先级，不代表成功概率。",13,U.Muted);
+        return p;
+    }
     public static Plot Assessment(Model m,string area=null){
         bool detail=area!=null;
         var axes=m.AbilityAxes(area);
         var chart=new RadarChart(axes,detail);
         double extra=Math.Max(0,axes.Select(t=>t.Name.Length*14-224).DefaultIfEmpty().Max());
-        double width=Math.Max(960+extra,chart.Width+60);
+        double width=Math.Max(1150+extra,chart.Width+60);
         double tableY=105+chart.Height, height=tableY+76+axes.Count*36;
         var p=new Plot(width,height);p.Rect(0,0,width,height,U.Bg);
         p.Header(detail?area+" · 分支能力图":"专业能力图谱",m.Data.Name,width);
         chart.Draw(p,width/2,105+chart.Height/2);
         p.Text(30,tableY,detail?"知识分支":"维度",14,U.Soft);p.Text(274+extra,tableY,"能力分 / 100",14,U.Soft);
-        p.Text(469+extra,tableY,"记录估分",14,U.Soft);p.Text(647+extra,tableY,"已学知识点",14,U.Soft);p.Text(801+extra,tableY,"依据",14,U.Soft);
+        p.Text(400+extra,tableY,"记录估分",14,U.Soft);p.Text(510+extra,tableY,"已学知识点",14,U.Soft);
+        p.Text(643+extra,tableY,"自测覆盖",14,U.Soft);p.Text(757+extra,tableY,"跨日复测",14,U.Soft);
+        p.Text(855+extra,tableY,"先修缺口",14,U.Soft);p.Text(953+extra,tableY,"依据",14,U.Soft);
         double y=tableY+36;
         foreach(var a in axes){
             p.Line(28,y-5,width-32,y-5,U.Edge);p.Text(30,y,a.Name);p.Text(274+extra,y,Model.Points(a.Score),16,U.Mint);
-            p.Text(469+extra,y,Model.Points(a.Estimate));p.Text(647+extra,y,a.Completed+" / "+a.Total);
-            p.Text(801+extra,y,a.Calibrated>0?"同题校准 "+a.Calibrated+" 项":"学习记录估算",13,U.Soft);y+=36;
+            p.Text(400+extra,y,Model.Points(a.Estimate));p.Text(510+extra,y,a.Completed+" / "+a.Total);
+            p.Text(643+extra,y,a.Practiced+" / "+a.Total);p.Text(757+extra,y,a.Repeated.ToString());p.Text(855+extra,y,a.Gaps.ToString());
+            p.Text(953+extra,y,a.Calibrated>0?"同题校准 "+a.Calibrated+" 项":"学习记录估算",13,U.Soft);y+=36;
         }
         string score=detail?"维度能力分 "+Model.Points(m.Score(area)):"综合分 "+Model.Points(axes.Average(a=>a.Score));
-        p.Text(30,y+3,score+" / 100    ·    100 分参照 GPT-6.2 Astra    ·    按知识点难度加权、证据折算和幂次压缩。",13,U.Muted);
+        p.Text(30,y+3,score+" / 100    ·    100 分参照 "+Measure.Standard+"    ·    按知识点难度加权、证据折算和幂次压缩。",13,U.Muted);
         return p;
     }
     public static Plot Books(Model m,List<Entry> entries,int state) {

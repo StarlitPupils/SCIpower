@@ -65,6 +65,8 @@ class Regression {
         var legacyMeasure=new Measure{Area="人工智能",Own=1,Reference=1};
         var legacyData=new Library{Measures=new List<Measure>{legacyMeasure}};
         new Model(legacyData,new[]{t});Check(legacyMeasure.Topics.Contains("ml")&&!legacyMeasure.Topics.Contains("modelaudit"),"Legacy measurements cannot cover new curriculum automatically");
+        var practiced=new Library();practiced.Practices.Add(new Practice{Utc=DateTime.UtcNow,TopicId=t.Id,Correct=1,Total=1});
+        m.KeepReferencedPapers(practiced);Check(new Model(practiced).Index.ContainsKey(t.Id),"Self-tested papers remain pinned");
         var userOnly=new Library{Custom=true};Check(new Model(userOnly,new[]{t}).Topics.Count==0,"Isolated subjects");
         var emptyFeed=Feed("",f);Check(emptyFeed.Items.Count==1,"Empty announcement keeps previous readings");
         string dir=Path.Combine(Path.GetTempPath(),"scipower-feed-"+Guid.NewGuid().ToString("N"));Directory.CreateDirectory(dir);
@@ -89,8 +91,8 @@ class Regression {
         lib.Extra.Add(new Topic{Id="d",Area="B",Branch="shared",Level=1});
         lib.Entries.Add(new Entry{State=2,Total=10,Page=10,Evidence=3,Topics=new List<string>{"b"}});
         lib.Entries.Add(new Entry{State=1,Total=10,Page=5,Topics=new List<string>{"c"}});
-        lib.Measures.Add(new Measure{Area="A",Own=70,Reference=80,Topics=new List<string>{"a"}});
-        lib.Measures.Add(new Measure{Area="B",Own=90,Reference=60,Topics=new List<string>{"d"}});
+        lib.Measures.Add(new Measure{ReferenceModel=Measure.Standard,Area="A",Own=70,Reference=80,Topics=new List<string>{"a"}});
+        lib.Measures.Add(new Measure{ReferenceModel=Measure.Standard,Area="B",Own=90,Reference=60,Topics=new List<string>{"d"}});
         var m=new Model(lib);var branches=m.AbilityAxes("A");var first=branches[0];
         Check(first.Calibrated==1&&first.Completed==1&&first.Total==2&&first.Next.Id=="a","Scoped calibration and study counts");
         Check(Math.Abs(first.Score-100*Math.Pow((.875+3*.78)/4,1.6))<1e-8,"Weighted branch score");
@@ -119,7 +121,7 @@ class Regression {
         Check(!new Model(data).Graph.Continuous.Contains("m_prime"),"Math path stops at gap");
         data.Entries[0].Topics.Add("m_division");
         Check(new Model(data).Graph.Continuous.Contains("m_prime"),"Math path resumes");
-        data.Measures.Add(new Measure{Area=math.Index["m_matrix"].Area,Topics=new List<string>{"m_matrix"},Own=3,Reference=4});
+        data.Measures.Add(new Measure{ReferenceModel=Measure.Standard,Area=math.Index["m_matrix"].Area,Topics=new List<string>{"m_matrix"},Own=3,Reference=4});
         var categories=new[]{"math.LO","math.RT","math.NT","math.CA","math.DG","math.PR","math.CO","math.NA"};
         string mixed=Item("2612.10000v1","Computing","cs.DB")+string.Concat(categories.Select((c,i)=>Item("2612.1100"+i+"v1",c,c)));
         var csFeed=Feed(mixed,new FrontierSnapshot());var mathFeed=Feed(mixed,csFeed,CurriculumKind.Mathematics);
@@ -140,14 +142,100 @@ class Regression {
             var custom=new Model(new Library{Custom=true,Name="数学"});Check(!custom.Data.IsMath&&custom.Topics.Count==0,"Same-name custom course");
         }finally{File.Delete(path);File.Delete(csPath);Directory.Delete(dir);}
     }
-    static void Main(){
+    static void VerifyPractice(){
+        var lib=new Library{Custom=true,Dimensions=new List<string>{"A","B","C"}};
+        var t=new Topic{Id="q",Area="A",Branch="I",Name="q",Level=2};lib.Extra.Add(t);
+        var partial=new Entry{State=2,Page=5,Total=10,Evidence=2,Topics=new List<string>{"q"}};
+        lib.Entries.Add(partial);
+        double prior=.5*.65*.62;
+        var first=new Model(lib);
+        Check(Math.Abs(first.EvidenceFor(t).Estimate-prior)<1e-10,"No premium for archiving partial reading");
+        var today=DateTime.Today.AddHours(8).ToUniversalTime();
+        Func<int,int,int,int,Practice> run=(days,mode,correct,total)=>new Practice{
+            TopicId="q",Utc=today.AddDays(-days),Mode=mode,Correct=correct,Total=total,Note="unit test"};
+        lib.Practices.Add(run(3,1,9,10));lib.Practices.Add(run(3,1,9,10));
+        lib.Practices.Add(run(2,3,5,4));lib.Practices.Add(run(2,0,1,0));
+        var sameDay=new Model(lib);
+        var e=sameDay.EvidenceFor(t);
+        Check(e.Days==1&&e.EffectiveCount==10&&Math.Abs(e.Estimate-(prior*4+7.2)/14)<1e-8,"Same-day cap, mode weight and invalid inputs");
+        Check(!e.Due&&e.ReviewDay==DateTime.Today.AddDays(4)&&!sameDay.Done(t),"Practice is independent from completion");
+        lib.Practices.Add(run(1,2,9,10));var spaced=new Model(lib);
+        var axis=spaced.AbilityAxes("A").Single();
+        Check(axis.Practiced==1&&axis.Repeated==1&&axis.Completed==0&&spaced.EvidenceFor(t).ReviewDay==DateTime.Today.AddDays(20),"Spaced evidence");
+        Check(axis.Score>sameDay.Score("A")&&axis.Score<100,"Repeated correct practice helps within bounds");
+        lib.Practices.Add(run(1,2,0,10));var weak=new Model(lib);
+        Check(weak.Reviews().Single()==t&&weak.Score("A")<spaced.Score("A")&&weak.AbilityAxes()[0].Due==1,"Weak daily result and review reminder");
+        lib.Practices.Add(run(4,0,1,1));lib.Practices.Add(run(5,0,1,1));lib.Practices.Add(run(6,0,1,1));
+        double reference=new Model(lib).Estimate("A");lib.Practices.Add(run(7,1,10,10));
+        Check(Math.Abs(reference-new Model(lib).Estimate("A"))<1e-10,"Only latest five distinct dates affect scores");
+        lib.Measures.Add(new Measure{ReferenceModel=Measure.Standard,Area="A",Own=100,Reference=80,Topics=new List<string>{"q"}});
+        var calibrated=new Model(lib);Check(calibrated.Score("A")==100&&calibrated.Estimate("A")==reference,"Astra takes precedence on its scope");
+        var clone=lib.Copy();clone.Practices.RemoveAt(0);Check(clone.Practices.Count+1==lib.Practices.Count,"Practice change isolated to copy");
+        var tiny=lib.Copy();tiny.Practices=new List<Practice>{run(2,2,1,1),run(1,2,1,1)};
+        Check(new Model(tiny).EvidenceFor(t).ReviewDay==DateTime.Today.AddDays(6),"Two tiny samples cannot trigger long review interval");
+        var folder=Path.Combine(Path.GetTempPath(),"practice-"+Guid.NewGuid().ToString("N"));var path=Path.Combine(folder,"subject.xml");
+        try{
+            Repository.Save(clone,path);var restored=Repository.Load(path);
+            Check(restored.Practices.Count==clone.Practices.Count&&restored.Practices.First().Utc==clone.Practices.First().Utc,"Practice XML history");
+        }finally{File.Delete(path);Directory.Delete(folder);}
+    }
+    static void VerifyIndependent(){
+        var lib=new Library{Custom=true,Dimensions=new List<string>{"A","B","C"}};
+        Action<string,string,string[]> add=(id,area,needs)=>lib.Extra.Add(new Topic{Id=id,Name=id,Level=1,Area=area,Branch=id,Needs=needs.ToList()});
+        add("root","A",new string[0]);add("left","A",new[]{"root"});add("right","A",new[]{"root"});add("end","A",new[]{"left","right"});
+        add("island","B",new string[0]);
+        var cold=new Model(lib);var board=cold.Planner.Board();var before=board.Select(d=>d.AfterTenths).ToArray();
+        var single=cold.Planner.Board(1).Single();var match=board.Single(d=>d.Target.Id==single.Target.Id);
+        Check(single.AfterTenths==1000&&single.PlanFit<100&&single.PlanFit==match.PlanFit&&single.Percent(false,true)!=single.After,"Single candidate is not automatically a perfect fit");
+        Check(before.SequenceEqual(board.Select(d=>d.AfterTenths))&&cold.Planner.Board(0).Count==0,"Stable boards at different limits");
+        Check(board.Single(d=>d.Target.Id=="end").RequiredCount==3,"Shared ancestors count only once");
+        Check(board.All(d=>d.Factors.All(x=>x>=0&&x<=1)&&d.Percent(true,true)==d.After&&d.Percent(true,false)==d.Before),"Displayed score modes");
+        for(int i=0;i<25;i++)add("other"+i,"B",new[]{"island"});
+        var expanded=new Model(lib);
+        Check(expanded.Planner.Get(expanded.Index["root"]).BaseFit==cold.Planner.Get(cold.Index["root"]).BaseFit,"Unrelated hub cannot rescale independent scores");
+        var book=new Entry{State=2,Page=10,Total=10,Evidence=0,Topics=new List<string>{"left","right"}};
+        lib.Entries.Add(book);var gap=new Model(lib);var blocked=gap.Planner.Get(gap.Index["end"]);
+        Check(!blocked.Ready&&blocked.FirstStep.Id=="root"&&blocked.PlanFit<=56&&gap.AbilityAxes()[0].Gaps==2,"Blocked by transitive gap");
+        book.Topics.Add("root");var connected=new Model(lib);var open=connected.Planner.Get(connected.Index["end"]);
+        Check(open.Ready&&open.Readiness>blocked.Readiness&&open.BaseFit>blocked.BaseFit,"Completion improves readiness");
+        lib.Practices.Add(new Practice{TopicId="right",Mode=1,Total=8,Correct=0,Utc=DateTime.UtcNow});
+        var review=new Model(lib);var low=review.Planner.Get(review.Index["end"]);
+        Check(low.Weakest.Id=="right"&&low.Readiness<open.Readiness&&low.PlanFit<open.PlanFit,"Assessment affects a dependent recommendation");
+        lib.FocusTopicId="end";var focus=new Model(lib);var board2=Board(focus);var chosen=board2.Single(d=>d.Target.Id=="end");
+        Check(chosen.PlanFit>chosen.BaseFit&&chosen.Percent(false,false)!=chosen.Percent(false,true),"Chosen goal in independent mode");
+        Check(board2.SequenceEqual(board2.OrderByDescending(d=>d.PlanFit)),"Order follows unrounded independent score");
+    }
+    static void VerifyBenchmark(){
+        string dir=Path.Combine(Path.GetTempPath(),"benchmark-"+Guid.NewGuid().ToString("N"));Directory.CreateDirectory(dir);
+        var path=Path.Combine(dir,"library.xml");
+        try{
+            File.WriteAllText(path,"<Library><Measures><Measure><Area>人工智能</Area><Test>older</Test><Own>90</Own><Reference>90</Reference><Topics><string>ml</string></Topics></Measure></Measures></Library>");
+            var old=Repository.Load(path);var m=new Model(old);
+            Check(old.Measures.Single().Benchmark=="GPT-6.2 Astra"&&old.CurrentMeasure("人工智能")==null,"Identify pre-1.1.1 unversioned calibration");
+            Check(m.Score("人工智能")==0&&!m.EvidenceFor(m.Index["ml"]).Calibrated,"Legacy results cannot set current ability");
+            var next=old.Copy();
+            next.SetCalibration("人工智能",new Measure{Test="latest",Own=60,Reference=80,Topics=new List<string>{"ml"}});
+            Repository.Save(next,path);var saved=Repository.Load(path);var active=new Model(saved);
+            Check(saved.Measures.Count==2&&saved.CurrentMeasure("人工智能").ReferenceModel=="GPT-6.3 Astra","Persist both calibrations with distinct standards");
+            Check(active.EvidenceFor(active.Index["ml"]).Value==.75&&active.AbilityAxes().Sum(a=>a.Calibrated)==1,"Only scoped current calibration affects scores");
+            saved.SetCalibration("人工智能",new Measure{Test="repeat",Own=90,Reference=80,Topics=new List<string>{"ml"}});
+            Check(saved.Measures.Count==2&&new Model(saved).EvidenceFor(active.Index["ml"]).Value==1,"Cap at 100 and replace only current standard");
+            saved.SetCalibration("人工智能",null);
+            Check(saved.Measures.Single().Test=="older"&&new Model(saved).Score("人工智能")==0,"Reset preserves legacy history");
+        }finally{File.Delete(path);File.Delete(path+".bak");Directory.Delete(dir);}
+    }
+    static int Main(){
+        try{Run();return 0;}
+        catch(Exception error){Console.Error.WriteLine(error.GetBaseException().Message);return 1;}
+    }
+    static void Run(){
         var data=new Library();var empty=new Model(data);
         Check(empty.Areas.Length==8&&empty.Topics.Count==306,"Curriculum size");
         Check(empty.Topics.Sum(t=>t.Needs.Count)==599&&empty.Topics.Sum(t=>t.Helpful.Count)==178,"Edge coverage");
         Check(empty.Topics.All(t=>t.Helpful.All(id=>empty.Index.ContainsKey(id)&&id!=t.Id&&!t.Needs.Contains(id))),"Support links");
         Check(empty.Areas.All(a=>Model.Stages.All(stage=>empty.Topics.Any(t=>t.Area==a&&t.Stage==stage))),"Four stages in each dimension");
         Check(empty.Topics.Select(t=>t.Area+"|"+t.Branch).Distinct().Count()==55,"Branch coverage");
-        VerifyLight();VerifyFeed(empty);VerifyAbilities(empty);VerifyMath(empty);
+        VerifyLight();VerifyFeed(empty);VerifyAbilities(empty);VerifyMath(empty);VerifyPractice();VerifyIndependent();VerifyBenchmark();
         ValidateRoute(empty);var baseline=Board(empty);
         Check(baseline.All(d=>d.BeforeTenths==d.AfterTenths),"Cold baseline");
         data.FocusTopicId=baseline[2].Target.Id;
@@ -181,6 +269,6 @@ class Regression {
             custom.Extra.Add(new Topic{Id="one",Name="One",Area="A",Branch="First",Level=1});
             Check(Board(new Model(custom)).Single().AfterTenths==1000,"Single remaining direction");
         }finally{if(File.Exists(path))File.Delete(path);if(Directory.Exists(dir))Directory.Delete(dir);}
-        Console.WriteLine("PASS independent mathematics and computing curricula, isolated RSS and study records, hierarchical assessment, scoped calibration, four academic stages, continuous and broken paths, parallel joins, frontier revisions and offline cache, routes, recommendations, history and legacy XML.");
+        Console.WriteLine("PASS GPT-6.3 calibration and legacy history, independent and normalized ratings, self-tests, spaced reviews, independent mathematics and computing curricula, isolated RSS and study records, hierarchical assessment, scoped calibration, four academic stages, continuous and broken paths, parallel joins, frontier revisions and offline cache, routes, recommendations, history and legacy XML.");
     }
 }

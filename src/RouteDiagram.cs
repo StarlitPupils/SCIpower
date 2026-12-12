@@ -105,7 +105,7 @@ internal sealed class RouteDiagram {
             canvas.Children.Add(new Line{X1=col.Value,Y1=35,X2=col.Value+CardWidth,Y2=35,Stroke=U.B(U.Edge),IsHitTestVisible=false});
         }
         var animation=new DoubleAnimation(20,0,TimeSpan.FromSeconds(.30)){RepeatBehavior=RepeatBehavior.Forever};
-        var clock=SystemParameters.ClientAreaAnimation?animation.CreateClock():null;
+        var clock=Motion.Enabled?animation.CreateClock():null;
         var wires=new Dictionary<RouteLink,Canvas>();
         var cards=new Dictionary<RouteStation,Button>();
         Action<RouteStation> focus=node=>{

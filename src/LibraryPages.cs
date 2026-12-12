@@ -15,7 +15,7 @@ internal partial class MainWindow {
     }
     Button Switch(string title,bool active,Action go){
         var b=U.Button(title,go);b.Content=U.T(title,13,active?U.Mint:U.Soft,active);b.Padding=new Thickness(14,7,14,7);
-        b.Background=U.B(active?"#223C40":U.Field);b.BorderBrush=U.B(active?"#476E75":U.Edge);return U.Margin(b,0,0,7,0);
+        b.Background=U.B(active?"#10394C":U.Field);b.BorderBrush=U.B(active?"#387C96":U.Edge);return U.Margin(b,0,0,7,0);
     }
     FrameworkElement Empty(string glyph,string title,string detail,string action=null,Action go=null){
         var children=U.Col(U.Icon(glyph,27,U.Aqua),U.Margin(U.T(title,17,U.Ink,true),0,12,0,6),U.T(detail,13,U.Soft));

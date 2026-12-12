@@ -174,23 +174,40 @@ internal partial class MainWindow {
             var lib=new Library{Name=title,Custom=true,Dimensions=a};var pnew=new Profile{M=new Model(lib),Path=Path.Combine(dataDir,"subject-"+Guid.NewGuid().ToString("N")+".xml")};
             try{Repository.Save(lib,pnew.Path);}catch(Exception ex){return d.Fail(ex.Message);}profiles.Add(pnew);OpenSubject(pnew,"路线图");return true;};d.ShowDialog();
     }
+    void CalibrationHistory(){
+        var d=new FormWindow(this,"旧版同题校准","当前参照为 "+Orbit.Measure.Standard+"。以下历史记录不计入当前评分。",670,540,"关闭");
+        foreach(var record in M.Data.Measures.Where(v=>!v.Current)){
+            var title=U.T(record.Area+"    ·    "+record.Benchmark,15,U.Ink,true);
+            var result=U.T("我的成绩 "+record.Own+"    ·    参照成绩 "+record.Reference+"    ·    覆盖 "+record.Topics.Count+" 项",12,U.Aqua);
+            var names=record.Topics.Select(id=>M.Index.ContainsKey(id)?M.Index[id].Name:id);
+            d.Fields.Children.Add(U.Margin(U.Card(U.Col(title,U.Margin(result,0,6,0,5),U.T(record.Test,12,U.Soft),
+                U.Margin(U.T(U.Join(names),12,U.Muted),0,7,0,0)),13),0,0,0,10));
+        }
+        d.ShowDialog();
+    }
     void Calibrate(string area){
-        var old=M.Data.Measures.FirstOrDefault(v=>v.Area==area);
-        var d=new FormWindow(this,"同题校准",area+"  /  GPT-6.2 Astra",625,590);
-        d.Fields.Children.Add(U.Margin(U.T("使用相同题目、工具、时间预算和评分规则，分别记录你与 Astra 的百分制成绩，并勾选题集实际考查的知识点。",13,U.Soft),0,0,0,15));
+        var old=M.Data.CurrentMeasure(area);
+        var d=new FormWindow(this,"同题校准",area+"  /  "+Orbit.Measure.Standard,625,590);
+        d.Fields.Children.Add(U.Margin(U.T("使用相同题目、工具、时间预算和评分规则，分别记录你与 "+Orbit.Measure.Standard+" 的百分制成绩，并勾选题集实际考查的知识点。",13,U.Soft),0,0,0,15));
         var members=M.Topics.Where(t=>t.Area==area).Select(t=>t.Id).ToList();
         var scope=old==null?new HashSet<string>():new HashSet<string>(old.Topics);
         var scopeText=U.T("",12,U.Soft);Action showScope=()=>scopeText.Text="已选 "+scope.Count+" / "+members.Count+" 项";showScope();
         d.Fields.Children.Add(U.FieldBox("本次题集的覆盖范围",U.Card(U.End(scopeText,U.Wrap(
             U.Flat("选择知识点",()=>{if(PickTopics(d,"选择题集实际考查的知识点",scope,false,area))showScope();},U.Aqua),
             U.Flat("覆盖整个维度",()=>{scope.UnionWith(members);showScope();},U.Aqua))),10,U.Field)));
+        var prior=M.Data.Measures.LastOrDefault(v=>v.Area==area&&!v.Current);
+        if(prior!=null&&old==null){
+            var priorHint=U.T("已保留 "+prior.Benchmark+" 的历史成绩。可沿用考查范围，请按新参照重新填写成绩。",12,U.Soft);
+            var reuse=U.Flat("沿用旧题集范围",()=>{scope.Clear();scope.UnionWith(prior.Topics.Intersect(members));showScope();},U.Aqua);
+            d.Fields.Children.Add(U.Margin(U.End(priorHint,reuse),0,0,0,12));
+        }
         var test=U.Memo(old==null?"":old.Test);var own=U.Input(old==null?"":old.Own.ToString());var reference=U.Input(old==null?"":old.Reference.ToString());
-        d.Fields.Children.Add(U.FieldBox("题集、测评日期与条件",test));d.Fields.Children.Add(U.Parts(U.FieldBox("我的原始成绩",own),U.FieldBox("Astra 原始成绩",reference)));
-        d.Fields.Children.Add(U.T("题集范围内按 min(1, 我的成绩 ÷ Astra 成绩) 折算。其余知识点按学习记录估算。合并时按难度加权，再做 1.6 次幂压缩。",12,U.Muted));
-        if(old!=null)d.Extra.Children.Add(U.Flat("恢复记录估分",()=>{if(Commit(lib=>lib.Measures.RemoveAll(x=>x.Area==area),"已恢复记录估分"))d.DialogResult=true;},U.Gold));
+        d.Fields.Children.Add(U.FieldBox("题集、测评日期与条件",test));d.Fields.Children.Add(U.Parts(U.FieldBox("我的原始成绩",own),U.FieldBox(Orbit.Measure.Standard+" 原始成绩",reference)));
+        d.Fields.Children.Add(U.T("题集范围内按 min(1, 我的成绩 ÷ "+Orbit.Measure.Standard+" 成绩) 折算。其余知识点按学习记录与自测估算。合并时按难度加权，再做 1.6 次幂压缩。",12,U.Muted));
+        if(old!=null)d.Extra.Children.Add(U.Flat("恢复记录估分",()=>{if(Commit(lib=>lib.SetCalibration(area,null),"已恢复记录估分"))d.DialogResult=true;},U.Gold));
         d.Submit=()=>{double x,y;if(scope.Count==0)return d.Fail("请选出题集考查的知识点。空维度可先在路线图添加知识点。");
             if(test.Text.Trim()==""||!double.TryParse(own.Text,out x)||!double.TryParse(reference.Text,out y)||!(x>=0&&x<=100&&y>0&&y<=100))return d.Fail("请填写题集条件及有效百分制成绩，Astra 成绩须大于零。");
-            return Commit(lib=>{lib.Measures.RemoveAll(v=>v.Area==area);lib.Measures.Add(new Measure{Area=area,Test=test.Text.Trim(),Own=x,Reference=y,Topics=members.Where(scope.Contains).ToList()});},"已将 "+scope.Count+" 项知识点纳入同题校准");};d.ShowDialog();
+            return Commit(lib=>lib.SetCalibration(area,new Measure{Test=test.Text.Trim(),Own=x,Reference=y,Topics=members.Where(scope.Contains).ToList()}),"已将 "+scope.Count+" 项知识点纳入同题校准");};d.ShowDialog();
     }
     void Sources(){
         var d=new FormWindow(this,"资料来源与评分口径","内置知识目录  ·  2026 年 12 月版",720,690,"关闭");
@@ -221,7 +238,9 @@ internal partial class MainWindow {
             d.Fields.Children.Add(U.Margin(U.T("内置目录按本科、硕士、博士和博士后研究实践组织。阶段为研修建议。运行时每 15 分钟检查 arXiv 公告，最新预印本作为独立研读知识点进入目录与路线图。",12,U.Muted),0,7,0,17));
         }
         d.Fields.Children.Add(U.T("能力估算与满分参照",17,U.Ink,true));d.Fields.Children.Add(U.Margin(U.T(ScoreMethod,13,U.Soft),0,6,0,8));
-        link("OpenAI · GPT-6.2 Astra 模型说明","https://openai.com/index/introducing-gpt-6-2-astra-sol/");
+        link("Rowland · 检索练习与保持效果的元分析","https://pubmed.ncbi.nlm.nih.gov/25150680/");
+        link("Cepeda 等 · 分散练习与复习间隔的元分析","https://pubmed.ncbi.nlm.nih.gov/16719566/");
+        link("OpenAI · "+Orbit.Measure.Standard+" 系统卡","https://deploymentsafety.openai.com/gpt-6-3-astra/agentic-safe-completions");
         d.Fields.Children.Add(U.Margin(U.T("每次保存都会写入本地 XML，上一版保存在同目录的 .bak 文件。",12,U.Muted),0,16,0,0));d.ShowDialog();
     }
 }

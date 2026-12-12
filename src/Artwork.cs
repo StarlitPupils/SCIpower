@@ -5,15 +5,55 @@ using System.Windows;
 using System.Windows.Media;
 
 namespace Orbit {
-internal sealed class OrbitMark : FrameworkElement {
-    public OrbitMark(double size=37){Width=Height=size;IsHitTestVisible=false;}
+// Static geometry is rendered only on layout changes. Small, separate WPF
+// layers animate the stars and satellites without repainting the entire sky.
+internal sealed class StarField:FrameworkElement {
+    readonly bool chamber;
+    readonly int seed;
+    public StarField(bool compact=false,int seed=1274){this.seed=seed;IsHitTestVisible=false;ClipToBounds=true;chamber=compact;}
+    static RadialGradientBrush Halo(string color){
+        var c=U.B(color).Color;
+        return new RadialGradientBrush(c,Color.FromArgb(0,c.R,c.G,c.B));
+    }
     protected override void OnRender(DrawingContext dc){
-        double k=ActualWidth/40;dc.PushTransform(new ScaleTransform(k,k));
-        dc.DrawRoundedRectangle(U.B("#1F373B"),null,new Rect(0,0,40,40),10,10);
-        var p=new Pen(U.B(U.Mint),1.6);
-        dc.PushTransform(new RotateTransform(-40,20,20));dc.DrawEllipse(null,p,new Point(20,20),14,6);dc.Pop();
-        dc.PushTransform(new RotateTransform(55,20,20));dc.DrawEllipse(null,new Pen(U.B("#6FBCC9"),1.0),new Point(20,20),12,5);dc.Pop();
-        dc.DrawEllipse(U.B(U.Mint),null,new Point(20,20),3,3);dc.Pop();
+        double w=ActualWidth,h=ActualHeight;if(w<=0||h<=0)return;
+        var random=new Random(seed);
+        var blue=Halo(chamber?"#6024548C":"#4A174575");var violet=Halo("#463A307E");
+        dc.DrawEllipse(blue,null,new Point(w*.8,h*.14),w*.68,Math.Max(h*.5,150));
+        dc.DrawEllipse(violet,null,new Point(w*.19,h*.83),w*.62,h*.56);
+        double r=Math.Max(1.35*w,1.5*h);
+        var planet=new Point(w*.68,h*.91+r);
+        if(!chamber){
+            // A grazing, backlit horizon below the subject cards.
+            dc.DrawEllipse(Halo("#452D9AD7"),null,new Point(w*.68,h*.96),w*.5,h*.3);
+            var shadow=new RadialGradientBrush(U.B("#030919").Color,U.B("#0A2040").Color);
+            for(int j=8;j>=1;j--)dc.DrawEllipse(null,new Pen(U.B("#09287FCB"),j*j*1.4),planet,r,r);
+            dc.DrawEllipse(shadow,new Pen(U.B("#815BB9E7"),1.3),planet,r,r);
+        }
+        int count=(int)Math.Min(1900,w*h/(chamber?520:1950));
+        var shine=Halo("#9A68D7FF");var ray=new Pen(U.B("#887BCBFF"),.65);
+        for(int i=0;i<count;i++){
+            double x=random.NextDouble()*w,y=random.NextDouble()*h;
+            var pos=new Point(x,y);if(!chamber&&(pos-planet).LengthSquared<r*r)continue;
+            var light=random.NextDouble();
+            if(light>.979){
+                dc.DrawEllipse(shine,null,pos,8,8);
+                dc.DrawLine(ray,new Point(x-4,y),new Point(x+4,y));
+                dc.DrawLine(ray,new Point(x,y-4),new Point(x,y+4));
+            }
+            var dot=light>.86?"#B6C4F7FF":light>.55?"#737AC7F8":"#43589FBF";
+            double radius=light>.98?1.4:light>.6?.86:.57;
+            dc.DrawEllipse(U.B(dot),null,pos,radius,radius);
+        }
+        if(chamber||w<785)return;
+        var constellation=new[]{new Point(.50,87),new Point(.565,77),new Point(.598,104),new Point(.652,86),
+            new Point(.693,113),new Point(.724,106),new Point(.756,73)};
+        var line=new Pen(U.B("#484B9AD8"),.8);
+        for(int i=0;i<constellation.Length;i++){
+            var a=constellation[i];a.X*=w;
+            if(i>0){var b=constellation[i-1];b.X*=w;dc.DrawLine(line,b,a);}
+            dc.DrawEllipse(shine,null,a,6,6);dc.DrawEllipse(U.B("#ACBCEDFF"),null,a,1.5,1.5);
+        }
     }
 }
 // Subject emblems share an orbital grid and the animated scan path.
@@ -36,21 +76,19 @@ internal sealed class AtlasArt : FrameworkElement {
     protected override void OnRender(DrawingContext dc){
         double w=ActualWidth,h=ActualHeight;if(w<10||h<10)return;
         dc.PushClip(new RectangleGeometry(new Rect(0,0,w,h)));
-        double x=w*.77,y=h*.48,r=Math.Min(h*.34,w*.18);
+        double x=w*.762,y=h*.5,r=Math.Min(h*.357,w*.177);
         var grid=P(30,84,202,224,.65);var cross=P(80,93,213,234,.8);
-        for(double i=w%25;i<w;i+=25)for(double j=15;j<h;j+=25)
-            dc.DrawEllipse(U.B("#2C4F55"),null,new Point(i,j),.68,.68);
         for(double i=x%100;i<w;i+=100)for(double j=y%75;j<h;j+=75){
             dc.DrawLine(cross,new Point(i-3,j),new Point(i+3,j));dc.DrawLine(cross,new Point(i,j-3),new Point(i,j+3));}
-        var haze=new RadialGradientBrush(Color.FromArgb(92,32,159,198),Color.FromArgb(0,26,102,139));
+        var haze=new RadialGradientBrush(U.B(Mathematics?"#AE4C5DCD":"#AE147EA9").Color,Color.FromArgb(0,26,102,139));
         dc.DrawEllipse(haze,null,new Point(x,y),r*1.9,r*1.55);
-        Ring(dc,x,y,r*1.68,r*.54,-24,P(136,89,221,237,.85));
+        Ring(dc,x,y,r*1.68,r*.54,-24,P(166,89,221,237,.85));
         Ring(dc,x,y,r*1.54,r*.71,28,P(90,87,173,209,.7));
         Ring(dc,x,y,r*1.22,r*1.15,-8,grid);
         if(Mathematics){
             DrawMobius(dc,x,y,r*.91);dc.Pop();return;
         }
-        dc.DrawEllipse(new RadialGradientBrush(Color.FromRgb(20,85,105),Color.FromRgb(11,45,62)),new Pen(U.B("#4F7D85"),.8),new Point(x,y),r*.99,r*.99);
+        dc.DrawEllipse(new RadialGradientBrush(Color.FromRgb(9,42,87),Color.FromRgb(8,71,91)),new Pen(U.B("#4F7D85"),.8),new Point(x,y),r*.99,r*.99);
         const int rings=24,cols=60;
         var points=new Vertex[rings+1,cols];
         for(int i=0;i<=rings;i++)for(int j=0;j<cols;j++)
@@ -90,14 +128,14 @@ internal sealed class AtlasArt : FrameworkElement {
         const int slices=144;
         foreach(int i in Enumerable.Range(0,slices).OrderBy(k=>Math.Sin(k*Tau/slices))){
             double t=i*Tau/slices,next=(i+1)*Tau/slices,light=.5+.5*Math.Sin(t);
-            var line=P((byte)(75+100*light),84,222,223,.72);
-            var rim=P((byte)(150+100*light),133,255,237,1.55);
+            var line=P((byte)(110+108*light),(byte)(125+53*light),(byte)(160+60*light),255,.82);
+            var rim=P((byte)(155+100*light),180,251,255,1.75);
             dc.DrawLine(line,point(t,-.38),point(t,.38));
             for(int j=-6;j<=6;j++){
                 double v=.38*j/6;
                 dc.DrawLine(Math.Abs(j)==6?rim:line,point(t,v),point(next,v));
             }
-            if(i%24==0)dc.DrawEllipse(U.B("#C2FFFA"),null,point(t,.38),2.5,2.5);
+            if(i%24==0)dc.DrawEllipse(U.B("#D9F8FF"),null,point(t,.38),2.5,2.5);
         }
         dc.Pop();
     }
