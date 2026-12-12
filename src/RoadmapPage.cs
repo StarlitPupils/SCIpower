@@ -58,6 +58,9 @@ internal partial class MainWindow {
         if(mapBranch!=null)bread.Children.Add(U.Flat("›  "+mapBranch,()=>MapTo(mapArea,mapBranch,null),U.Aqua));
         body.Children.Add(U.Margin(bread,0,8,0,6));
         var viewport=GraphViewport(218);currentMap=viewport;
+        Action layout;
+        var canvas=scene.Draw(n=>MapTo(n.Area,n.Branch,n.Id),out layout);
+        var scale=new ScaleTransform();canvas.LayoutTransform=scale;viewport.Content=canvas;
         double oldW=-1,oldH=-1,oldZoom=-1;
         Action resize=()=>{
             double w=viewport.ActualWidth-18,h=viewport.ActualHeight-18;
@@ -66,10 +69,8 @@ internal partial class MainWindow {
             double widthUnit=Math.Min(w/510,Math.Max(.82,Math.Min(1.7,w/990)));
             double heightUnit=h/scene.MinHeight;
             double unit=Math.Min(widthUnit,mapFitAll?heightUnit:Math.Max(.74,heightUnit));
-            scene.Arrange(w/unit,h/unit);
-            var canvas=scene.Draw(n=>MapTo(n.Area,n.Branch,n.Id));
-            canvas.LayoutTransform=new ScaleTransform(unit*mapZoom,unit*mapZoom);
-            viewport.Content=canvas;
+            scene.Arrange(w/unit,h/unit);layout();
+            scale.ScaleX=scale.ScaleY=unit*mapZoom;
         };
         viewport.SizeChanged+=(s,e)=>resize();
         var back=U.Button("返回上一步",()=>{
@@ -129,11 +130,11 @@ internal partial class MainWindow {
         body.Children.Add(U.Card(U.Col(U.Margin(controls,8,5,8,6),U.Margin(U.T(hint,12,U.Soft),10,0,10,5),
             U.Margin(legend,10,0,10,9),viewport),4,U.Field));
     }
-    void ChooseGoal(Topic t){
+    async void ChooseGoal(Topic t){
         if(M.Done(t))return;
         if(page!="路线图"||roadTab!=1)Remember();
         roadTab=1;page="路线图";
-        if(Commit(lib=>lib.FocusTopicId=t.Id,"下一步目标已保存，推荐已重新计算"))scroller.ScrollToTop();
+        if(await CommitAsync(lib=>lib.FocusTopicId=t.Id,"下一步目标已保存，推荐已重新计算"))scroller.ScrollToTop();
     }
     void ShowRecommendations(){
         var planner=M.Planner;var board=planner.Board();
@@ -154,7 +155,7 @@ internal partial class MainWindow {
         var buttons=U.Col(U.Button("从全部知识点选择",ChooseAnyGoal,false,"\uE8B3"));
         if(goal!=null){
             var explain=U.Flat("目标依据",()=>Explain(goal),U.Aqua);
-            var clear=U.Flat("清除目标",()=>Commit(lib=>lib.FocusTopicId="","已恢复基础推荐"),U.Soft);
+            var clear=U.Flat("清除目标",async ()=>await CommitAsync(lib=>lib.FocusTopicId="","已恢复基础推荐"),U.Soft);
             buttons.Children.Add(U.Row(explain,clear));
         }
         body.Children.Add(U.Margin(U.Card(U.End(head,U.Margin(buttons,10,0,0,0)),15,"#102638","#24536B"),0,0,0,13));
@@ -209,22 +210,23 @@ internal partial class MainWindow {
     void ChooseAnyGoal(){
         var d=new FormWindow(this,"选择下一步计划","可选择任一待学知识点。选择高级目标后，将优先推荐其尚缺的先修。",665,700,"采用目标");
         var q=U.Input();var area=U.Select(new[]{"全部维度"}.Concat(M.Areas));
-        var choices=new ListBox{Height=270,Background=U.B(U.Field),Foreground=U.B(U.Ink),BorderThickness=new Thickness(0)};
+        var choices=new TopicList(270,t=>U.Margin(U.T(t.Name+"    ·    "+Difficulty(t.Level),13,U.Soft),6,6,6,6));
         d.Fields.Children.Add(U.Parts(U.Search(q,"搜索下一步目标"),area,2,1));d.Fields.Children.Add(U.Margin(choices,0,10,0,0));
         var preview=U.Col();d.Fields.Children.Add(preview);
         choices.SelectionChanged+=(s,e)=>{
-            preview.Children.Clear();var row=choices.SelectedItem as ListBoxItem;
-            if(row==null)return;
-            var topic=(Topic)row.Tag;
-            preview.Children.Add(BookSuggestion(topic,()=>d.DialogResult=false));
+            preview.Children.Clear();var topic=choices.SelectedItem as Topic;
+            if(topic!=null)preview.Children.Add(BookSuggestion(topic,()=>d.DialogResult=false));
         };
+        var available=M.Topics.Where(t=>!M.Done(t)).OrderBy(t=>t.Level).ToList();
+        var goal=M.Planner.FocusId;
         Action filter=()=>{
-            choices.Items.Clear();foreach(var t in M.Topics.Where(n=>!M.Done(n)&&Match(n,q.Text.Trim())&&(area.SelectedIndex==0||n.Area==Choice(area))).OrderBy(n=>n.Level)){
-                var row=new ListBoxItem{Content=U.T(t.Name+"    ·    "+Difficulty(t.Level),13,U.Soft),Tag=t,Padding=new Thickness(6)};choices.Items.Add(row);
-                if(t.Id==M.Planner.FocusId)choices.SelectedItem=row;
-            }};
+            string key=q.Text.Trim();
+            var rows=available.Where(t=>Match(t,key)&&(area.SelectedIndex==0||t.Area==Choice(area))).ToList();
+            choices.ItemsSource=rows;
+            choices.SelectedItem=rows.FirstOrDefault(t=>t.Id==goal);
+        };
         q.TextChanged+=(s,e)=>filter();area.SelectionChanged+=(s,e)=>filter();filter();
-        Topic picked=null;d.Submit=()=>{var row=choices.SelectedItem as ListBoxItem;if(row==null)return d.Fail("请选择一个目标知识点。");picked=(Topic)row.Tag;return true;};
+        Topic picked=null;d.Submit=()=>{picked=choices.SelectedItem as Topic;return picked!=null||d.Fail("请选择一个目标知识点。");};
         if(d.ShowDialog()==true&&picked!=null)ChooseGoal(picked);
     }
     void EditWeights(){
@@ -252,10 +254,10 @@ internal partial class MainWindow {
             for(int i=0;i<edits.Count;i++)edits[i].Text=rhythm.Defaults[i].ToString();
         },U.Aqua),4,10,0,5));
         d.Fields.Children.Add(U.T("必要先修仍须满足。保存后重新排列候选并更新两种百分比。",12,U.Muted));refresh();
-        d.Submit=()=>{
+        d.SubmitAsync=async ()=>{
             var weights=values();
             if(!StudyRhythm.Valid(weights))return d.Fail("权重合计应为 100%。");
-            return Commit(lib=>lib.RecommendationWeights=weights.SequenceEqual(rhythm.Defaults)?new List<int>():weights,"已更新本学科的推荐权重。");
+            return await CommitAsync(lib=>lib.RecommendationWeights=weights.SequenceEqual(rhythm.Defaults)?new List<int>():weights,"已更新本学科的推荐权重。",d);
         };
         d.ShowDialog();
     }

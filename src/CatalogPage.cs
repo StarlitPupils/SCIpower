@@ -42,8 +42,11 @@ internal partial class MainWindow {
         p.Readings=Frontier.Topics(p.Bulletin,p.M).ToList();
         p.M=new Model(p.M.Data,p.Readings);
     }
+    void SchedulePendingFrontier(){
+        if(profiles.Any(p=>p.Pending!=null))Dispatcher.BeginInvoke(DispatcherPriority.Background,new Action(ApplyPendingFrontier));
+    }
     void ApplyPendingFrontier(){
-        if(closed||OwnedWindows.OfType<Window>().Any(w=>w.IsVisible))return;
+        if(closed||writing||OwnedWindows.OfType<Window>().Any(w=>w.IsVisible))return;
         bool redraw=false,reconnect=false;
         foreach(var p in profiles.Where(item=>item.Pending!=null)){
             var next=p.Pending;p.Pending=null;

@@ -1,3 +1,4 @@
+param([switch]$Desktop)
 $ErrorActionPreference = 'Stop'
 Push-Location $PSScriptRoot
 try {
@@ -11,4 +12,11 @@ try {
     if ($LASTEXITCODE -ne 0) { throw 'Update regression build failed' }
     & .\dist\UpdateRegression.exe
     if ($LASTEXITCODE -ne 0) { throw 'Update regression failed' }
+    if ($Desktop) {
+        $wpf = Join-Path (Split-Path -Parent $compiler) 'WPF'
+        & $compiler /nologo /codepage:65001 /out:dist\DesktopRegression.exe /reference:dist\OrbitAtlas.exe "/reference:$wpf\WindowsBase.dll" "/reference:$wpf\PresentationCore.dll" "/reference:$wpf\PresentationFramework.dll" /reference:System.Xaml.dll tests\DesktopRegression.cs
+        if ($LASTEXITCODE -ne 0) { throw 'Desktop regression build failed' }
+        & .\dist\DesktopRegression.exe
+        if ($LASTEXITCODE -ne 0) { throw 'Desktop regression failed' }
+    }
 } finally { Pop-Location }

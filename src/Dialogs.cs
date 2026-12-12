@@ -1,5 +1,6 @@
 ﻿using System;
 using System.IO;
+using System.Threading.Tasks;
 using System.Linq;
 using System.Collections.Generic;
 using System.Windows;
@@ -8,19 +9,47 @@ using System.Windows.Media;
 using System.Windows.Input;
 
 namespace Orbit {
+// Keep the items as topics. WPF asks for a visual only for the viewport
+// and its small scroll buffer, including after the search results change.
+internal sealed class TopicList:ListBox {
+    readonly Func<Topic,FrameworkElement> build;
+    public TopicList(double height,Func<Topic,FrameworkElement> build) {
+        this.build=build;
+        Height=height;Background=U.B(U.Field);Foreground=U.B(U.Ink);BorderThickness=new Thickness(0);
+        HorizontalContentAlignment=HorizontalAlignment.Stretch;
+        ScrollViewer.SetHorizontalScrollBarVisibility(this,ScrollBarVisibility.Disabled);
+        ScrollViewer.SetCanContentScroll(this,true);
+        VirtualizingPanel.SetIsVirtualizing(this,true);
+        VirtualizingPanel.SetVirtualizationMode(this,VirtualizationMode.Recycling);
+    }
+    protected override void PrepareContainerForItemOverride(DependencyObject element,object item){
+        base.PrepareContainerForItemOverride(element,item);
+        ((ListBoxItem)element).Content=build((Topic)item);
+    }
+    protected override void ClearContainerForItemOverride(DependencyObject element,object item){
+        element.ClearValue(ContentControl.ContentProperty);
+        base.ClearContainerForItemOverride(element,item);
+    }
+}
 internal class FormWindow:Window {
     public readonly StackPanel Fields=new StackPanel();
     public readonly StackPanel Extra=new StackPanel{Orientation=Orientation.Horizontal};
     public readonly TextBlock Error=U.T("",12,U.Gold);
     public readonly Button Accept;
     public Func<bool> Submit;
+    public Func<Task<bool>> SubmitAsync;
+    public async void Confirm(){
+        if(!((UIElement)Content).IsEnabled)return;
+        bool ok=SubmitAsync!=null?await SubmitAsync():Submit==null||Submit();
+        if(ok)DialogResult=true;
+    }
     public FormWindow(Window owner,string title,string caption,double width=650,double height=590,string ok="保存"){
         Owner=owner;Title=title+" · OrbitAtlas";U.SetWindow(this,width,height,Math.Min(430,width),Math.Min(350,height));WindowStartupLocation=WindowStartupLocation.CenterOwner;ShowInTaskbar=false;
         var layout=new DockPanel{Background=U.B(U.Bg)};var head=U.Col(U.T(title,22,U.Ink,true),U.Margin(U.T(caption,12,U.Soft),0,6,0,0));
         var header=U.Margin(head,23,16,23,12);DockPanel.SetDock(header,Dock.Top);layout.Children.Add(header);
         var cancel=U.Button("取消",()=>DialogResult=false);cancel.IsCancel=true;
         if(ok=="关闭")cancel.Visibility=Visibility.Collapsed;
-        Accept=U.Button(ok,()=>{if(Submit==null||Submit())DialogResult=true;},true);
+        Accept=U.Button(ok,Confirm,true);
         var actions=U.Row(U.Margin(cancel,0,0,8,0),Accept);
         var foot=U.Col(U.Line(),U.Margin(Error,20,4,20,0),U.Margin(U.End(Extra,actions),20,6,20,12));
         DockPanel.SetDock(foot,Dock.Bottom);layout.Children.Add(foot);
@@ -121,11 +150,11 @@ internal partial class MainWindow {
         d.Fields.Children.Add(U.FieldBox("掌握证据",evidence));var proofBox=U.FieldBox("验证记录（题目、解题结果或项目产物）",proof);d.Fields.Children.Add(proofBox);
         Action proofState=()=>{proofBox.Visibility=evidence.SelectedIndex>0?Visibility.Visible:Visibility.Collapsed;};
         evidence.SelectionChanged+=(s,e)=>proofState();proofState();
-        if(existing!=null)d.Extra.Children.Add(U.Flat("删除这条记录",()=>{
+        if(existing!=null)d.Extra.Children.Add(U.Flat("删除这条记录",async ()=>{
             if(MessageBox.Show(d,"删除《"+existing.Title+"》及其进度记录？","删除记录",MessageBoxButton.YesNo,MessageBoxImage.Question)==MessageBoxResult.Yes){
-                if(Commit(lib=>lib.Entries.RemoveAll(b=>b.Id==existing.Id),"记录已删除"))d.DialogResult=false;}
+                if(await CommitAsync(lib=>lib.Entries.RemoveAll(b=>b.Id==existing.Id),"记录已删除",d))d.DialogResult=false;}
         },U.Gold));
-        d.Submit=()=>{
+        d.SubmitAsync=async ()=>{
             if(name.Text.Trim().Length==0)return d.Fail("请填写书名或内容名称。");
             int n=0,at=0,st=stateBox.SelectedIndex;
             if(total.Text.Trim().Length>0&&(!int.TryParse(total.Text,out n)||n<0))return d.Fail("总量应为非负整数。");
@@ -147,7 +176,7 @@ internal partial class MainWindow {
             }
             if(saved.Category.Length==0)saved.Category=BookAdvisor.Category(gradingTopics());
             saved.RecordChange(existing);
-            return Commit(lib=>{int index=lib.Entries.FindIndex(b=>b.Id==saved.Id);if(index<0)lib.Entries.Add(saved);else lib.Entries[index]=saved;},"已保存至「"+Model.States[saved.State]+"」");
+            return await CommitAsync(lib=>{int index=lib.Entries.FindIndex(b=>b.Id==saved.Id);if(index<0)lib.Entries.Add(saved);else lib.Entries[index]=saved;},"已保存至「"+Model.States[saved.State]+"」",d);
         };d.Loaded+=(s,e)=>name.Focus();d.ShowDialog();
     }
     void ProgressDialog(Entry e){
@@ -162,9 +191,9 @@ internal partial class MainWindow {
             var refreshTopics=AddChecklist(d.Fields,e.Topics,learned,()=>1,()=>{int v;return int.TryParse(field.Text,out v)&&v==e.Total;});
             field.TextChanged+=(s,a)=>refreshTopics();
         }
-        d.Submit=()=>{int at;if(!int.TryParse(field.Text,out at)||at<0||at>e.Total)return d.Fail("当前进度应为 0 到 "+e.Total+" 的整数。");
-            var copy=e.WithProgress(at,learned);return Commit(lib=>lib.Entries[lib.Entries.FindIndex(x=>x.Id==e.Id)]=copy,at==e.Total?"已完成，记录已归入已学习。":"已保存阅读进度");};
-        d.Loaded+=(s,a)=>{field.Focus();field.SelectAll();};field.KeyDown+=(s,a)=>{if(a.Key==Key.Enter){a.Handled=true;if(d.Submit())d.DialogResult=true;}};d.ShowDialog();
+        d.SubmitAsync=async ()=>{int at;if(!int.TryParse(field.Text,out at)||at<0||at>e.Total)return d.Fail("当前进度应为 0 到 "+e.Total+" 的整数。");
+            var copy=e.WithProgress(at,learned);return await CommitAsync(lib=>lib.Entries[lib.Entries.FindIndex(x=>x.Id==e.Id)]=copy,at==e.Total?"已完成，记录已归入已学习。":"已保存阅读进度",d);};
+        d.Loaded+=(s,a)=>{field.Focus();field.SelectAll();};field.KeyDown+=(s,a)=>{if(a.Key==Key.Enter){a.Handled=true;d.Confirm();}};d.ShowDialog();
     }
     void ProgressHistory(Entry entry){
         var d=new FormWindow(this,"页数更新记录",entry.Title+"  ·  本机当地时间",550,490,"关闭");
@@ -192,22 +221,23 @@ internal partial class MainWindow {
         d.Fields.Children.Add(U.FieldBox("辅助知识（有助于学习）",U.Card(U.End(useful,U.Button("选择辅助知识",()=>{
             if(PickTopics(d,"选择辅助知识",helpful))useful.Text=helpful.Count==0?"未指定":U.Join(helpful.Select(id=>M.Index[id].Name));})),10,U.Field)));
         d.Fields.Children.Add(U.FieldBox("验证任务",task));
-        d.Submit=()=>{if(name.Text.Trim()==""||branch.Text.Trim()==""||task.Text.Trim()=="")return d.Fail("请填写知识点名称、分支名称和可检验的任务。");
+        d.SubmitAsync=async ()=>{if(name.Text.Trim()==""||branch.Text.Trim()==""||task.Text.Trim()=="")return d.Fail("请填写知识点名称、分支名称和可检验的任务。");
             if(M.Topics.Any(t=>t.Area==Choice(area)&&t.Branch==branch.Text.Trim()&&t.Name==name.Text.Trim()))return d.Fail("这个分支已包含同名知识点。");
             var tnew=new Topic{Id="u"+Guid.NewGuid().ToString("N"),Name=name.Text.Trim(),Area=Choice(area),Branch=branch.Text.Trim(),Stage=Choice(stage),Level=level.SelectedIndex+1,Outcome=task.Text.Trim(),Needs=M.Topics.Where(t=>needs.Contains(t.Id)).Select(t=>t.Id).ToList()};
             tnew.Helpful=helpful.Except(needs).ToList();
-            if(!Commit(lib=>lib.Extra.Add(tnew),"知识点已纳入目录与能力评估"))return false;
+            if(!await CommitAsync(lib=>lib.Extra.Add(tnew),"知识点已纳入目录与能力评估",d))return false;
             FocusTopic(tnew);return true;};d.ShowDialog();
     }
     void CreateProfile(){
         var d=new FormWindow(this,"创建自定义学科","为这门学科设置 3 至 8 个能力维度，每一项会成为雷达图的一个轴。",560,450,"创建并打开");
         var name=U.Input("",45);var dims=U.Memo("理论基础，研究方法，实验实践，综合应用",65);
         d.Fields.Children.Add(U.FieldBox("学科名称",name));d.Fields.Children.Add(U.FieldBox("能力维度（用逗号或换行分隔）",dims));
-        d.Submit=()=>{string title=name.Text.Trim();var a=dims.Text.Split(new[]{',','，','、','\r','\n'},StringSplitOptions.RemoveEmptyEntries).Select(s=>s.Trim()).Where(s=>s!="").Distinct().ToList();
+        d.SubmitAsync=async ()=>{string title=name.Text.Trim();var a=dims.Text.Split(new[]{',','，','、','\r','\n'},StringSplitOptions.RemoveEmptyEntries).Select(s=>s.Trim()).Where(s=>s!="").Distinct().ToList();
             if(title==""||profiles.Any(p=>p.M.Data.Name==title))return d.Fail("请填写一个尚未使用的学科名称。");
             if(a.Count<3||a.Count>8||a.Any(s=>s.Length>12))return d.Fail("请设置 3 至 8 个不同维度，每个名称最多 12 个字符。");
             var lib=new Library{Name=title,Custom=true,Dimensions=a};var pnew=new Profile{M=new Model(lib),Path=Path.Combine(dataDir,"subject-"+Guid.NewGuid().ToString("N")+".xml")};
-            try{Repository.Save(lib,pnew.Path);}catch(Exception ex){return d.Fail(ex.Message);}profiles.Add(pnew);RefreshSharing();OpenSubject(pnew,"路线图");return true;};d.ShowDialog();
+            if(!await WriteLocalAsync(d,()=>Repository.Save(lib,pnew.Path),text=>d.Fail(text)))return false;
+            profiles.Add(pnew);RefreshSharing();OpenSubject(pnew,"路线图");return true;};d.ShowDialog();
     }
     void CalibrationHistory(){
         var d=new FormWindow(this,"旧版同题校准","当前参照为 "+Orbit.Measure.Standard+"。以下历史记录不计入当前评分。",670,540,"关闭");
@@ -239,10 +269,10 @@ internal partial class MainWindow {
         var test=U.Memo(old==null?"":old.Test);var own=U.Input(old==null?"":old.Own.ToString());var reference=U.Input(old==null?"":old.Reference.ToString());
         d.Fields.Children.Add(U.FieldBox("题集、测评日期与条件",test));d.Fields.Children.Add(U.Parts(U.FieldBox("我的原始成绩",own),U.FieldBox(Orbit.Measure.Standard+" 原始成绩",reference)));
         d.Fields.Children.Add(U.T("题集范围内按 min(1, 我的成绩 ÷ "+Orbit.Measure.Standard+" 成绩) 折算。其余知识点按学习记录与自测估算。合并时按难度加权，再做 1.6 次幂压缩。",12,U.Muted));
-        if(old!=null)d.Extra.Children.Add(U.Flat("恢复记录估分",()=>{if(Commit(lib=>lib.SetCalibration(area,null),"已恢复记录估分"))d.DialogResult=true;},U.Gold));
-        d.Submit=()=>{double x,y;if(scope.Count==0)return d.Fail("请选出题集考查的知识点。空维度可先在路线图添加知识点。");
+        if(old!=null)d.Extra.Children.Add(U.Flat("恢复记录估分",async ()=>{if(await CommitAsync(lib=>lib.SetCalibration(area,null),"已恢复记录估分",d))d.DialogResult=true;},U.Gold));
+        d.SubmitAsync=async ()=>{double x,y;if(scope.Count==0)return d.Fail("请选出题集考查的知识点。空维度可先在路线图添加知识点。");
             if(test.Text.Trim()==""||!double.TryParse(own.Text,out x)||!double.TryParse(reference.Text,out y)||!(x>=0&&x<=100&&y>0&&y<=100))return d.Fail("请填写题集条件及有效百分制成绩，Astra 成绩须大于零。");
-            return Commit(lib=>lib.SetCalibration(area,new Measure{Test=test.Text.Trim(),Own=x,Reference=y,Topics=members.Where(scope.Contains).ToList()}),"已将 "+scope.Count+" 项知识点纳入同题校准");};d.ShowDialog();
+            return await CommitAsync(lib=>lib.SetCalibration(area,new Measure{Test=test.Text.Trim(),Own=x,Reference=y,Topics=members.Where(scope.Contains).ToList()}),"已将 "+scope.Count+" 项知识点纳入同题校准",d);};d.ShowDialog();
     }
     void Sources(){
         var d=new FormWindow(this,"资料来源与评分口径","内置知识目录  ·  2026 年 12 月版",720,690,"关闭");

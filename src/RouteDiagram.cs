@@ -20,6 +20,13 @@ internal sealed class RouteLink {
     public RouteStation From,To;
     public bool Helpful,Preview;
     public int Count,Lit;
+    Geometry curve;
+    public Geometry Curve {
+        get{
+            if(curve==null){curve=Geometry.Parse(PathData(0));curve.Freeze();}
+            return curve;
+        }
+    }
     public string Color {get{return Lit>0?"#4FF5FF":Helpful?"#968EBF":"#517787";}}
     // A returning support link travels through the gutter above the destination.
     public string PathData(double offset){
@@ -98,6 +105,30 @@ internal sealed class RouteDiagram {
     }
     static string StageTitle(int depth){return depth==0?"起点":"先修层 "+depth.ToString("00");}
     static string BorderColor(RouteStation n){return n.Lit==n.Topics.Count?Laser:n.Lit>0?"#468F9B":n.Done>0?U.Gold:"#365563";}
+    // Connections share a small number of drawing layers. Keep each curve as
+    // a separate figure so dash patterns still start at each source.
+    static void WireLayer(Canvas layer,IEnumerable<RouteLink> links,AnimationClock clock){
+        foreach(var group in links.GroupBy(link=>link.Lit==0?(link.Helpful?0:1):link.Lit<link.Count?2:3)){
+            var sample=group.First();
+            var paths=new GeometryGroup();
+            foreach(var link in group)paths.Children.Add(link.Curve);
+            paths.Freeze();
+            Func<string,double,double,Path> stroke=(color,width,alpha)=>{
+                var p=new Path{Data=paths,Stroke=U.B(color),StrokeThickness=width,Opacity=alpha,IsHitTestVisible=false};
+                layer.Children.Add(p);return p;
+            };
+            bool lit=sample.Lit>0;
+            if(lit&&sample.Lit<sample.Count)stroke("#517787",1.4,.8).RenderTransform=new TranslateTransform(0,4);
+            if(lit)stroke(Laser,sample.Lit==sample.Count?8:4,.14);
+            var line=stroke(sample.Color,lit?2.4:1.2,lit?.9:sample.Helpful?.48:.68);
+            if(sample.Helpful)line.StrokeDashArray=new DoubleCollection{4,4};
+            if(lit&&clock!=null){
+                var pulse=stroke("#DBFEFF",2.6,1);pulse.StrokeDashArray=new DoubleCollection{3,17};
+                pulse.ApplyAnimationClock(Shape.StrokeDashOffsetProperty,clock);
+                pulse.Unloaded+=(s,e)=>pulse.BeginAnimation(Shape.StrokeDashOffsetProperty,null);
+            }
+        }
+    }
     public Canvas Draw(Action<RouteStation> open){
         var canvas=new Canvas{Width=Width,Height=Height,Background=U.B(Background)};
         foreach(var col in columns){
@@ -106,38 +137,28 @@ internal sealed class RouteDiagram {
         }
         var animation=new DoubleAnimation(20,0,TimeSpan.FromSeconds(.30)){RepeatBehavior=RepeatBehavior.Forever};
         var clock=Motion.Enabled?animation.CreateClock():null;
-        var wires=new Dictionary<RouteLink,Canvas>();
+        var wires=new Canvas{IsHitTestVisible=false};var completed=new Canvas{IsHitTestVisible=false};
+        var highlight=new Canvas{IsHitTestVisible=false};
+        canvas.Children.Add(wires);canvas.Children.Add(completed);canvas.Children.Add(highlight);
+        WireLayer(wires,links.Where(link=>link.Lit==0&&Visible(link)),null);
+        WireLayer(completed,links.Where(link=>link.Lit>0),clock);
+        var incident=links.SelectMany(link=>new[]{link.From,link.To},(link,node)=>new{link,node}).ToLookup(x=>x.node,x=>x.link);
         var cards=new Dictionary<RouteStation,Button>();
+        RouteStation active=null;
         Action<RouteStation> focus=node=>{
+            if(active==node)return;
+            active=node;
+            wires.Opacity=node==null?1:.09;completed.Opacity=node==null?1:.55;
+            highlight.Children.Clear();
+            if(node==null){
+                foreach(var card in cards.Values)card.Opacity=1;
+                return;
+            }
+            WireLayer(highlight,incident[node],clock);
             var adjacent=new HashSet<RouteStation>{node};
-            foreach(var pair in wires){
-                var link=pair.Key;bool incident=node!=null&&(link.From==node||link.To==node);
-                if(incident){adjacent.Add(link.From);adjacent.Add(link.To);}
-                pair.Value.Visibility=incident||Visible(link)?Visibility.Visible:Visibility.Collapsed;
-                pair.Value.Opacity=node==null||incident?1:link.Lit>0?.55:.09;
-            }
-            foreach(var pair in cards)pair.Value.Opacity=node==null||adjacent.Contains(pair.Key)?1:.4;
+            foreach(var link in incident[node]){adjacent.Add(link.From);adjacent.Add(link.To);}
+            foreach(var pair in cards)pair.Value.Opacity=adjacent.Contains(pair.Key)?1:.4;
         };
-        foreach(var link in links){
-            var wire=new Canvas{IsHitTestVisible=false,Visibility=Visible(link)?Visibility.Visible:Visibility.Collapsed};
-            canvas.Children.Add(wire);wires.Add(link,wire);
-            var geometry=Geometry.Parse(link.PathData(0));geometry.Freeze();
-            Func<string,double,double,Path> stroke=(c,w,opacity)=>{
-                var p=new Path{Data=geometry,Stroke=U.B(c),StrokeThickness=w,Opacity=opacity,IsHitTestVisible=false};
-                wire.Children.Add(p);return p;};
-            bool lit=link.Lit>0;
-            if(lit&&link.Lit<link.Count){
-                var pending=stroke("#517787",1.4,.8);pending.RenderTransform=new TranslateTransform(0,4);
-            }
-            if(lit)stroke(Laser,link.Lit==link.Count?8:4,.14);
-            var line=stroke(link.Color,lit?2.4:1.2,lit?.9:link.Helpful?.48:.68);
-            if(link.Helpful)line.StrokeDashArray=new DoubleCollection{4,4};
-            if(lit && clock!=null){
-                var pulse=stroke("#DBFEFF",2.6,1);pulse.StrokeDashArray=new DoubleCollection{3,17};
-                pulse.ApplyAnimationClock(Shape.StrokeDashOffsetProperty,clock);
-                pulse.Unloaded+=(s,e)=>pulse.BeginAnimation(Shape.StrokeDashOffsetProperty,null);
-            }
-        }
         foreach(var node in stations){
             var b=U.Button(node.Title,()=>open(node));var title=U.T(node.Title,13,U.Ink,true);
             title.TextWrapping=TextWrapping.NoWrap;title.TextTrimming=TextTrimming.CharacterEllipsis;

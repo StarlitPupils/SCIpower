@@ -17,30 +17,28 @@ internal partial class MainWindow {
         d.Fields.Children.Add(U.Search(search,"搜索自测知识点、分支或任务"));
         d.Fields.Children.Add(U.Margin(U.Parts(dimension,filter),0,9,0,9));
         var count=U.T("",12,U.Muted);d.Fields.Children.Add(count);
-        var list=new ListBox{Height=297,Background=U.B(U.Field),Foreground=U.B(U.Ink),BorderThickness=new Thickness(0)};
-        ScrollViewer.SetHorizontalScrollBarVisibility(list,ScrollBarVisibility.Disabled);
+        var list=new TopicList(297,t=>{
+            var e=M.EvidenceFor(t);
+            var value=e.Days==0&&e.Reading==0&&!e.Calibrated?"暂无证据":Model.Points(Model.Compress(e.Value))+" 分";
+            var title=U.End(U.T(t.Name,13,U.Ink,true),U.Margin(U.T(M.Status(t)+"   ·   "+value,11,U.Aqua),8,0,0,0));
+            return U.Margin(U.Col(title,U.Margin(U.T(t.Branch+"    ·    "+ReviewText(e),11,e.Due?U.Gold:U.Muted),0,4,0,0)),10,8,10,8);
+        });
         d.Fields.Children.Add(U.Margin(list,0,8,0,0));
         Action populate=()=>{
-            list.Items.Clear();
+            string key=search.Text.Trim();
             int f=filter.SelectedIndex;
-            var topics=M.Topics.Where(t=>(dimension.SelectedIndex==0||t.Area==Choice(dimension))&&Match(t,search.Text.Trim())&&
+            var topics=M.Topics.Where(t=>(dimension.SelectedIndex==0||t.Area==Choice(dimension))&&Match(t,key)&&
                 (f==0||f==1&&(M.Done(t)||M.Active(t))||f==2&&M.EvidenceFor(t).Days>0||f==3&&M.EvidenceFor(t).Due))
                 .OrderByDescending(t=>M.EvidenceFor(t).Due).ThenBy(t=>M.EvidenceFor(t).Due?M.EvidenceFor(t).ReviewDay:DateTime.MaxValue)
                 .ThenByDescending(t=>M.Done(t)||M.Active(t)).ThenBy(t=>t.Level);
-            foreach(var t in topics){
-                var e=M.EvidenceFor(t);
-                var value=e.Days==0&&e.Reading==0&&!e.Calibrated?"暂无证据":Model.Points(Model.Compress(e.Value))+" 分";
-                var title=U.End(U.T(t.Name,13,U.Ink,true),U.Margin(U.T(M.Status(t)+"   ·   "+value,11,U.Aqua),8,0,0,0));
-                list.Items.Add(new ListBoxItem{Tag=t,Content=U.Col(title,
-                    U.Margin(U.T(t.Branch+"    ·    "+ReviewText(e),11,e.Due?U.Gold:U.Muted),0,4,0,0)),Padding=new Thickness(10,8,10,8)});
-            }
+            list.ItemsSource=topics.ToList();
             count.Text=list.Items.Count>0?list.Items.Count+" 个知识点，优先列出到期复习和已学内容。":"没有匹配的知识点，请调整筛选条件。";
             d.Accept.IsEnabled=list.Items.Count>0;
             if(list.Items.Count>0){list.SelectedIndex=0;list.ScrollIntoView(list.SelectedItem);}
         };
         search.TextChanged+=(s,e)=>populate();filter.SelectionChanged+=(s,e)=>populate();dimension.SelectionChanged+=(s,e)=>populate();populate();
         Topic chosen=null;
-        d.Submit=()=>{var row=list.SelectedItem as ListBoxItem;if(row==null)return d.Fail("请选择知识点。");chosen=(Topic)row.Tag;return true;};
+        d.Submit=()=>{chosen=list.SelectedItem as Topic;return chosen!=null||d.Fail("请选择知识点。");};
         if(d.ShowDialog()==true&&chosen!=null)LogPractice(chosen);
     }
     void LogPractice(Topic topic){
@@ -80,16 +78,16 @@ internal partial class MainWindow {
                 d.Fields.Children.Add(U.Margin(U.End(U.Col(U.T(line,12,U.Soft,true),U.T(record.Note,12,U.Muted)),edit),0,5,0,6));
             }
         }
-        d.Submit=()=>{
+        d.SubmitAsync=async ()=>{
             int right,n;
             if(!int.TryParse(total.Text,out n)||n<1||n>1000||!int.TryParse(correct.Text,out right)||right<0||right>n)
                 return d.Fail("总数须为 1–1000 的整数，答对数应在 0 到总数之间。");
             if(notes.Text.Trim().Length==0)return d.Fail("请写明题目来源与核对结果。");
             var item=new Practice{TopicId=topic.Id,Mode=mode.SelectedIndex,Correct=right,Total=n,Note=notes.Text.Trim(),Utc=editing==null?DateTime.UtcNow:editing.Utc};
-            return Commit(lib=>{
+            return await CommitAsync(lib=>{
                 if(editing==null)lib.Practices.Add(item);
                 else lib.Practices[lib.Practices.IndexOf(editing)]=item;
-            },editing==null?"自测已保存，能力评估与推荐已更新":"自测已更正，保留原测试时间");
+            },editing==null?"自测已保存，能力评估与推荐已更新":"自测已更正，保留原测试时间",d);
         };
         d.ShowDialog();
     }

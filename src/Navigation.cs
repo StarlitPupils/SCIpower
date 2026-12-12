@@ -29,7 +29,7 @@ internal partial class MainWindow {
     }
     void GoBack(){if(backStack.Count>0){note.Visibility=System.Windows.Visibility.Collapsed;backStack.Pop()();}}
     void BackKey(object sender,KeyEventArgs e){
-        if(e.Key==Key.System&&e.SystemKey==Key.Left&&Keyboard.Modifiers==ModifierKeys.Alt){GoBack();e.Handled=true;}
+        if(!writing&&e.Key==Key.System&&e.SystemKey==Key.Left&&Keyboard.Modifiers==ModifierKeys.Alt){GoBack();e.Handled=true;}
     }
 }
 }

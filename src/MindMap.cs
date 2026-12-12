@@ -116,17 +116,24 @@ internal sealed class MindMap {
         result.Add(line);if(result.Count>2){result[1]=U.Short(result[1],Math.Max(2,result[1].Length-1))+"…";result.RemoveRange(2,result.Count-2);}
         return result;
     }
-    public Canvas Draw(Action<MapNode> open){
+    public Canvas Draw(Action<MapNode> open,out Action layout){
+        var positions=new List<Action>();
         var canvas=new Canvas{Width=Width,Height=Height,Background=U.B("#0B1B25")};
         var dots=new GeometryDrawing(U.B("#27424F"),null,new EllipseGeometry(new Point(2,2),.85,.85));
         canvas.Background=new DrawingBrush(dots){TileMode=TileMode.Tile,ViewportUnits=BrushMappingMode.Absolute,Viewport=new Rect(0,0,19,19),ViewboxUnits=BrushMappingMode.Absolute,Viewbox=new Rect(0,0,19,19)};
-        foreach(var e in Edges){var a=e.Start;var b=e.End;double mid=(a.X+b.X)/2;
-            var curve=new PathGeometry(new[]{new PathFigure(a,new[]{new BezierSegment(new Point(mid,a.Y),new Point(mid,b.Y),b,true)},false)});
+        foreach(var e in Edges){
+            var segment=new BezierSegment();
+            var figure=new PathFigure();figure.Segments.Add(segment);
+            var curve=new PathGeometry(new[]{figure});
             canvas.Children.Add(new Path{Data=curve,Stroke=U.B(e.To.Color),StrokeThickness=1.5,Opacity=.65,StrokeDashArray=e.Dashed?new DoubleCollection{4,3}:null,IsHitTestVisible=false});
+            positions.Add(()=>{
+                var a=e.Start;var b=e.End;double mid=(a.X+b.X)/2;
+                figure.StartPoint=a;segment.Point1=new Point(mid,a.Y);segment.Point2=new Point(mid,b.Y);segment.Point3=b;
+            });
         }
         foreach(var n in Nodes){
             var name=U.T(n.Title,n.Center?16:14,U.Ink,true);
-            name.TextAlignment=TextAlignment.Center;name.Width=n.Width-24;name.LineHeight=20;
+            name.TextAlignment=TextAlignment.Center;name.LineHeight=20;
             name.LineStackingStrategy=LineStackingStrategy.BlockLineHeight;name.MaxHeight=40;name.TextTrimming=TextTrimming.CharacterEllipsis;
             var cap=U.T(n.Caption,11,n.Color);cap.TextAlignment=TextAlignment.Center;
             FrameworkElement element;
@@ -137,9 +144,17 @@ internal sealed class MindMap {
                 button.Background=U.B("#122C38");button.BorderBrush=U.B("#326176");button.Padding=new Thickness(8,3,8,3);element=button;
             }
             if(n.Title.Length>11)element.ToolTip=n.Title;
-            element.Width=n.Width;element.Height=n.Height;
-            Canvas.SetLeft(element,n.X);Canvas.SetTop(element,n.Y);canvas.Children.Add(element);
+            canvas.Children.Add(element);
+            positions.Add(()=>{
+                element.Width=n.Width;element.Height=n.Height;name.Width=n.Width-24;
+                Canvas.SetLeft(element,n.X);Canvas.SetTop(element,n.Y);
+            });
         }
+        layout=()=>{
+            canvas.Width=Width;canvas.Height=Height;
+            foreach(var position in positions)position();
+        };
+        layout();
         return canvas;
     }
 }

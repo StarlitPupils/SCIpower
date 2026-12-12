@@ -27,5 +27,6 @@
 !/tests/
 !/tests/Regression.cs
 !/tests/UpdateRegression.cs
+!/tests/DesktopRegression.cs
 !/releases/
 !/releases/*.md

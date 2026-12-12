@@ -3,6 +3,7 @@ using System.IO;
 using System.Linq;
 using System.Reflection;
 using System.Threading;
+using System.Threading.Tasks;
 using System.Diagnostics;
 using System.Collections.Generic;
 using System.Windows;
@@ -148,12 +149,41 @@ internal partial class MainWindow:Window {
         if(focus!=null){mapArea=focus.Area;mapBranch=focus.Branch;selectedTopic=focus.Id;roadTab=0;mapBack=backStack.Peek();}
         NavigateCore(tab);
     }
-    bool Commit(Action<Library> change,string message){
-        try {
-            var next=M.Data.Copy();change(next);M.KeepReferencedPapers(next);var candidate=new Model(next,subject.Readings);
-            Repository.Save(next,subject.Path);subject.M=candidate;RefreshSharing();
-        } catch(Exception ex){MessageBox.Show(this,"无法保存本次修改。\n"+ex.Message,"本地存储",MessageBoxButton.OK,MessageBoxImage.Error);return false;}
-        Render();Toast(message);return true;
+    // A single save at a time, with the editing surface locked until the
+    // durable replace completes. Only the snapshot, never WPF, runs on a worker.
+    bool writing;
+    async Task<bool> WriteLocalAsync(Window editor,Action save,Action<string> report){
+        if(writing)return false;
+        var content=(UIElement)editor.Content;
+        System.ComponentModel.CancelEventHandler guard=(s,e)=>e.Cancel=true;
+        writing=true;
+        Closing+=guard;
+        if(editor!=this)editor.Closing+=guard;
+        content.IsEnabled=false;
+        try{
+            await Task.Run(save);
+            return true;
+        }catch(Exception ex){
+            report("无法保存本次修改。"+ex.GetBaseException().Message);
+            return false;
+        }finally{
+            content.IsEnabled=true;
+            if(editor!=this)editor.Closing-=guard;
+            Closing-=guard;writing=false;
+            SchedulePendingFrontier();
+        }
+    }
+    async Task<bool> CommitAsync(Action<Library> change,string message,FormWindow editor=null){
+        if(writing)return false;
+        var target=subject;
+        Action<string> report=text=>{if(editor!=null)editor.Fail(text);else Toast(text);};
+        Library next;Model candidate;
+        try{
+            next=target.M.Data.Copy();change(next);target.M.KeepReferencedPapers(next);
+            candidate=new Model(next,target.Readings);
+        }catch(Exception ex){report("无法保存本次修改。"+ex.Message);return false;}
+        if(!await WriteLocalAsync(editor??(Window)this,()=>Repository.Save(next,target.Path),report))return false;
+        target.M=candidate;RefreshSharing();Render();Toast(message);return true;
     }
     Button Nav(string text,string glyph,Action go,bool active=false,string count=null){
         string color=active?U.Mint:U.Soft;
