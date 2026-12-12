@@ -1,0 +1,340 @@
+dis|2|计算机数学|Mathematics for Computer Science|Eric Lehman, F. T. Leighton, Albert R. Meyer|logic,proof,graph,prob,m_logic,m_proof,m_set,m_relation,m_division,m_congruence,m_count,m_recurrence,m_graph,m_tree,m_conditional
+mitmath|2|线性代数导论|Introduction to Linear Algebra|Gilbert Strang|linear,m_matrix,m_linear,m_det,m_eigen,m_inner,m_spectral,m_lu,p_matrix
+cal2|1|微积分与解析几何|Calculus with Analytic Geometry|George F. Simmons|calc,m_functions,m_limits,m_continuous,m_derivative,m_integral,m_series,m_multi,m_multiple,m_coordinate
+numerical|3|数值线性代数|Numerical Linear Algebra|Lloyd N. Trefethen, David Bau III|numeric,linear,m_conditioning,m_lu,m_qr,m_iteration,m_krylov,p_iteration
+convex|3|凸优化|Convex Optimization|Stephen Boyd, Lieven Vandenberghe|opt,m_convex,m_unconstrained,m_dualopt,m_lpopt,p_optimization
+sig|2|信号与系统|Signals and Systems|Alan V. Oppenheim, Alan S. Willsky, S. Hamid Nawab|signal,audio,m_transform,m_samplingtheory,p_sampling,p_filter,p_fourier
+prob2|2|概率导论|Introduction to Probability|Dimitri P. Bertsekas, John N. Tsitsiklis|prob,stoch,m_events,m_conditional,m_variable,m_joint,m_moment,m_markov,m_poisson,p_prob
+info|3|信息论基础|Elements of Information Theory|Thomas M. Cover, Joy A. Thomas|info,ecc,m_entropy,m_capacity,m_coding
+caus|3|因果推断|Causal Inference: What If|Miguel A. Hernán, James M. Robins|causal,causalml,m_causal,m_causalrep
+mitcs|2|算法导论|Introduction to Algorithms|Thomas H. Cormen, Charles E. Leiserson, Ronald L. Rivest, Clifford Stein|ds,complex,alg,dp,galg,stralg,rand,advds,m_recurrence,m_graph,m_flow,m_dp,m_approx
+alg|2|算法|Algorithms|Robert Sedgewick, Kevin Wayne|ds,complex,alg,galg,stralg,m_graph,m_tree
+sketch|5|流式计算与草图|Data Streams: Algorithms and Applications|S. Muthukrishnan|streamalg,sketchlb,sketchrep
+succinct|4|简洁数据结构|Compact Data Structures|Gonzalo Navarro|advds,succinct,stralg
+sipser|3|计算理论导引|Introduction to the Theory of Computation|Michael Sipser|automata,theory,m_recursive,m_decide
+cc|4|计算复杂性|Computational Complexity: A Modern Approach|Sanjeev Arora, Boaz Barak|theory,circuitth,proofsys,rand
+fpt|4|参数化算法|Parameterized Algorithms|Marek Cygan et al.|param,galg
+qinfo|4|量子计算与量子信息|Quantum Computation and Quantum Information|Michael A. Nielsen, Isaac L. Chuang|quantum,p_qubit,p_entangle,p_channel,p_qalg,p_qec,p_density,p_decohere
+or|3|运筹学导论|Introduction to Operations Research|Frederick S. Hillier, Gerald J. Lieberman|integer,sim,m_lpopt,m_integeropt,m_transport,m_queue,m_dp,m_model
+agt|4|算法博弈论|Algorithmic Game Theory|Noam Nisan, Tim Roughgarden, Éva Tardos, Vijay V. Vazirani (eds.)|game,mas,m_game,m_mechanism,m_gamecheck
+digital|2|数字设计与计算机体系结构|Digital Design and Computer Architecture|David Money Harris, Sarah L. Harris|binary,circuit,fsm,hdl,cpu,pipe,mem,io,mcu,datapath
+cmusys|2|深入理解计算机系统|Computer Systems: A Programmer's Perspective|Randal E. Bryant, David R. O’Hallaron|binary,cpu,mem,io,vm,concur,perf,appnet,file
+arch|4|计算机体系结构量化研究|Computer Architecture: A Quantitative Approach|John L. Hennessy, David A. Patterson|pipe,mem,coher,power,accel,par,gpu,memorywall,archbench
+vlsi|3|超大规模集成电路设计|CMOS VLSI Design|Neil H. E. Weste, David Money Harris|vlsi,power,timing,variation,datapath
+eda|4|集成电路物理设计|VLSI Physical Design: From Graph Partitioning to Timing Closure|Andrew B. Kahng, Jens Lienig, Igor L. Markov, Jin Hu|placement,timing,siliconrep
+fpga|4|高层次综合|Parallel Programming for FPGAs|Ryan Kastner, Janarbek Matai, Stephen Neuendorffer|fpga,hls,hdl,codesign
+hw|4|硬件验证|SystemVerilog for Verification|Chris Spear, Greg Tumbush|verifyhw,hdl
+chip|5|芯片集成与封装|Chiplet Design and Heterogeneous Integration Packaging|John H. Lau|chiplet
+embed|3|嵌入式系统|Introduction to Embedded Systems: A Cyber-Physical Systems Approach|Edward A. Lee, Sanjit A. Seshia|mcu,rt,fsm,control,codesign,sched
+iot|3|物联网|Internet of Things: A Hands-On Approach|Arshdeep Bahga, Vijay Madisetti|iot,mcu
+os2|2|操作系统导论|Operating Systems: Three Easy Pieces|Remzi H. Arpaci-Dusseau, Andrea C. Arpaci-Dusseau|os,concur,vm,file,kernel
+linux|3|系统性能|Systems Performance: Enterprise and the Cloud|Brendan Gregg|kernel,perf,measureNet,itops
+net2|2|计算机网络|Computer Networking: A Top-Down Approach|James F. Kurose, Keith W. Ross|net,transport,rout,appnet,wireless,sdn,p2p,netsec
+gpu|3|大规模并行编程|Programming Massively Parallel Processors|David B. Kirk, Wen-mei W. Hwu, Izzat El Hajj|par,gpu,accel,locality,p_parallel
+hpc|4|并行计算|Introduction to High Performance Computing for Scientists and Engineers|Georg Hager, Gerhard Wellein|hpc,par,locality,collective,hpcenergy,p_parallel
+dist|3|分布式系统|Distributed Systems|Maarten van Steen, Andrew S. Tanenbaum|dist,cons,p2p,events,virt,resilience
+ds|3|数据密集型应用系统设计|Designing Data-Intensive Applications|Martin Kleppmann|dist,dstore,cons,events,crdt,transactions,georep,txn,nosql,ddb,stream,columnstore
+ledger|3|区块链基础|Bitcoin and Cryptocurrency Technologies|Arvind Narayanan et al.|ledger,cons
+cloud|3|云计算|Cloud Computing: Concepts, Technology & Architecture|Thomas Erl, Zaigham Mahmood, Ricardo Puttini|cloud,virt,infra
+sre|3|站点可靠性工程|Site Reliability Engineering|Betsy Beyer, Chris Jones, Jennifer Petoff, Niall Richard Murphy (eds.)|sre,itops,infra,resilience
+serverless|3|无服务器架构|Serverless Architectures on AWS|Peter Sbarski, Yan Cui, Ajay Nair|serverless,cloud,backend
+tiny|3|端侧机器学习|TinyML|Pete Warden, Daniel Situnayake|edgeai,mcu,iot
+notes|2|计算机程序的构造和解释|Structure and Interpretation of Computer Programs|Harold Abelson, Gerald Jay Sussman, Julie Sussman|code,abstract,paradigm,interp
+python|1|Python 编程入门|Think Python|Allen B. Downey|code,abstract,debug
+git|1|版本控制|Pro Git|Scott Chacon, Ben Straub|git
+logic|4|程序设计语言基础|Practical Foundations for Programming Languages|Robert Harper|types,paradigm,interp,logicalrel,m_lambda,m_types
+compiler|3|编译原理|Compilers: Principles, Techniques, and Tools|Alfred V. Aho, Monica S. Lam, Ravi Sethi, Jeffrey D. Ullman|comp,compopt,runtime,analysis
+dsl|3|领域特定语言|Domain-Specific Languages|Martin Fowler|dsl
+rust|2|Rust 编程语言|The Rust Programming Language|Steve Klabnik, Carol Nichols|ownership,concur
+software|2|软件工程|Software Engineering|Ian Sommerville|req,arch,testing,maint,proj
+api|3|接口设计|API Design Patterns|J. J. Geewax|api,backend
+build|3|持续交付|Continuous Delivery|Jez Humble, David Farley|build,testing,maint
+empse|4|软件工程实证研究|Experimentation in Software Engineering|Claes Wohlin et al.|empse,softwaretrial,repstudy,artifactlab
+modelcheck|4|模型检验原理|Principles of Model Checking|Christel Baier, Joost-Pieter Katoen|formal,modelcheck,temporal,probcheck
+analysis|4|程序分析|Principles of Program Analysis|Flemming Nielson, Hanne R. Nielson, Chris Hankin|analysis,formal
+web|2|Web 开发|Learning Web Design|Jennifer Niederst Robbins|web
+mobile|2|移动开发|Android Programming: The Big Nerd Ranch Guide|Bryan Sills et al.|mobile
+is|2|管理信息系统|Management Information Systems: Managing the Digital Firm|Kenneth C. Laudon, Jane P. Laudon|is,enterprise,decision,itgov,ecommerce
+db|2|数据库系统概念|Database System Concepts|Abraham Silberschatz, Henry F. Korth, S. Sudarshan|sql,schema,index,txn,nosql,ddb,joinopt,columnstore
+etl|3|数据工程|Fundamentals of Data Engineering|Joe Reis, Matt Housley|etl,warehouse,stream,lineage,metadata
+data|3|大规模数据挖掘|Mining of Massive Datasets|Jure Leskovec, Anand Rajaraman, Jeffrey D. Ullman|mine,reco,networkdata,streamalg
+spatial|3|空间数据分析|Statistics for Spatial Data|Noel Cressie|spatial,m_spatial
+retrieval|3|信息检索导论|Introduction to Information Retrieval|Christopher D. Manning, Prabhakar Raghavan, Hinrich Schütze|retrieval,vector
+kg|3|语义网|Semantic Web for the Working Ontologist|Dean Allemang, James Hendler|kg,semantic
+library|2|信息组织|The Organization of Information|Arlene G. Taylor, Daniel N. Joudrey|library,metadata
+berai|2|人工智能：一种现代方法|Artificial Intelligence: A Modern Approach|Stuart Russell, Peter Norvig|search,solver,know,plan,pgm,evol,heur,mas,cog
+pgm|4|概率图模型|Probabilistic Graphical Models|Daphne Koller, Nir Friedman|pgm,bayes
+neuro|4|神经符号系统|Neural-Symbolic Cognitive Reasoning|Artur S. d’Avila Garcez, Luís C. Lamb, Dov M. Gabbay|neurosym,cog
+fuzzy|3|模糊逻辑|Fuzzy Logic with Engineering Applications|Timothy J. Ross|fuzzy
+ml|3|模式识别与机器学习|Pattern Recognition and Machine Learning|Christopher M. Bishop|ml,unsup,kernelml,pgm,bayes,rep,eval
+learn|4|机器学习理论|Understanding Machine Learning: From Theory to Algorithms|Shai Shalev-Shwartz, Shai Ben-David|learnth,online,kernelml
+transfer|4|迁移学习|Transfer Learning|Qiang Yang, Yu Zhang, Wenyuan Dai, Sinno Jialin Pan|transfer,domain
+graphml|3|图表示学习|Graph Representation Learning|William L. Hamilton|graphml,networkdata
+automl|4|自动机器学习|Automated Machine Learning|Frank Hutter, Lars Kotthoff, Joaquin Vanschoren (eds.)|autolearn,eval
+vision|3|深度学习|Deep Learning|Ian Goodfellow, Yoshua Bengio, Aaron Courville|nn,rep,gen,sequence,recurmodel
+udl|3|理解深度学习|Understanding Deep Learning|Simon J. D. Prince|nn,att,diff,gen,graphml
+nlp|3|语音与语言处理|Speech and Language Processing|Daniel Jurafsky, James H. Martin|nlp,langtask,asr,audio,sequence
+vis|3|计算机视觉|Computer Vision: Algorithms and Applications|Richard Szeliski|vision,vision3d,image,geom,imaging
+multi|4|多模态学习|Multimodal Large Models|Liang Lin, Yang Liu|multi,vlm
+rl|3|强化学习|Reinforcement Learning: An Introduction|Richard S. Sutton, Andrew G. Barto|rl,offrl
+robot|3|概率机器人|Probabilistic Robotics|Sebastian Thrun, Wolfram Burgard, Dieter Fox|robot,slam,embodied
+llm|3|从零构建大语言模型|Build a Large Language Model (From Scratch)|Sebastian Raschka|att,data,pretrain,post,tokenstudy,lmexp,peft
+llms|4|大语言模型|大语言模型|赵鑫、李军毅、周昆、唐天一、文继荣|pretrain,infer,post,align,rag,agent,context,aeval,lmscience
+mlsys|4|机器学习系统工程|Machine Learning Systems|Vijay Janapa Reddi et al.|moe,infer,disttrain,specdecode,edgeai
+aieng|3|AI 应用工程|AI Engineering: Building Applications with Foundation Models|Chip Huyen|agent,context,aeval,rag,infer,eval
+reason|4|推理模型|Build a Reasoning Model (From Scratch)|Sebastian Raschka|testtime,post,selfimprove
+edit2|5|机器遗忘|Machine Unlearning: Concepts, Techniques and Applications|Rajan Gupta, Anamika Gupta, Sarabjeet Kaur Kochhar, Saibal K. Pal|editml
+neural|4|神经渲染|Neural Rendering in Action|Preetish Kakkar et al.|neuralrender,render
+mlops|3|机器学习系统|Designing Machine Learning Systems|Chip Huyen|mlops,driftdata,eval,databench
+crypto|4|现代密码学|A Graduate Course in Applied Cryptography|Dan Boneh, Victor Shoup|cryptobasic,advcrypto,pki,auth
+sec|3|安全工程|Security Engineering|Ross Anderson|sec,secure,syssec,netsec,ir,risk,humansec,auth
+forensic|3|数字取证|Digital Evidence and Computer Crime|Eoghan Casey|forensic,ir
+dp|4|差分隐私|The Algorithmic Foundations of Differential Privacy|Cynthia Dwork, Aaron Roth|privacy,dpaccount,privinfer,privpractice
+fed|4|联邦学习|Federated Learning: Privacy and Incentive|Qiang Yang et al.|fed,pets
+fair|3|公平机器学习|Fairness and Machine Learning|Solon Barocas, Moritz Hardt, Arvind Narayanan|fair,modelaudit
+guard|4|AI 安全|Introduction to AI Safety, Ethics, and Society|Dan Hendrycks|safety,guard,align
+gfx|3|计算机图形学|Fundamentals of Computer Graphics|Steve Marschner, Peter Shirley|geom,render,anim
+viz|2|可视化分析|Visualization Analysis and Design|Tamara Munzner|viz
+cad|3|几何建模|Curves and Surfaces for CAGD|Gerald Farin|geom,cad
+ux|2|交互设计|Interaction Design: Beyond Human-Computer Interaction|Yvonne Rogers, Helen Sharp, Jennifer Preece|ui,ux,access,cscw,inputdesign,participatory
+xr|3|虚拟现实|Virtual Reality|Steven M. LaValle|xr,wear
+hai|3|以人为本的 AI|Human-Centered AI|Ben Shneiderman|hai
+hci|4|人机交互研究方法|Research Methods in Human-Computer Interaction|Jonathan Lazar, Jinjuan Heidi Feng, Harry Hochheiser|hcilong,hcireplicate,participatory
+bio|3|生物信息算法|Bioinformatics Algorithms: An Active Learning Approach|Phillip Compeau, Pavel Pevzner|bioinfo
+edu|3|教育技术|Handbook of Learning Analytics|Charles Lang et al. (eds.)|edu
+gis|2|地理信息科学|Geographic Information Science and Systems|Paul A. Longley et al.|gisapp
+med|3|医学信息学|Biomedical Informatics|Edward H. Shortliffe, James J. Cimino (eds.)|medinfo
+social|3|网络与社会计算|Networks, Crowds, and Markets|David Easley, Jon Kleinberg|socialcomp,networkdata,game,p_network
+industry|3|工业信息化|Industry 4.0: The Industrial Internet of Things|Alasdair Gilchrist|industry
+ethic|2|计算伦理|Ethics for the Information Age|Michael J. Quinn|ethic,gov
+green|3|可持续计算|Green IT: Technologies and Applications|Jae H. Kim, Myung J. Lee (eds.)|green
+teach|2|计算机教学|Teaching Tech Together|Greg Wilson|teach
+spectral|4|谱图理论|Spectral Graph Theory|Fan R. K. Chung|spectrum,m_graphspectral
+sparse|5|谱图与稀疏化|Spectral and Algebraic Graph Theory|Daniel A. Spielman|spectrum,sparsify,m_graphspectral
+proof|4|形式化程序证明|Software Foundations: Programming Language Foundations|Benjamin C. Pierce et al.|verifiedcomp,m_formal
+artifact|3|研究复现|The Practice of Reproducible Research|Justin Kitzes, Daniel Turek, Fatma Deniz (eds.)|artifact,artifactlab,repstudy,databench,p_reproduce,p_replication,p_benchmark
+join|5|数据库理论|Foundations of Databases|Serge Abiteboul, Richard Hull, Victor Vianu|joinbounds,dbtransfer,joinopt
+prov|5|数据来源与溯源|Provenance in Databases: Why, How, and Where|James Cheney, Laura Chiticariu, Wang-Chiew Tan|semiring,lineage
+priv|3|数据隐私|The Ethical Algorithm|Michael Kearns, Aaron Roth|datamin,privacy,fair
+safe|4|可靠性与安全论证|Engineering a Safer World|Nancy G. Leveson|assure,assuretransfer
+uncert|4|预测不确定性|A Gentle Introduction to Conformal Prediction and Distribution-Free Uncertainty Quantification|Anastasios N. Angelopoulos, Stephen Bates|conformal,shiftcover,calibration
+emerg|4|神经形态计算|Neuromorphic Computing Principles and Organization|Abderazek Ben Abdallah, Khanh N. Dang|emerginghw,accel
+tree|2|离散数学及其应用|Discrete Mathematics and Its Applications|Kenneth H. Rosen|logic,proof,graph,m_logic,m_set,m_relation,m_proof,m_map,m_prime,m_count,m_graph,m_tree,m_recurrence
+how|1|证明入门|How to Prove It|Daniel J. Velleman|proof,logic,m_set,m_logic,m_proof,m_map,m_relation,m_card,m_order
+set|4|集合论|Set Theory|Thomas Jech|m_ordinal,m_choice,m_zfc,m_forcing,m_card
+order|3|格与序|Introduction to Lattices and Order|B. A. Davey, H. A. Priestley|m_order,m_lattice
+enderton|3|数理逻辑|A Mathematical Introduction to Logic|Herbert B. Enderton|logic,m_syntax,m_deduct,m_compact,m_recursive,m_godel,m_decide
+model|4|模型论|Model Theory: An Introduction|David Marker|m_models,m_eliminate,m_stability
+cut|4|证明论|Basic Proof Theory|A. S. Troelstra, H. Schwichtenberg|m_cut,m_prooftheory
+reverse|5|反向数学|Subsystems of Second Order Arithmetic|Stephen G. Simpson|m_reverse
+cat|3|范畴论|Category Theory in Context|Emily Riehl|m_cat,m_functor,m_yoneda,m_limitcat,m_adjoint
+topos|5|拓扑斯论|Sheaves in Geometry and Logic|Saunders Mac Lane, Ieke Moerdijk|m_topos,m_sheaf
+lean|3|形式化数学|Mathematics in Lean|Jeremy Avigad, Patrick Massot|m_formal,m_prooflib
+type|4|同伦类型论|Homotopy Type Theory: Univalent Foundations of Mathematics|The Univalent Foundations Program|m_dependent,m_hott,m_types
+read|1|数学学习方法|How to Study for a Mathematics Degree|Lara Alcock|m_reading,m_proof
+hist|2|数学史|Mathematics and Its History|John Stillwell|m_history
+writing|2|数学写作|Handbook of Writing for the Mathematical Sciences|Nicholas J. Higham|comm,m_writing,m_research,m_synthesis
+edu2|3|数学教育|Mathematical Problem Solving|Alan H. Schoenfeld|m_education
+method|2|研究方法|The Craft of Research|Wayne C. Booth et al.|research,comm,m_reading,m_research,m_writing,m_synthesis,p_research,p_reproduce
+linalg|2|线性代数|Linear Algebra Done Right|Sheldon Axler|linear,m_linear,m_eigen,m_inner,m_spectral,m_dual,m_det
+art|2|代数|Algebra|Michael Artin|algebra,m_matrix,m_linear,m_det,m_group,m_quotient,m_action,m_ring,m_poly,m_field,m_galois
+algebra|3|抽象代数|Abstract Algebra|David S. Dummit, Richard M. Foote|algebra,m_group,m_quotient,m_action,m_sylow,m_solvable,m_ring,m_poly,m_module,m_field,m_finitefield,m_split,m_galois,m_radicals,m_rep,m_tensor
+geomgroup|4|几何群论|Geometric Group Theory: An Introduction|Clara Löh|m_geomgroup
+comm|3|交换代数|Introduction to Commutative Algebra|M. F. Atiyah, I. G. Macdonald|m_ring,m_module,m_local,m_noether
+comm2|4|交换代数与代数几何|Commutative Algebra with a View Toward Algebraic Geometry|David Eisenbud|m_noether,m_commresearch,m_resolution
+ig|5|逆伽罗瓦理论|Inverse Galois Theory|Gunter Malle, B. Heinrich Matzat|m_invgalois
+rep|4|表示论|Representation Theory: A First Course|William Fulton, Joe Harris|m_rep,m_character,m_lie,m_roots,m_exterior,m_tensor,p_lie
+qgroup|5|量子群|A Guide to Quantum Groups|Vyjayanthi Chari, Andrew Pressley|m_quantum,m_hopf,m_repcat
+brauer|4|非交换代数|Noncommutative Algebra|Benson Farb, R. Keith Dennis|m_algebra,m_brauer
+hom|4|同调代数|An Introduction to Homological Algebra|Charles A. Weibel|m_chain,m_exact,m_resolution,m_sequence,m_derived
+k|5|代数 K 理论|The K-book: An Introduction to Algebraic K-Theory|Charles A. Weibel|m_kgroup
+nt|2|初等数论|An Introduction to the Theory of Numbers|G. H. Hardy, E. M. Wright|m_integers,m_division,m_prime,m_congruence,m_euler,m_reciprocity,m_dioph,m_continued,m_pell,m_latticegeo
+an|3|解析数论|Introduction to Analytic Number Theory|Tom M. Apostol|m_arithfunc,m_dirichlet,m_zeta,m_lseries
+sieve|5|解析数论方法|Analytic Number Theory|Henryk Iwaniec, Emmanuel Kowalski|m_sieve,m_primecheck,m_lseries
+trans|5|超越数|Transcendental Number Theory|Alan Baker|m_transcend,m_dioph
+algn|4|代数数论|Algebraic Number Theory|Jürgen Neukirch|m_alginteger,m_norm,m_dedekind,m_classgroup,m_ramify,m_classfield,m_localfield
+padic|4|p 进分析|p-adic Numbers: An Introduction|Fernando Q. Gouvêa|m_padic,m_hensel,m_padicseries
+local|4|算术基础|A Course in Arithmetic|Jean-Pierre Serre|m_localglobal,m_padic,m_modular
+iwasawa|5|圆分域|Introduction to Cyclotomic Fields|Lawrence C. Washington|m_iwasawa,m_classgroup
+mod|4|模形式|A First Course in Modular Forms|Fred Diamond, Jerry Shurman|m_mobius,m_modular,m_hecke,m_modcurve
+lang|5|自守形式|Automorphic Forms and Representations|Daniel Bump|m_automorphic,m_langlands
+ell|4|椭圆曲线算术|The Arithmetic of Elliptic Curves|Joseph H. Silverman|m_projective,m_height,m_elliptic,m_pointcount,m_mordell,m_ellresearch
+etale|5|平展上同调|Étale Cohomology|James S. Milne|m_etale
+ana|3|数学分析原理|Principles of Mathematical Analysis|Walter Rudin|m_limits,m_continuous,m_series,m_derivative,m_integral,m_multi,m_implicit,m_forms,m_metric,m_compactspace
+vector|2|多元微积分|Vector Calculus, Linear Algebra, and Differential Forms|John H. Hubbard, Barbara Burke Hubbard|m_multi,m_multiple,m_vectorcalc,m_implicit,m_forms,p_vec
+asym|4|渐近分析|Asymptotics and Special Functions|Frank W. J. Olver|m_asymptotic,m_stationary,p_special
+real|3|实分析|Real Analysis: Modern Techniques and Their Applications|Gerald B. Folland|m_sigma,m_measure,m_lebesgue,m_fubini,m_radon,m_lp,m_distribution,m_transform
+gmt|5|几何测度论|Geometric Measure Theory|Herbert Federer|m_gmt
+complex|3|复分析|Complex Analysis|Lars V. Ahlfors|m_complex,m_holomorphic,m_residue,m_conformal,m_analyticcont,m_mobius,p_residue
+scv|4|多复变函数|Function Theory of Several Complex Variables|Steven G. Krantz|m_scv
+func|3|泛函分析|A Course in Functional Analysis|John B. Conway|m_banach,m_hilbert,m_bounded,m_compactop,m_operatoralg
+spec|5|算子谱理论|Methods of Modern Mathematical Physics I: Functional Analysis|Michael Reed, Barry Simon|m_spectralresearch,m_hilbert,m_bounded,p_operator
+four|3|傅里叶变换及应用|The Fourier Transform and Its Applications|Brad G. Osgood|signal,m_fourier,m_transform,m_distribution,m_samplingtheory,p_fourier
+harm|4|调和分析|Classical Fourier Analysis|Loukas Grafakos|m_lp,m_fourier,m_harmonic
+ode|2|微分方程|Elementary Differential Equations with Boundary Value Problems|C. Henry Edwards, David E. Penney|m_ode,m_odeexist,m_phase,m_pde,p_ode,p_osc,p_damp
+nonlinear|3|非线性动力学与混沌|Nonlinear Dynamics and Chaos|Steven H. Strogatz|m_phase,m_bifurcate,m_dynamics,p_phase,p_bifur,p_chaos,p_poincare,p_chaosrep
+erg|4|遍历理论|An Introduction to Ergodic Theory|Peter Walters|m_ergodic,m_dynamics
+pde|4|偏微分方程|Partial Differential Equations|Lawrence C. Evans|m_pde,m_sobolev,m_variation,m_pdeweak,m_nonlinear,m_regularity,p_pde
+nse|5|流体数学|Navier-Stokes Equations and Nonlinear Functional Analysis|Roger Temam|m_fluid,p_flowrep
+geom|2|几何学|Geometry: Euclid and Beyond|Robin Hartshorne|m_euclid,m_hyperbolic
+quad|2|解析几何|Analytic Geometry|Gordon Fuller, Dalton Tarwater|m_coordinate,m_quadric
+project|3|射影几何|Projective Geometry|H. S. M. Coxeter|m_projectgeom,m_quadric
+top2|2|拓扑学|Topology|James R. Munkres|m_metric,m_topology,m_compactspace,m_productspace,m_separation,m_paths,m_cover
+desc|4|描述集合论|Classical Descriptive Set Theory|Alexander S. Kechris|m_descriptive
+at|3|代数拓扑|Algebraic Topology|Allen Hatcher|m_paths,m_cover,m_simplicial,m_cohomology,m_homotopy,m_chain
+persistent|4|计算拓扑|Computational Topology: An Introduction|Herbert Edelsbrunner, John Harer|m_persistent,m_simplicial
+geometry|3|曲线与曲面|Differential Geometry of Curves and Surfaces|Manfredo P. do Carmo|m_curve,m_surface,m_geodesic,m_curvature
+man|4|光滑流形|Introduction to Smooth Manifolds|John M. Lee|m_manifold,m_forms,m_transverse
+diff|4|微分拓扑|Differential Topology|Victor Guillemin, Alan Pollack|m_transverse,m_cobordism
+riem|4|黎曼几何|Riemannian Geometry|Peter Petersen|m_riemann,m_geodesic,m_curvature,m_comparegeom
+symp|4|辛拓扑|Introduction to Symplectic Topology|Dusa McDuff, Dietmar Salamon|m_symplectic
+ricci|5|里奇流|The Ricci Flow: An Introduction|Bennett Chow, Dan Knopf|m_ricci,m_georesearch
+ag|4|代数几何|Algebraic Geometry|Robin Hartshorne|m_variety,m_sheaf,m_scheme,m_divisor,m_projective
+riems|4|黎曼曲面|Lectures on Riemann Surfaces|Otto Forster|m_riemannsurface,m_divisor
+moduli|5|模空间|Moduli of Curves|Joe Harris, Ian Morrison|m_moduli
+knot|3|扭结理论|The Knot Book|Colin C. Adams|m_knots,m_knotpoly
+three|4|三维拓扑|Three-Dimensional Geometry and Topology|William P. Thurston|m_threemanifold,m_surfacetop
+morse|4|莫尔斯理论|Morse Theory|John Milnor|m_morse
+floer|5|弗洛尔同调|Morse Theory and Floer Homology|Michèle Audin, Mihai Damian|m_floer,m_morse
+durrett|4|概率论|Probability: Theory and Examples|Rick Durrett|stoch,m_probmeasure,m_signature,m_convergence,m_clt,m_markov,m_martingale,m_brownian
+large|5|大偏差|Large Deviations Techniques and Applications|Amir Dembo, Ofer Zeitouni|m_deviation,p_largedev
+sde|4|随机微分方程|Stochastic Differential Equations|Bernt Øksendal|m_brownian,m_ito,m_sde
+spde|5|随机偏微分方程|Stochastic Equations in Infinite Dimensions|Giuseppe Da Prato, Jerzy Zabczyk|m_spde
+rough|5|粗糙路径|A Course on Rough Paths|Peter K. Friz, Martin Hairer|m_rough
+statinf|3|统计推断|Statistical Inference|George Casella, Roger L. Berger|stat,m_sample,m_sampling,m_estimation,m_testing,m_asymstat
+design|3|试验设计|Design and Analysis of Experiments|Douglas C. Montgomery|datasample,m_design,p_design
+statistics|2|统计学习导论|An Introduction to Statistical Learning|Gareth James, Daniela Witten, Trevor Hastie, Robert Tibshirani|eda,stat,ml,eval,unsup,m_regress,m_glm,m_bootstrap,p_fit
+high|4|高维统计|High-Dimensional Statistics: A Non-Asymptotic Viewpoint|Martin J. Wainwright|m_highdim,m_sparse
+multiStat|3|多元统计|Applied Multivariate Statistical Analysis|Richard A. Johnson, Dean W. Wichern|m_multistat
+bayes|3|贝叶斯数据分析|Bayesian Data Analysis|Andrew Gelman et al.|bayes,m_bayes,m_mcmc,m_hierarchy,m_bayescheck,p_bayes,p_mcmc,p_modelselect
+nonpar|4|非参数统计|All of Nonparametric Statistics|Larry Wasserman|m_nonparam,m_empirical
+times|3|时间序列|Time Series Analysis and Its Applications|Robert H. Shumway, David S. Stoffer|times,m_times,m_arma,m_kalman
+extreme|4|极值统计|An Introduction to Statistical Modeling of Extreme Values|Stuart Coles|m_extreme
+uq|4|不确定性量化|Introduction to Uncertainty Quantification|T. J. Sullivan|uq,uqtransfer,simvalidate,m_uncertainty,p_uq
+comb|2|组合数学|Introductory Combinatorics|Richard A. Brualdi|m_count,m_inclusion,m_recurrence,m_generating,m_polya
+ac|4|解析组合|Analytic Combinatorics|Philippe Flajolet, Robert Sedgewick|m_generating,m_analyticcomb
+graph|3|图论|Graph Theory|Reinhard Diestel|graph,m_graph,m_tree,m_planar,m_matching,m_flow,m_ramsey,m_extremal,m_randomgraph
+probmethod|4|概率方法|The Probabilistic Method|Noga Alon, Joel H. Spencer|m_ramsey,m_extremal,m_probmethod,m_randomgraph,m_combfront
+add|4|加法组合|Additive Combinatorics|Terence Tao, Van H. Vu|m_addcomb
+designs|3|组合设计|Combinatorial Designs: Constructions and Analysis|Douglas R. Stinson|m_designcomb
+coding|4|编码理论|Fundamentals of Error-Correcting Codes|W. Cary Huffman, Vera Pless|ecc,m_coding,m_codingbounds
+matroid|4|拟阵|Matroid Theory|James Oxley|m_matroid
+optim|4|优化算法|Convex Optimization: Algorithms and Complexity|Sébastien Bubeck|opt,m_nonsmooth,m_stochopt,m_optrate
+game|3|博弈论|Game Theory|Drew Fudenberg, Jean Tirole|game,m_utility,m_game,m_minimax,m_mechanism
+gamerep|4|学习与博弈|The Theory of Learning in Games|Drew Fudenberg, David K. Levine|m_learninggame
+num|2|数值分析|Numerical Analysis|Richard L. Burden, J. Douglas Faires|numeric,numint,m_round,m_root,m_interpolate,m_quadrature,m_timestep,m_difference,p_iteration
+interval|4|区间分析|Introduction to Interval Analysis|Ramon E. Moore, R. Baker Kearfott, Michael J. Cloud|m_interval,m_primecheck
+randomla|4|随机数值线性代数|Randomized Numerical Linear Algebra: Foundations and Algorithms|Per-Gunnar Martinsson, Joel A. Tropp|m_randomla,sketchrep
+prec|4|数值算法精度|Accuracy and Stability of Numerical Algorithms|Nicholas J. Higham|m_precision,m_round,m_conditioning
+fem|4|有限元|The Mathematical Theory of Finite Element Methods|Susanne C. Brenner, L. Ridgway Scott|m_fem,m_adaptive,p_fem
+multigrid|3|多重网格|A Multigrid Tutorial|William L. Briggs, Van Emden Henson, Steve F. McCormick|multigrid,m_multigrid
+vol|4|有限体积法|Finite Volume Methods for Hyperbolic Problems|Randall J. LeVeque|m_finitevol,m_difference,p_pdesim
+scale|3|量纲与相似|Scaling|Grigory I. Barenblatt|m_scale,m_model,p_scale
+control|3|反馈系统|Feedback Systems: An Introduction for Scientists and Engineers|Karl J. Åström, Richard M. Murray|control,m_systems,m_feedback,m_control,m_robust
+wavelet|4|小波|A Wavelet Tour of Signal Processing|Stéphane Mallat|m_wavelet,m_sparse,image
+inverse|4|反问题|Inverse Problem Theory and Methods for Model Parameter Estimation|Albert Tarantola|inverse,m_inverse,m_regularize,p_inverse
+mc|3|蒙特卡洛|Monte Carlo Statistical Methods|Christian P. Robert, George Casella|sim,m_mc,m_mcmc,p_mc,p_mcmc
+qmc|4|拟蒙特卡洛|Random Number Generation and Quasi-Monte Carlo Methods|Harald Niederreiter|m_qmc
+finance|3|金融数学|Options, Futures, and Other Derivatives|John C. Hull|fin,m_binomial,m_pricing,m_riskmodel
+physmech|1|基础物理：力学、相对论与热学|Fundamentals of Physics: Mechanics, Relativity, and Thermodynamics|R. Shankar|p_motion,p_newton,p_work,p_mom,p_rotate,p_gravity,p_osc,p_wave,p_temp,p_gas,p_firstlaw,p_secondlaw,p_entropy,p_sr
+phy|2|费曼物理学讲义|The Feynman Lectures on Physics|Richard P. Feynman, Robert B. Leighton, Matthew Sands|p_motion,p_newton,p_work,p_mom,p_rotate,p_gravity,p_frame,p_osc,p_wave,p_interf,p_charge,p_gauss,p_current,p_lorentz,p_faraday,p_maxwell,p_photon,p_matterwave,p_units
+taylor|2|经典力学|Classical Mechanics|John R. Taylor|p_frame,p_central,p_inertia,p_eulerbody,p_damp,p_modes,p_variation,p_lagrange,p_chaos,m_mechanics,m_lagrange
+mech|3|高等经典力学|Classical Mechanics|Herbert Goldstein, Charles Poole, John Safko|m_mechanics,m_lagrange,p_central,p_inertia,p_eulerbody,p_modes,p_variation,p_lagrange,p_noether,p_hamilton,p_poisson,p_actionangle
+orbit|4|天体力学|Solar System Dynamics|Carl D. Murray, Stanley F. Dermott|p_gravity,p_central,p_three,p_orbitcheck,p_kepler
+sound|3|声学|Fundamentals of Acoustics|Lawrence E. Kinsler et al.|p_wave,p_sound,p_acoustic
+kam|4|力学数学方法|Mathematical Methods of Classical Mechanics|V. I. Arnold|p_poisson,p_actionangle,p_kam,p_poincare,m_symplectic
+elastic|3|弹性理论|Theory of Elasticity|L. D. Landau, E. M. Lifshitz|m_elastic,p_strain,p_stress,p_elastic,p_elasticwave,p_plate
+visco|4|黏弹性|Viscoelastic Materials|Roderic S. Lakes|p_visco
+fluid|3|流体力学|An Introduction to Fluid Dynamics|G. K. Batchelor|p_pressure,p_flow,p_viscous,p_vortex,p_boundary,p_surface,p_waterwave,m_fluid
+turb|4|湍流|Turbulent Flows|Stephen B. Pope|p_turbulence,p_flowrep
+geo|4|大气与海洋|Atmospheric and Oceanic Fluid Dynamics|Geoffrey K. Vallis|p_geoflow,p_weather,p_waterwave
+seismic|4|地震学|Quantitative Seismology|Keiiti Aki, Paul G. Richards|p_seismic,p_elasticwave
+em|2|电动力学导论|Introduction to Electrodynamics|David J. Griffiths|p_charge,p_gauss,p_potential,p_capac,p_laplace,p_multipole,p_current,p_lorentz,p_ampere,p_faraday,p_maxwell,p_emwave,p_gauge,p_retard,p_radiation,p_fresnel,p_guide,m_potential
+circuit|2|电路原理|Fundamentals of Electric Circuits|Charles K. Alexander, Matthew N. O. Sadiku|circuit,p_current,p_rc,p_ac,p_filter
+jackson|4|经典电动力学|Classical Electrodynamics|John David Jackson|p_laplace,p_multipole,p_maxwell,p_emwave,p_gauge,p_retard,p_radiation,p_covem,p_disp,p_guide
+plasma|4|等离子体物理|Introduction to Plasma Physics and Controlled Fusion|Francis F. Chen|p_plasma,p_vlasov,p_mhd
+optics|2|光学|Optics|Eugene Hecht|p_ray,p_lens,p_aberr,p_interf,p_diffraction,p_polar,p_fresnel,p_disp,p_coherence
+photon|3|光子学|Fundamentals of Photonics|Bahaa E. A. Saleh, Malvin Carl Teich|p_abcd,p_micro,p_resonator,p_laser,p_fiber,p_nonlinear,p_pulse,p_polar
+ct|3|层析成像|Principles of Computerized Tomographic Imaging|Avinash C. Kak, Malcolm Slaney|imaging,p_tomography,m_imaging,m_inverse
+fourieropt|3|傅里叶光学|Introduction to Fourier Optics|Joseph W. Goodman|p_diffraction,p_fourieropt,p_hologram,p_coherence,imaging
+photonic|4|光子晶体|Photonic Crystals: Molding the Flow of Light|John D. Joannopoulos et al.|p_photonic,p_guide
+nano|4|纳米光学|Principles of Nano-Optics|Lukas Novotny, Bert Hecht|p_nearfield,p_plasrep,p_optrep
+meta|4|超材料|Metamaterials: Physics and Engineering Explorations|Nader Engheta, Richard W. Ziolkowski (eds.)|p_meta
+operator|5|拓扑光子学|Topological Photonics: Fundamentals and Applications|Andrea Blanco-Redondo et al.|p_topolight
+clock|5|光学频率梳|Optical Frequency Combs: Trends in Sources and Applications|Auro M. Perego, Andrew D. Ellis (eds.)|p_comb,p_pulse
+stat2|2|热物理导论|An Introduction to Thermal Physics|Daniel V. Schroeder|p_temp,p_gas,p_firstlaw,p_heatcap,p_secondlaw,p_entropy,p_free,p_chem,p_phaseeq,p_microstate,p_boltz,p_partition,p_quantstat,p_fermi,p_bose,p_blackbody,p_debye,p_maxwellgas
+thermo|3|热力学|Thermodynamics and an Introduction to Thermostatistics|Herbert B. Callen|p_entropy,p_free,p_relations,p_chem,p_phaseeq,p_realgas,p_mix
+stat3|4|统计力学|Statistical Mechanics|R. K. Pathria|p_microstate,p_ensemble,p_boltz,p_partition,p_grand,p_equiv,p_quantstat,p_fermi,p_bose,p_ising,p_meanfield,p_critical,m_statphysics
+cold|4|稀薄气体凝聚|Bose-Einstein Condensation in Dilute Gases|C. J. Pethick, H. Smith|p_cold,p_bose
+transport|3|输运现象|Transport Phenomena|R. Byron Bird, Warren E. Stewart, Edwin N. Lightfoot|p_diffuse,p_heatflow,p_transport,p_viscous
+kinetic|4|非平衡统计物理|Statistical Physics II: Nonequilibrium Statistical Mechanics|R. Kubo, M. Toda, N. Hashitsume|p_kinetic,p_kubo,p_transport,p_correl,p_irreversible
+fp|4|物理与化学中的随机过程|Stochastic Processes in Physics and Chemistry|N. G. van Kampen|p_brown,p_master,p_fp,p_correl
+stochthermo|5|随机热力学|Stochastic Energetics|Ken Sekimoto|p_stochthermo,p_irreversible
+critical|4|场的统计物理|Statistical Physics of Fields|Mehran Kardar|p_ising,p_meanfield,p_landau,p_critical,p_rg
+fss|4|统计物理模拟|A Guide to Monte Carlo Simulations in Statistical Physics|David P. Landau, Kurt Binder|p_fss,p_ising,p_mc,p_mcmc
+perco|3|渗流理论|Introduction to Percolation Theory|Dietrich Stauffer, Ammon Aharony|p_percolation
+active|5|活性物质|Active Matter and Nonequilibrium Statistical Physics|Julien Tailleur et al. (eds.)|p_active
+glassy|4|无序体系|Spin Glass Theory and Beyond|M. Mézard, G. Parisi, M. A. Virasoro|p_glassy
+quench|5|非平衡量子系统|Field Theory of Non-Equilibrium Systems|Alex Kamenev|p_quench,p_kubo
+mitphy|2|量子力学导论|Introduction to Quantum Mechanics|David J. Griffiths|p_wavefun,p_sch,p_well,p_qosc,p_uncertain,p_angular,p_spin,p_ident,p_atom,p_perturb,p_variational,p_wkb,p_timedep,p_scattering,p_born,m_quantumphysics
+sakurai|4|现代量子力学|Modern Quantum Mechanics|J. J. Sakurai, Jim Napolitano|p_ket,p_operator,p_uncertain,p_unitary,p_density,p_angular,p_spin,p_couple,p_selection,p_berry,p_perturb,p_scattering,p_discrete
+path|4|路径积分|Quantum Mechanics and Path Integrals|Richard P. Feynman, Albert R. Hibbs|p_path,p_actionangle
+atomic|3|原子物理|Atomic Physics|Christopher J. Foot|p_atom,p_fine,p_manyatom,p_spectra,p_rabi,p_clock
+mol|3|分子物理|Molecular Physics: Theoretical Principles and Experimental Methods|Wolfgang Demtröder|p_molecule,p_spectra,p_raman
+qopt|4|量子光学|Quantum Optics|Marlan O. Scully, M. Suhail Zubairy|p_qfield,p_rabi,p_cavity,p_openq
+metrology|4|量子测量|Quantum Measurement and Control|Howard M. Wiseman, Gerard J. Milburn|p_metrology,p_openq,p_decohere
+many|4|多体物理|Many-Body Quantum Theory in Condensed Matter Physics|Henrik Bruus, Karsten Flensberg|p_secondq,p_meanq,p_hubbard
+tensor|5|张量网络|A Practical Introduction to Tensor Networks: Matrix Product States and Projected Entangled Pair States|Román Orús|p_tensor,p_simq
+rydberg|4|里德伯原子|Rydberg Atoms|Thomas F. Gallagher|p_rydberg
+solid|3|固体物理|Solid State Physics|Neil W. Ashcroft, N. David Mermin|p_lattice,p_reciprocal,p_crystal,p_bragg,p_defect,p_bond,p_phonon,p_dos,p_anharm,p_heatmat,p_drude,p_electron,p_bloch,p_tight,p_effective,p_carriers,p_magnet
+xray|3|材料衍射|Elements of X-Ray Diffraction|B. D. Cullity, S. R. Stock|p_bragg,p_diffmat
+phonon|4|晶格动力学|Dynamical Theory of Crystal Lattices|Max Born, Kun Huang|p_phonon,p_anharm,p_phonrep
+dft|4|密度泛函理论|Density Functional Theory: A Practical Introduction|David S. Sholl, Janice A. Steckel|p_dft,p_matrep
+semi|3|半导体器件|Physics of Semiconductor Devices|S. M. Sze, Kwok K. Ng|p_carriers,p_junction,p_transistor
+meso|4|介观物理|Electronic Transport in Mesoscopic Systems|Supriyo Datta|p_nano,p_meso,p_qhall
+kittel|3|固体物理导论|Introduction to Solid State Physics|Charles Kittel|p_crystal,p_bond,p_exciton,p_paramag,p_exchange,p_magnon,p_magnet,p_fermi
+magnet|3|磁性材料|Magnetism and Magnetic Materials|J. M. D. Coey|p_exchange,p_domainwall,p_spintron
+super|4|超导|Introduction to Superconductivity|Michael Tinkham|p_meissner,p_london,p_gl,p_bcs
+cor|5|强关联材料|The Physics of Correlated Insulators, Metals, and Superconductors|Eva Pavarini et al. (eds.)|p_hubbard,p_correp
+topo|4|拓扑绝缘体|Topological Insulators and Topological Superconductors|B. Andrei Bernevig, Taylor L. Hughes|p_qhall,p_chern,p_topo,p_toporep
+twisted|4|石墨烯物理|The Physics of Graphene|Mikhail I. Katsnelson|p_graphene,p_moire
+soft|3|软凝聚态物质|Soft Condensed Matter|Richard A. L. Jones|p_polymer,p_liquidcrystal,p_colloid,p_membrane
+granular|4|颗粒物质|Granular Media: Between Fluid and Solid|Bruno Andreotti, Yoël Forterre, Olivier Pouliquen|p_granular
+part|3|粒子物理|Introduction to Elementary Particles|David Griffiths|p_particle,p_mass,p_threshold,p_discrete,p_flavor,p_quark,p_parton,p_qed,p_qcd,p_ew,p_neutrino,p_cp
+qft|4|量子场论|An Introduction to Quantum Field Theory|Michael E. Peskin, Daniel V. Schroeder|p_field,p_kg,p_dirac,p_currentfield,p_yang,p_ssb,p_canonical,p_prop,p_wick,p_smatrix,p_functional,p_renorm,p_qed,p_qcd,p_higgs,p_ew,p_anomaly
+nuclear|3|核物理导论|Introductory Nuclear Physics|Kenneth S. Krane|p_nucleus,p_decay,p_shell,p_collective,p_nucleon
+nucleosynth|4|核天体物理|Nuclear Physics of Stars|Christian Iliadis|p_nucleosynth,p_sun
+qcd|4|量子色动力学|Quantum Chromodynamics: High Energy Experiments and Theory|Günther Dissertori, Ian G. Knowles, Michael Schmelling|p_parton,p_qcd
+chiral|5|手征微扰论|A Primer for Chiral Perturbation Theory|Stefan Scherer, Matthias R. Schindler|p_chiral,p_eft
+lattice|5|格点场论|Quantum Chromodynamics on the Lattice|Christof Gattringer, Christian B. Lang|p_latticeq,p_spectrumrep
+hadron|5|强子物质|Quark-Gluon Plasma|Rudolph C. Hwa (ed.)|p_hadronmatter
+detector|3|粒子探测与测量|Techniques for Nuclear and Particle Physics Experiments|William R. Leo|p_counts,p_resolution,p_events,p_sensor
+cowan|4|实验数据分析|Statistical Data Analysis|Glen Cowan|p_likelihood,p_unfold,p_eventrep,p_blind,p_fit
+eft|5|有效场论|Introduction to Effective Field Theory|Cliff P. Burgess|p_eft,p_eftrep
+cft|5|共形场论|Conformal Field Theory|Philippe Di Francesco, Pierre Mathieu, David Sénéchal|p_cft,p_bootstrapfield
+advanced|5|轴子|Axions|Markus Kuster, Georg Raffelt, Berta Beltrán (eds.)|p_axion,p_darkmatter
+spacetime|2|时空物理|Spacetime Physics|Edwin F. Taylor, John Archibald Wheeler|p_light,p_sr,p_sr4,p_doppler,p_diagram,p_proper
+gr|4|广义相对论|General Relativity|Robert M. Wald|p_equivalence,p_metric,p_geodesic,p_curvature,p_einstein,p_schwarz,p_kerr,p_bhentropy
+compact|4|致密天体|Black Holes, White Dwarfs, and Neutron Stars|Stuart L. Shapiro, Saul A. Teukolsky|p_compact,p_tov,p_accretion
+gw|4|引力波|Gravitational Waves, Volume 1: Theory and Experiments|Michele Maggiore|p_gw,p_chirp,p_gwrep,p_interferometer
+ast|2|现代天体物理学|An Introduction to Modern Astrophysics|Bradley W. Carroll, Dale A. Ostlie|p_sky,p_distance,p_photometry,p_redshift,p_kepler,p_exoplanet,p_stellar,p_hr,p_sun,p_evolution,p_galaxy,p_darkmatter,p_ism,p_hubble
+radiative|3|天体辐射|Radiative Processes in Astrophysics|George B. Rybicki, Alan P. Lightman|p_radiative,p_ism
+cosmo|4|现代宇宙学|Modern Cosmology|Scott Dodelson, Fabian Schmidt|p_hubble,p_cosmo,p_thermalhistory,p_cmb,p_inflation,p_darkenergy,p_lss,p_lensing,p_survey,p_tension
+curved|5|弯曲时空中的量子场|Quantum Fields in Curved Space|N. D. Birrell, P. C. W. Davies|p_curvedq,p_bhentropy
+qgravity|5|量子引力|Quantum Gravity|Carlo Rovelli|p_qgravity
+multimessenger|4|天体粒子物理|Introduction to Particle and Astroparticle Physics|Alessandro De Angelis, Mário Pimenta|p_multimess
+boas|2|物理数学方法|Mathematical Methods in the Physical Sciences|Mary L. Boas|p_vec,p_complex,p_matrix,p_ode,p_fourier,p_pde,p_special,p_residue,p_tensorcalc
+arfken|3|数学物理方法|Mathematical Methods for Physicists|George B. Arfken, Hans J. Weber, Frank E. Harris|p_green,p_tensorcalc,p_special,p_pde
+error|1|误差分析|An Introduction to Error Analysis|John R. Taylor|p_observe,p_prob,p_uncertainty,p_fit
+lab|2|实验物理|An Introduction to Experimental Physics|Colin Cooke|p_units,p_observe,p_calibrate,p_design
+noise|3|实验电子学|The Art of Electronics|Paul Horowitz, Winfield Hill|p_sampling,p_noise,p_filter,p_lockin,p_sensor
+stability|4|频率稳定度|Handbook of Frequency Stability Analysis|W. J. Riley|p_stability,p_clock
+boot|3|自助法|An Introduction to the Bootstrap|Bradley Efron, Robert J. Tibshirani|m_bootstrap,p_bootstrap
+comp|3|计算物理|Computational Physics|Mark Newman|sci,p_simulation,p_iteration,p_pdesim,p_mc,p_fft
+sympl|4|几何数值积分|Geometric Numerical Integration|Ernst Hairer, Christian Lubich, Gerhard Wanner|p_sympl,p_orbitcheck,m_timestep
+nbody|4|天体 N 体模拟|Gravitational N-Body Simulations|Sverre J. Aarseth|p_nbody,p_three
+cpc|3|物理与天文机器学习|Machine Learning for Physics and Astronomy|Viviana Acquaviva|aisci,p_dataphys
+quantst|4|基于物理的深度学习|Physics-Based Deep Learning|Nils Thuerey et al.|aisci,diffinverse,p_pinn,p_operatorlearn,p_dataphys
+noisy|4|量子设备与噪声|Quantum Computing: An Applied Approach|Jack D. Hidary|p_qubit,p_qalg
+qbench|5|超导量子电路|Quantum Information and Quantum Optics with Superconducting Circuits|Juan José García Ripoll|p_qbench,p_qec,p_cavity
+certified|4|依赖类型与程序证明|Certified Programming with Dependent Types|Adam Chlipala|verifiedcomp,compilerreuse,m_dependent

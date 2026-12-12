@@ -20,6 +20,8 @@ public class Topic {
 public class ProgressUpdate {
     public DateTime Utc;
     public int Page, Total, State;
+    public int? ReadCount;
+    public bool ShouldSerializeReadCount(){return ReadCount.HasValue;}
     public string Unit;
     public string LocalTime { get { return Utc.ToLocalTime().ToString("yyyy-MM-dd HH:mm:ss"); } }
 }
@@ -30,19 +32,36 @@ public class Entry {
     public bool ManualLevel;
     public bool ManualCategory;
     public List<string> Topics = new List<string>();
+    // Keep the confirmed edition scope on the record. Revisions of the catalog
+    // must never grant additional learning retroactively.
+    public string TextbookId;
+    public List<string> ReadTopics = new List<string>();
+    public bool ShouldSerializeReadTopics(){return IsTextbook;}
+    public bool IsTextbook {get{return !string.IsNullOrEmpty(TextbookId);}}
+    public bool Finished {get{return State==2 && Progress>=1;}}
+    public bool TopicDone(string id){
+        return State!=0 && Topics.Contains(id) && (Finished || (IsTextbook && ReadTopics.Contains(id)));
+    }
+    public double TopicProgress(string id){
+        return IsTextbook ? (TopicDone(id)?1:0) : Progress;
+    }
+    public int ReadCount {get{return Topics.Count(TopicDone);}}
     public List<ProgressUpdate> History = new List<ProgressUpdate>();
     public string Unit { get { return Kind=="书籍" ? "页" : Kind=="课程" ? "节" : "项"; } }
     public double Progress { get { return State==0 ? 0 : Total>0 ? Math.Min(1,(double)Page/Total) : State==2 ? 1 : 0; } }
     public void RecordChange(Entry previous) {
         History=previous==null?new List<ProgressUpdate>():new List<ProgressUpdate>(previous.History);
-        if(previous!=null && previous.Page==Page && previous.Total==Total && previous.State==State && previous.Unit==Unit)return;
+        if(previous!=null && previous.Page==Page && previous.Total==Total && previous.State==State && previous.Unit==Unit &&
+            (!IsTextbook || (previous.TextbookId==TextbookId && previous.Topics.SequenceEqual(Topics)
+                && new HashSet<string>(previous.ReadTopics).SetEquals(ReadTopics))))return;
         if(State==0 && (previous==null || previous.State==0))return;
-        History.Add(new ProgressUpdate{Utc=DateTime.UtcNow,Page=Page,Total=Total,State=State,Unit=Unit});
+        History.Add(new ProgressUpdate{Utc=DateTime.UtcNow,Page=Page,Total=Total,State=State,Unit=Unit,ReadCount=IsTextbook?(int?)ReadCount:null});
     }
-    public Entry WithProgress(int page) {
+    public Entry WithProgress(int page,IEnumerable<string> learned=null) {
         if(Total<=0||page<0||page>Total)throw new ArgumentOutOfRangeException("page");
         var copy=(Entry)MemberwiseClone();
-        copy.Page=page;copy.State=page==Total||State==2?2:1;
+        copy.Page=page;copy.State=page==Total||(!IsTextbook&&State==2)?2:1;
+        if(IsTextbook&&learned!=null)copy.ReadTopics=Topics.Intersect(learned).ToList();
         copy.RecordChange(this);
         return copy;
     }
@@ -180,11 +199,11 @@ public partial class Model {
         }
     }
     public IEnumerable<Entry> For(Topic t) {return links[t.Id];}
-    public double LocalProgress(Topic t) {return For(t).Select(e=>e.Progress).DefaultIfEmpty(0).Max();}
-    public bool LocalDone(Topic t) {return For(t).Any(e=>e.State==2&&e.Progress>=1);}
+    public double LocalProgress(Topic t) {return For(t).Select(e=>e.TopicProgress(t.Id)).DefaultIfEmpty(0).Max();}
+    public bool LocalDone(Topic t) {return For(t).Any(e=>e.TopicDone(t.Id));}
     public double Progress(Topic t) {return Math.Max(LocalProgress(t),Shared(t).Progress);}
     public bool Done(Topic t) {return LocalDone(t)||Shared(t).Completed;}
-    public bool Active(Topic t) {return !Done(t)&&(Shared(t).Progress>0||For(t).Any(e=>e.State==1||(e.State==2&&e.Progress>0)));}
+    public bool Active(Topic t) {return !Done(t)&&(Shared(t).Progress>0||For(t).Any(e=>!e.IsTextbook&&(e.State==1||(e.State==2&&e.Progress>0))));}
     public List<Topic> Missing(Topic t) {return t.Needs.Select(id=>Index[id]).Where(n=>!Done(n)).ToList();}
     public static string Percent(double v) {return (Math.Floor(Math.Min(1,Math.Max(0,v))*1000+1e-9)/10).ToString("0.#")+"%";}
     public static double Compress(double value){return 100*Math.Pow(Math.Max(0,Math.Min(1,value)),1.6);}

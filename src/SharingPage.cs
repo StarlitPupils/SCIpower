@@ -79,8 +79,8 @@ internal partial class MainWindow {
         }
     }
     static void SourceRecords(Panel content,IEnumerable<Connection> incoming,int limit){
-        var records=incoming.SelectMany(c=>c.Inputs.SelectMany(c.Source.For))
-            .Where(e=>e.Progress>0).Distinct().OrderByDescending(e=>e.Progress).ToList();
+        var records=incoming.SelectMany(c=>c.Inputs.SelectMany(t=>c.Source.For(t).Where(e=>e.TopicProgress(t.Id)>0)))
+            .Distinct().OrderByDescending(e=>e.Progress).ToList();
         foreach(var entry in records.Take(limit)){
             var last=entry.History.LastOrDefault();
             string amount=entry.Total>0?entry.Page+" / "+entry.Total+" "+entry.Unit:"已学";

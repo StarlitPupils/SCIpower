@@ -1,6 +1,6 @@
 # SCIpower · Orbit Atlas
 
-[中文版](README.md) · [Download for Windows](https://github.com/StarlitPupils/SCIpower/releases/latest) · [v1.2.0 release notes](releases/v1.2.0.md)
+[中文版](README.md) · [Download for Windows](https://github.com/StarlitPupils/SCIpower/releases/latest) · [v1.3.0 release notes](releases/v1.3.0.md)
 
 Orbit Atlas is a Windows study planner with a Chinese interface. Track reading and practice, find missing prerequisites, and use skill charts to decide what to study next. **Cross-subject progress works offline. Your study records stay on your computer.**
 
@@ -14,11 +14,28 @@ The three built-in subjects cover 1,032 offline topics in 176 branches. Each has
 
 ![The three built-in subjects with sample records](subjects.png)
 
+## Choose a textbook for your next topic
+
+All **1,032 built-in topics** have reading recommendations. The [offline catalog](https://github.com/StarlitPupils/SCIpower/blob/v1.3.0/src/textbooks.txt) contains 340 textbooks, monographs and specialist readings with 1,455 topic links. Computing has 156 titles, mathematics 148 and physics 133. The counts overlap because one book may serve several subjects.
+
+1. Open 知识点 (topics) or 路线图 → 下一步推荐 (next steps). Independent scores, normalized shares and personal goals show suggested reading. The recommendation explanation includes a book for the first missing prerequisite. SVG exports include the title and authors.
+2. Open 教材库 from any shelf. Search by title, author, university, course code or topic. Try `MIT 6.006`, `CMU` or `CLRS`. 教材详情 lists the authors, difficulty, source, covered topics and related topics in other subjects.
+3. Add the book to the planned, active or completed shelf. Enter the page count for your edition when you start reading. Use 选择知识点 to adjust its scope. Selecting the same catalog title again in one subject opens the existing record.
+4. Use 正在学习 → 记录已学知识点 to check off topics. Saving refreshes routes, recommendations, skill estimates and enabled cross-subject links. Finishing the book grants reading credit for its confirmed scope. Correcting the page count back below the last page restores explicit checks. Problem solving and research skills require separate evidence.
+
+For example, *Introduction to Algorithms* covers eight computing topics. At 50% page progress, checking off graph algorithms and network flows alone gives reading credit to that one topic. Edition coverage can vary.
+
+![Books and course references on a sample next-step board](textbooks.png)
+
+**Sources**　The selection draws from 20 universities in the [QS 2027 global top 100](https://www.topuniversities.com/student-info/choosing-university/worlds-top-100-universities). The [source index](https://github.com/StarlitPupils/SCIpower/blob/v1.3.0/src/book-sources.txt) links 67 entries to course materials, including [MIT 6.006](https://ocw.mit.edu/courses/6-006-introduction-to-algorithms-fall-2011/pages/readings/), [CMU 15-213](https://www.cs.cmu.edu/~213/textbook.html), [MIT 18.06](https://ocw.mit.edu/courses/18-06-linear-algebra-spring-2010/pages/syllabus/) and [MIT 8.04](https://ocw.mit.edu/courses/8-04-quantum-physics-i-spring-2016/pages/syllabus/). These include past syllabi and optional readings. A listing does not imply current adoption or endorsement. Other references link to author or publisher pages or a WorldCat search. Orbit Atlas maps themes to topics. Research-level recommendations provide background for independent verification.
+
+The app includes bibliographic metadata. It does not distribute textbook files. New preprints and custom topics receive background suggestions from prerequisites, related branches or a research methods book. Reading a background text does not complete a preprint. Opening a source is optional. WorldCat searches use only public book titles and authors.
+
 ## Start with Physics
 
 Open 物理学 → 正在学习, add *Quantum Mechanics* and review the suggested topics. Keep only what you actually studied. Set 量子纠错与稳定子 as a goal to see which quantum channels and entanglement concepts you still need. Mathematics can then recommend relevant coding theory.
 
-The [384 physics tasks](https://github.com/StarlitPupils/SCIpower/blob/v1.2.0/src/physics.txt) cover mechanics and continua, electromagnetism and optics, thermodynamics and statistical physics, quantum and atomic physics, condensed matter and materials, field theory and particle and nuclear physics, gravity and astrophysics, and experimental and computational physics. Each dimension contains eight branches and 48 topics. Open 来源与评分口径 → 查看物理学分支索引 to jump to a branch.
+The [384 physics tasks](https://github.com/StarlitPupils/SCIpower/blob/v1.3.0/src/physics.txt) cover mechanics and continua, electromagnetism and optics, thermodynamics and statistical physics, quantum and atomic physics, condensed matter and materials, field theory and particle and nuclear physics, gravity and astrophysics, and experimental and computational physics. Each dimension contains eight branches and 48 topics. Open 来源与评分口径 → 查看物理学分支索引 to jump to a branch.
 
 ## Cross-subject progress
 
@@ -31,7 +48,7 @@ Suppose you have read 192 of 320 pages of a linear algebra book in Mathematics a
 3. Open 添加关联 to connect two subjects, including your own. By default the left topic supports the right one. Only choose 同一知识 for comparable learning tasks. The picker excludes research feed entries.
 4. Set 监督学习与泛化 as your computing goal. Mathematics can now suggest a foundation for that goal or an earlier prerequisite that you can start today. Open 目标依据 for source details. Assessments and exported skill charts count the topics whose scores actually use shared evidence.
 
-There are **790 linked pairs**. [Computing and mathematics](https://github.com/StarlitPupils/SCIpower/blob/v1.2.0/src/bridges.txt) share 316 pairs. The [physics table](https://github.com/StarlitPupils/SCIpower/blob/v1.2.0/src/physics-links.txt) covers 194 physics topics, with 342 links to mathematics and 132 to computing. The interface groups them by recipient and direction. Only original records from a direct source can contribute. A third subject cannot relay the same credit back.
+There are **790 linked pairs**. [Computing and mathematics](https://github.com/StarlitPupils/SCIpower/blob/v1.3.0/src/bridges.txt) share 316 pairs. The [physics table](https://github.com/StarlitPupils/SCIpower/blob/v1.3.0/src/physics-links.txt) covers 194 physics topics, with 342 links to mathematics and 132 to computing. The interface groups them by recipient and direction. Only original records from a direct source can contribute. A third subject cannot relay the same credit back.
 
 | Relationship | How it affects learning |
 | --- | --- |
@@ -81,9 +98,9 @@ Updates follow [arXiv announcement batches](https://info.arxiv.org/help/rss.html
 
 ## Reading records
 
-Both active and archived books accept current and total page counts. Reaching the last page automatically archives an active book. You can archive selected chapters at partial progress and continue logging the actual page. A partial record contributes partial evidence. A linked topic satisfies a prerequisite once it has a completed record at full progress.
+Both active and archived books accept current and total page counts. Reaching the last page automatically archives an active book. You can archive selected chapters at partial progress and continue logging the actual page. A partial, manually entered record contributes partial evidence. A linked topic satisfies a prerequisite once it has a completed record at full progress.
 
-Changes to page, total, unit or shelf are timestamped. Each history entry preserves the page count, total and status at that time. Dates are stored in UTC and displayed in local time. Legacy records keep their original page counts. Their timestamp history starts with the next change.
+Changes to textbook checks, page, total, unit or shelf are timestamped. Each history entry preserves the page count, total and status at that time. Dates are stored in UTC and displayed in local time. Legacy records keep their original page counts. Their timestamp history starts with the next change.
 
 ## How directions are ranked
 
@@ -126,7 +143,7 @@ The board prioritizes actionable directions across fields and keeps the selected
 
 **[GPT-6.3 Astra](https://deploymentsafety.openai.com/gpt-6-3-astra/agentic-safe-completions) is the reference for 100 points.** Scores are estimated locally. The app sends no questions to a model. For manual calibration, use identical questions, time limits, tools and grading rules. Only covered topics receive `min(1, learner score / GPT-6.3 Astra score)`. The reference score must be positive. GPT-6.2 Astra results from v1.1.0 and earlier remain visible in 查看旧版校准. You can reuse the topic selection and enter new scores. Until then, study records and self-tests determine the estimate.
 
-1. **Study evidence.** Each topic takes the strongest linked record. Multiply progress by 0.28 for reading, 0.43 for recall, 0.62 for exercises or 0.78 for project verification. Incomplete records receive a further factor of 0.65, including partially read books moved to the completed shelf. Shared evidence uses 80% of the source estimate from reading and practice. A bundle uses the mean of its parts. In reverse, an overview receives a further 50% discount. The highest of these values and the local reading evidence becomes the prior for local self-tests. The transfer coefficients are heuristics. Calibrations, review dates and attempt counts stay with their original subject.
+1. **Study evidence.** Each topic takes the strongest linked record. Catalog books use independent 0 or 1 credit for each topic. Other records use fractional progress. Multiply progress by 0.28 for reading, 0.43 for recall, 0.62 for exercises or 0.78 for project verification. Incomplete records receive a further factor of 0.65, including partially read books moved to the completed shelf. Shared evidence uses 80% of the source estimate from reading and practice. A bundle uses the mean of its parts. In reverse, an overview receives a further 50% discount. The highest of these values and the local reading evidence becomes the prior for local self-tests. The transfer coefficients are heuristics. Calibrations, review dates and attempt counts stay with their original subject.
 2. **Self-tests.** Log the task, number correct, total questions or rubric points, and how the work was checked. Group results by local date. Retain the full history and use the latest five practice days for scoring. Each day's adjusted accuracy divides weighted successes by total attempts. Closed-book recall, independent problems and transfer tasks carry factors of 0.55, 0.80 and 0.95. Average daily results using up to ten attempts per day and a weight of four for study evidence. With no tests, use study evidence directly. Self-tests leave pages, shelf status and path completion unchanged.
 3. **Review.** Below 70% on the latest practice day, review the next day. At least five attempts and 85% accuracy on each of the last two practice days extend the interval to 21 days. Otherwise it is seven days. Due reviews appear in Assessment and Next Steps.
 4. **Aggregation.** Unstudied topics without evidence contribute zero. Each branch and dimension uses all its topics, weighted by difficulty from 1 to 5. The score is `100 × weighted mean^1.6`. The overall score averages dimensions equally. The charts report distinct tested topics, topics tested across dates and completed topics with prerequisite gaps.

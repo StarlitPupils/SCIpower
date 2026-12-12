@@ -9,9 +9,9 @@ using System.Windows.Controls;
 
 [assembly: AssemblyTitle("SCIpower · Orbit Atlas")]
 [assembly: AssemblyProduct("SCIpower")]
-[assembly: AssemblyVersion("1.2.0.0")]
-[assembly: AssemblyFileVersion("1.2.0.0")]
-[assembly: AssemblyInformationalVersion("v1.2.0")]
+[assembly: AssemblyVersion("1.3.0.0")]
+[assembly: AssemblyFileVersion("1.3.0.0")]
+[assembly: AssemblyInformationalVersion("v1.3.0")]
 
 namespace Orbit {
 internal static class ReleaseInfo {

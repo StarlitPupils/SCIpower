@@ -68,8 +68,8 @@ internal static class Charts {
         const int width=1140;
         double y=149;
         var rhythm=m.Planner.Rhythm;
-        var p=new Plot(width,y+board.Count*96+76);
-        p.Rect(0,0,width,y+board.Count*96+76,U.Bg);
+        var p=new Plot(width,y+board.Count*120+76);
+        p.Rect(0,0,width,y+board.Count*120+76,U.Bg);
         var goal=m.Planner.FocusId;
         p.Header("下一步推荐  ·  "+(normalized?"归一化百分比":"独立推荐度"),m.Data.Name+(rhythm.Personal?"   ·   自定权重":"   ·   默认权重"),width);
         p.Text(32,108,goal==null?"尚未指定目标":"当前目标  ·  "+U.Short(m.Index[goal].Name,46),15,U.Ink);
@@ -82,7 +82,9 @@ internal static class Charts {
             p.Text(32,y+51,d.Ready?"先修已就绪":"待补 "+d.Missing.Count+" 项，先学 "+U.Short(d.FirstStep.Name,50),13,color);
             p.Text(882,y,d.Percent(normalized,false),17,U.Soft);p.Text(997,y,d.Percent(normalized,true),17,color);
             p.Rect(882,y+40,208,5,U.Edge,2);p.Rect(882,y+40,208*(normalized?d.AfterTenths/1000.0:d.PlanFit/100),5,color,2);
-            y+=96;
+            var book=ReadingList.For(m,d.Target).First();
+            p.Text(32,y+76,ReadingList.Label(book,d.Target)+"   "+U.Short(book.Title,62)+"   ·   "+U.Short(book.Authors,28),13,U.Aqua);
+            y+=120;
         }
         string settings=string.Join("    ",StudyRhythm.Labels.Select((label,i)=>label+" "+rhythm.Weights[i]+"%"));
         p.Text(32,y,settings+"    ·    近期记录半衰期 "+rhythm.HalfLife+" 天",13,U.Aqua);
@@ -128,6 +130,7 @@ internal static class Charts {
             else {p.Text(600,y+12,state==0?"学习计划":"掌握证据",12,U.Muted);p.Text(600,y+36,U.Short(state==0?e.Plan:Model.Evidence[e.Evidence],23),13,U.Soft);}
             var latest=e.History.LastOrDefault();
             if(latest!=null)p.Text(30,y+60,"最近更新   "+latest.LocalTime,12,U.Muted);
+            if(e.IsTextbook)p.Text(380,y+60,"教材已学   "+e.ReadCount+" / "+e.Topics.Count+" 项",12,U.Aqua);
             y+=87;
         }return p;
     }

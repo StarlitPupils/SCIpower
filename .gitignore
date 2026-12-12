@@ -4,6 +4,7 @@
 !/README.md
 !/README.en.md
 !/cross-subject.png
+!/textbooks.png
 !/subjects.png
 !/build.ps1
 !/test.ps1
@@ -17,6 +18,8 @@
 !/src/research.txt
 !/src/mathematics.txt
 !/src/bridges.txt
+!/src/textbooks.txt
+!/src/book-sources.txt
 !/src/physics.txt
 !/src/physics-links.txt
 !/tests/

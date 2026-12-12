@@ -1,0 +1,103 @@
+dis|course|麻省理工学院 MIT 6.042J · 课程教材|https://ocw.mit.edu/courses/6-042j-mathematics-for-computer-science-spring-2015/resources/mit6_042js15_textbook_pdf/
+mitmath|course|麻省理工学院 MIT 18.06 · 课程教材|https://ocw.mit.edu/courses/18-06-linear-algebra-spring-2010/pages/syllabus/
+cal2|course|麻省理工学院 MIT 18.01 · 第 2 版|https://ocw.mit.edu/courses/18-01-single-variable-calculus-fall-2005/pages/syllabus/
+numerical|course|康奈尔大学 Cornell CS 4220 · 参考书|https://www.cs.cornell.edu/courses/cs4220/2025sp/
+sig|course|麻省理工学院 MIT 6.003 · 课程教材|https://ocw.mit.edu/courses/6-003-signals-and-systems-fall-2011/pages/syllabus/
+prob2|course|麻省理工学院 MIT 6.041 · 课程教材|https://ocw.mit.edu/courses/6-041-probabilistic-systems-analysis-and-applied-probability-spring-2006/pages/syllabus/
+info|course|麻省理工学院 MIT 6.050J · 延伸阅读|https://ocw.mit.edu/courses/6-050j-information-and-entropy-spring-2008/pages/processes/
+mitcs|course|麻省理工学院 MIT 6.006 · 第 3 版|https://ocw.mit.edu/courses/6-006-introduction-to-algorithms-spring-2008/pages/readings/
+alg|course|普林斯顿大学 Princeton COS 226 · 第 4 版|https://www.cs.princeton.edu/courses/archive/fall26/cos226/syllabus.php
+qinfo|course|加州理工学院 Caltech · 量子信息课程书目|https://painterlab.caltech.edu/wp-content/uploads/2019/06/syllabus_iqd.pdf#page=1
+cmusys|course|卡内基梅隆大学 CMU 15-213 · 第 3 版|https://www.cs.cmu.edu/~213/textbook.html
+os2|course|华盛顿大学 University of Washington CSE 451 · 课程书目|https://courses.cs.washington.edu/courses/cse451/25wi/overview.html
+net2|course|华盛顿大学 University of Washington CSE 461 · 第 6 版|https://courses.cs.washington.edu/courses/abet/syllabi/CSE461.pdf#page=1
+ds|course|剑桥大学 Cambridge · 并发与分布式系统参考书|https://www.cl.cam.ac.uk/teaching/2425/ConcDisSys/materials.html
+notes|course|麻省理工学院 MIT 6.001 · 课程教材|https://ocw.mit.edu/courses/6-001-structure-and-interpretation-of-computer-programs-spring-2005/
+logic|course|卡内基梅隆大学 CMU · 类型系统课程 · 第 2 版|https://www.cs.cmu.edu/~rwh/courses/typesys/
+compiler|course|斯坦福大学 Stanford CS143 · 参考书|https://web.stanford.edu/class/cs143/course_info.html
+software|course|卡内基梅隆大学 CMU Qatar 17-313 · 补充阅读|https://web2.qatar.cmu.edu/cs/17313/syllabus/index.html
+db|course|卡内基梅隆大学 CMU 15-445 · 第 7 版|https://15445.courses.cs.cmu.edu/fall2026/
+berai|course|加州大学伯克利分校 UC Berkeley CS 188 · 第 3 版|https://www-inst.eecs.berkeley.edu/~cs188/sp11/information.html
+ml|course|斯坦福大学 Stanford CS229 · 往期参考书|https://cs229.stanford.edu/info.html-old
+vision|course|斯坦福大学 Stanford CS231n · 选读|https://cs231n.stanford.edu/2024/slides/2024/lecture_1_part_2.pdf#page=45
+nlp|course|斯坦福大学 Stanford CS224N · 往期书目|https://web.stanford.edu/class/archive/cs/cs224n/cs224n.1142/textbook.html
+vis|course|卡内基梅隆大学 CMU 16-385 · 课程阅读|https://16385.courses.cs.cmu.edu/spring2026/lectures
+rl|course|斯坦福大学 Stanford CS234 · 课程书目|https://web.stanford.edu/class/cs234/
+robot|course|卡内基梅隆大学 CMU 16-831 · 课程教材|https://www.cs.cmu.edu/~16831-f14/16-831_syllabus.pdf#page=2
+ux|course|斯坦福大学 Stanford CS377W · 课程阅读|https://web.stanford.edu/group/captology/cgi-bin/facebook/syllabus.pdf#page=5
+linalg|course|麻省理工学院 MIT 18.700 · 第 3 版|https://math.mit.edu/~dav/700.html
+art|course|麻省理工学院 MIT 18.701 · 课程教材|https://ocw.mit.edu/courses/18-701-algebra-i-fall-2010/pages/syllabus/
+algebra|course|哈佛大学 Harvard Math 122 · 第 3 版|https://people.math.harvard.edu/~elkies/M122.23/info.pdf#page=1
+ana|course|加州大学洛杉矶分校 UCLA · 数学系书目 · 第 3 版|https://ww3.math.ucla.edu/courses/
+real|course|多伦多大学 University of Toronto MAT 1000 · 课程教材|https://www.math.toronto.edu/almut/MAT1000.html
+four|course|斯坦福大学 Stanford EE261 · 课程讲义|https://see.stanford.edu/Course/EE261
+ode|course|麻省理工学院 MIT 18.03 · 第 6 版|https://ocw.mit.edu/courses/18-03-differential-equations-spring-2010/pages/syllabus/
+top2|course|康奈尔大学 Cornell MATH 4530 · 第 2 版|https://pi.math.cornell.edu/~kbrown/4530/
+geometry|course|斯坦福大学 Stanford Math 143 · 参考书|https://math.stanford.edu/~ionel/Math143-A26.html
+physmech|course|耶鲁大学 Yale PHYS 200 · 配套教材|https://oyc.yale.edu/physics/phys-200
+mech|course|麻省理工学院 MIT 8.09 · 课程阅读|https://ocw.mit.edu/courses/8-09-classical-mechanics-iii-fall-2014/pages/readings/
+fluid|course|剑桥大学 Cambridge Part III · 参考书|https://www.maths.cam.ac.uk/postgrad/part-iii/files/GtC/Compiled%20GtC%2024-25/Compiled_GtC_24_25.pdf#page=60
+em|course|伊利诺伊大学厄巴纳香槟分校 UIUC PHYS 435 · 课程教材|https://courses.physics.illinois.edu/phys435/fa2023/
+stat3|course|麻省理工学院 MIT 8.333 · 参考书|https://ocw.mit.edu/courses/8-333-statistical-mechanics-i-statistical-mechanics-of-particles-fall-2013/pages/syllabus/
+mitphy|course|麻省理工学院 MIT 8.04 · 课程书目|https://ocw.mit.edu/courses/8-05-quantum-physics-ii-fall-2013/pages/syllabus/
+qft|course|剑桥大学 Cambridge · 高等量子场论参考书|https://www.damtp.cam.ac.uk/user/dbs26/AQFT.html
+nuclear|course|麻省理工学院 MIT 8.701 · 课程书目|https://ocw.mit.edu/courses/8-701-introduction-to-nuclear-and-particle-physics-fall-2020/pages/syllabus/
+gr|course|剑桥大学 Cambridge · 广义相对论参考书|https://www.damtp.cam.ac.uk/user/hsr1000/course_description.pdf#page=1
+ast|course|加州大学伯克利分校 UC Berkeley · 行星天文学书目|https://w.astro.berkeley.edu/~echiang/planetastro/syllabus.html
+error|course|多伦多大学 University of Toronto PHY224/324 · 参考书|https://www.physics.utoronto.ca/~phy224_324/web-pages/Notes_Error.pdf#page=1
+convex|reference|Stanford · 作者书页|https://web.stanford.edu/~boyd/cvxbook/
+caus|reference|Harvard · 作者讲义|https://www.hsph.harvard.edu/miguel-hernan/wp-content/uploads/sites/1268/2024/04/hernanrobins_WhatIf_26apr24.pdf#page=3
+crypto|reference|Stanford · 作者书页|https://crypto.stanford.edu/~dabo/cryptobook/
+control|reference|Caltech · 作者书页|https://www.cds.caltech.edu/~murray/FBS/
+phy|reference|Caltech · 在线讲义|https://www.feynmanlectures.caltech.edu/
+stat2|reference|Weber State · 作者书页|https://physics.weber.edu/thermal/
+statistics|reference|作者书页|https://www.statlearning.com/
+llms|reference|高等教育出版社|https://xuanshu.hep.com.cn/front/h5Mobile/bookDetails?bookId=67b60fc13e46f5f63ffe398a
+multi|reference|Springer|https://link.springer.com/book/10.1007/978-981-95-4929-0
+guard|reference|Routledge|https://www.routledge.com/Introduction-to-AI-Safety-Ethics-and-Society/Hendrycks/p/book/9781032917221
+chip|reference|Springer|https://link.springer.com/book/10.1007/978-981-19-9917-8
+neural|reference|O’Reilly|https://www.oreilly.com/library/view/neural-rendering-in/9781806700653/
+mlsys|reference|在线教材 · 模型服务|https://mlsysbook.ai/vol1/model_serving/model_serving.html
+edit2|reference|Springer|https://link.springer.com/book/10.1007/978-3-032-18447-4
+cor|reference|专题讲义|https://www.cond-mat.de/events/correl17/manuscripts/correl17.pdf#page=1
+kinetic|reference|Springer|https://link.springer.com/book/10.1007/978-3-642-58244-8
+operator|reference|Elsevier|https://shop.elsevier.com/books/topological-photonics/blanco-redondo/978-0-443-13447-0
+clock|reference|Routledge|https://www.routledge.com/Optical-Frequency-Combs-Trends-in-Sources-and-Applications/Perego-Ellis/p/book/9781003427605
+advanced|reference|Springer|https://link.springer.com/book/10.1007/978-3-540-73518-2
+twisted|reference|Cambridge University Press|https://www.cambridge.org/core/books/abs/physics-of-graphene/twisted-bilayer-graphene/B071E5CBC3254F2910DC2B808AE90D2E
+multimessenger|reference|Springer|https://link.springer.com/book/10.1007/978-3-319-78181-5
+rydberg|reference|专著书页|https://www.cambridge.org/core/books/rydberg-atoms/B610BDE54694936F496F59F326C1A81B
+cpc|reference|Princeton University Press|https://press.princeton.edu/books/paperback/9780691206417/machine-learning-for-physics-and-astronomy
+quantst|reference|在线教材|https://www.physicsbaseddeeplearning.org/
+randomla|reference|专题综述|https://arxiv.org/abs/2002.01387
+uncert|reference|专题讲义|https://arxiv.org/abs/2107.07511
+join|reference|数据库理论专著|https://sigmod.org/publications/dblp/db/books/dbtext/abiteboul95.html
+uq|reference|Springer|https://link.springer.com/book/10.1007/978-3-319-23395-6
+sipser|course|卡内基梅隆大学 CMU 15-453 · 第 3 版|https://www.cs.cmu.edu/~lblum/flac/Handouts_pdf/0_15-453_14%20Syllabus.pdf#page=1
+cc|course|苏黎世联邦理工学院 ETH Zürich · 计算理论书目|https://textbooks.inf.ethz.ch/lectures/3rd-semester/9/
+durrett|course|牛津大学 Oxford Part B · 第 2 版|https://www.maths.ox.ac.uk/system/files/attachments/Part%20B%20Mathematics%20and%20Philosophy%20Synopses%202024-25_0.pdf#page=28
+bayes|course|牛津大学 Oxford · 贝叶斯方法预读 · 第 3 版|https://www.demography.ox.ac.uk/bayesian-methods-demography-and-beyond-primer
+func|course|牛津大学 Oxford Part C · 阅读书目|https://www.maths.ox.ac.uk/system/files/attachments/Part%20C%202024-25%20Synopses.pdf#page=45
+kittel|course|东京大学 University of Tokyo · 课程书目|https://www.lib.u-tokyo.ac.jp/en/library/science/user-guide/campus/textbooks/2025s
+sakurai|course|香港科技大学 HKUST · 研究生课程书目|https://prog-crs-2025.ust.hk/pgcourse/2026-27/AMAT
+pde|course|牛津大学 Oxford PDE CDT · 先修书目|https://www.maths.ox.ac.uk/groups/oxpde/archive/partial-differential-equations-epsrc-cdt/pde-cdt-information-current-students/pde-cdt-prerequisites
+nonlinear|course|伦敦帝国理工学院 Imperial College London MECH70051 · 课程书目|https://www.imperial.ac.uk/mechanical-engineering/study/undergraduate/detailed-module-information/?module=MECH70051&year=25_26
+graph|course|牛津大学 Oxford Part B · 第 5 版|https://www.maths.ox.ac.uk/system/files/attachments/Part%20B%20Mathematics%20and%20Philosophy%20Synopses%202024-25_0.pdf#page=33
+comm|course|剑桥大学 Cambridge · 交换代数课程书目|https://www.maths.cam.ac.uk/postgrad/files/descriptions.pdf#page=6
+at|course|剑桥大学 Cambridge Part III · 参考书|https://www.maths.cam.ac.uk/postgrad/part-iii/files/misc/2020-21%20Guide/Differential%20Geometry%20and%20Topology/Algebraic%20Topology.pdf#page=1
+python|course|麻省理工学院 MIT 6.S090 · 阅读材料来源|https://smatz.mit.edu/6s090_summer26/unit1/readings
+retrieval|course|卡内基梅隆大学 CMU 95-865 · 课程阅读|https://boston.lti.cs.cmu.edu/classes/95-865/
+modelcheck|course|卡内基梅隆大学 CMU 15-817 · 课程阅读|https://www.cs.cmu.edu/~emc/15817-f09/reading.html
+geo|course|剑桥大学 Cambridge Part III · 第 2 版|https://www.maths.cam.ac.uk/postgrad/part-iii/files/compiled_PDF_GtC_2022.pdf#page=43
+tree|course|哥伦比亚大学 Columbia COMS 3203 · 参考书|https://www.cs.columbia.edu/~gtchuang/discrete/
+how|course|哥伦比亚大学 Columbia · 数学荣誉课程讲义参考书|https://www.math.columbia.edu/~mmiller/Honors-notes.pdf#page=11
+gfx|course|卡内基梅隆大学 CMU 15-362 · 参考书|https://15362.courses.cs.cmu.edu/fall2025/courseinfo
+optics|course|剑桥大学 Cambridge · 课程参考书 · 第 4 版|https://www.tcm.phy.cam.ac.uk/~nrc25/red/redref.html
+emerg|reference|Springer|https://link.springer.com/book/10.1007/978-3-031-83089-1
+method|reference|MIT · 图书馆指南|https://libguides.mit.edu/c.php?g=969799&p=10385878
+qbench|reference|Cambridge University Press · §8.4.4|https://assets.cambridge.org/97811071/72913/frontmatter/9781107172913_frontmatter.pdf#page=8
+prov|reference|University of Edinburgh · 专题综述|https://homepages.inf.ed.ac.uk/jcheney/publications/provdbsurvey.pdf#page=1
+certified|reference|作者在线教材|https://adam.chlipala.net/cpdt/html/Intro
+taylor|reference|MIT Press · 出版信息|https://mitpress.mit.edu/9781891389221/classical-mechanics/
+aieng|reference|Google Books · 书目信息|https://books.google.com/books/about/AI_Engineering.html?id=S7M1EQAAQBAJ
+edu|reference|SoLAR · 第 2 版|https://www.solaresearch.org/publications/hla-22/

@@ -10,6 +10,7 @@ try {
         '/out:dist\SCIpower.exe','/win32icon:src\orbit.ico','/win32manifest:src\app.manifest',
         '/resource:src\theme.xaml,theme','/resource:src\curriculum.txt,curriculum','/resource:src\research.txt,research',
         '/resource:src\mathematics.txt,mathematics','/resource:src\bridges.txt,bridges',
+        '/resource:src\textbooks.txt,textbooks','/resource:src\book-sources.txt,book-sources',
         '/resource:src\physics.txt,physics','/resource:src\physics-links.txt,physics-links')
     foreach ($dll in 'PresentationCore','PresentationFramework','WindowsBase') {
         $options += '/reference:' + (Join-Path $framework "WPF\$dll.dll")

@@ -7,7 +7,7 @@ try {
     $notes = Get-Item -LiteralPath "releases\$tag.md"
     $zipName = "SCIpower-$tag-windows.zip"
     $zipPath = Join-Path 'dist' $zipName
-    Compress-Archive -LiteralPath @($program.FullName, 'README.md', 'README.en.md', 'cross-subject.png', 'subjects.png', $notes.FullName) -DestinationPath $zipPath -Force
+    Compress-Archive -LiteralPath @($program.FullName, 'README.md', 'README.en.md', 'cross-subject.png', 'subjects.png', 'textbooks.png', $notes.FullName) -DestinationPath $zipPath -Force
     $digest = (Get-FileHash -Algorithm SHA256 -LiteralPath $zipPath).Hash.ToLowerInvariant()
     Set-Content -LiteralPath 'dist\SHA256SUMS.txt' -Encoding Ascii -Value "$digest  $zipName"
     Get-Item -LiteralPath $zipPath,'dist\SHA256SUMS.txt' | Select-Object FullName,Length

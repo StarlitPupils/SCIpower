@@ -31,7 +31,7 @@ internal partial class MainWindow {
     }
     void LibraryPage(int state){
         string[] intros={"规划待学内容，按难度和先修条件安排下一步。","按当前页数更新阅读进度，读完后自动归档。","整理已学书籍和章节，保留页数、总结与掌握证据。"};
-        Heading(Model.States[state],intros[state],U.Button("添加记录",()=>EditEntry(state),true,"\uE710"));
+        Heading(Model.States[state],intros[state],U.Wrap(U.Margin(U.Button("教材库",()=>BrowseBooks(state),false,"\uE82D"),0,0,7,0),U.Button("添加记录",()=>EditEntry(state),true,"\uE710")));
         var list=M.Data.Entries.Where(e=>e.State==state).ToList();
         if(state==0){
             body.Children.Add(U.Margin(U.Wrap(Switch("我的计划  "+list.Count,!poolMode,()=>{poolMode=false;Render();}),
@@ -58,7 +58,7 @@ internal partial class MainWindow {
             string key=q.Text.Trim();
             IEnumerable<Entry> matches=list.Where(b=>(catBox.SelectedIndex==0||b.Category==libraryCategory)
                 &&(levelFilter==0||b.Level==(levelFilter==6?0:levelFilter))
-                &&(b.Title+" "+b.Category+" "+b.Plan+" "+b.Note+" "+U.Join(b.Topics.Select(id=>M.Index[id].Name))).IndexOf(key,StringComparison.OrdinalIgnoreCase)>=0);
+                &&(b.Title+" "+(b.IsTextbook&&ReadingList.Find(b.TextbookId)!=null?ReadingList.Find(b.TextbookId).SearchText:"")+" "+b.Category+" "+b.Plan+" "+b.Note+" "+U.Join(b.Topics.Select(id=>M.Index[id].Name))).IndexOf(key,StringComparison.OrdinalIgnoreCase)>=0);
             switch(libraryOrder){
                 case "按分类":visible=matches.OrderBy(b=>b.Category).ThenBy(b=>b.Title).ToList();break;
                 case "按书名":visible=matches.OrderBy(b=>b.Title).ToList();break;
@@ -95,7 +95,17 @@ internal partial class MainWindow {
             panel.Children.Add(U.Margin(U.End(U.T(latest==null?"早期记录 · 尚无更新时间":"最近更新  "+latest.LocalTime,12,U.Muted),
                 U.Flat("更新历史",()=>ProgressHistory(e),U.Aqua)),0,6,0,0));
         }
-        if(e.Topics.Count>0)panel.Children.Add(U.Margin(U.T("知识点  ·  "+U.Short(U.Join(e.Topics.Select(id=>M.Index[id].Name)),95),12,U.Muted),0,9,0,0));
+        if(e.IsTextbook){
+            var book=ReadingList.Find(e.TextbookId);
+            var descLine=U.T("教材已学   "+e.ReadCount+" / "+e.Topics.Count+" 项"+(book==null?"":"    ·    "+book.Authors),12,U.Aqua);
+            var controls=U.Wrap();
+            if(e.State==1)controls.Children.Add(U.Flat("记录已学知识点",()=>ProgressDialog(e),U.Mint));
+            if(book!=null)controls.Children.Add(U.Flat("教材详情",()=>TextbookDetails(book),U.Aqua));
+            panel.Children.Add(U.Margin(U.End(descLine,controls),0,8,0,0));
+            if(e.ReadCount>0&&!e.Finished)
+                panel.Children.Add(U.Margin(U.T("本书已学  ·  "+U.Join(e.Topics.Where(e.TopicDone).Select(id=>M.Index[id].Name)),12,U.Mint),0,5,0,0));
+        }
+        if(e.Topics.Count>0)panel.Children.Add(U.Margin(U.T((e.IsTextbook?"覆盖范围  ·  ":"知识点  ·  ")+U.Short(U.Join(e.Topics.Select(id=>M.Index[id].Name)),95),12,U.Muted),0,9,0,0));
         if(e.State==2)panel.Children.Add(U.Margin(U.T("掌握证据  ·  "+Model.Evidence[e.Evidence]+(e.EvidenceNote==""?"":"  /  "+U.Short(e.EvidenceNote,78)),12,U.Soft),0,7,0,0));
         if(e.Plan!=""&&e.State!=2)panel.Children.Add(U.Margin(U.T("计划  ·  "+U.Short(e.Plan,115),12,U.Soft),0,6,0,0));
         if(e.Note!="")panel.Children.Add(U.Margin(U.T("总结  ·  "+U.Short(e.Note,115),12,U.Soft),0,6,0,0));
@@ -120,6 +130,9 @@ internal partial class MainWindow {
         var missing=t.Needs.Where(id=>!M.Graph.Continuous.Contains(id)).Select(id=>M.Index[id]).ToList();string note=missing.Count>0?"待补先修  ·  "+U.Short(U.Join(missing.Select(b=>b.Name+(M.Done(b)?"（前序有缺口）":""))),42):M.Active(t)?"继续当前学习  ·  "+Model.Percent(M.Progress(t)):"先修已就绪";
         var detail=U.Col(U.T((index.HasValue?index.Value.ToString("000")+"    ":"")+t.Name,15,U.Ink,true),
             U.Margin(U.T(t.Area+"  /  "+t.Branch+"    ·    "+t.StageName+"    ·    "+Difficulty(t.Level)+(t.PaperId==null?"":"    ·    arXiv "+t.Announced),12,U.Soft),0,4,0,0),U.Margin(U.T(note,12,missing.Count==0?U.Mint:U.Muted),0,4,0,0));
+        var book=ReadingList.For(M,t).First();
+        var read=U.Flat(ReadingList.Label(book,t)+"  ·  "+book.Subject+"   ↗",()=>TextbookDetails(book,t),U.Aqua);
+        read.Padding=new Thickness(0,5,0,1);read.HorizontalAlignment=HorizontalAlignment.Left;detail.Children.Add(read);
         var action=U.Col(U.Button("查看知识点",()=>TopicDialog(t)),U.Margin(U.T(M.Status(t),11,U.Muted),0,4,0,0));
         return U.Margin(U.Card(U.End(detail,U.Margin(action,8,0,0,0)),12),0,0,0,7);
     }

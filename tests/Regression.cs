@@ -394,7 +394,81 @@ class Regression {
         try{Run();return 0;}
         catch(Exception error){Console.Error.WriteLine(error.GetBaseException().Message);return 1;}
     }
+    static void VerifyTextbooks(){
+        var cs=new Model(new Library());
+        var math=new Model(Library.Mathematics());
+        var physics=new Model(Library.Physics());
+        var subjects=new[]{cs,math,physics};
+        var catalog=subjects.SelectMany(m=>m.Topics).ToDictionary(t=>t.Id);
+        var books=ReadingList.Books.ToList();
+        Check(books.Count>=340&&books.Count(b=>b.Course)>=67,"Missing textbook data or sources");
+        foreach(var book in books){
+            Check(book.TopicIds.Length>0&&book.TopicIds.All(catalog.ContainsKey)&&book.TopicIds.Distinct().Count()==book.TopicIds.Length,"Unknown or repeated textbook target "+book.Id);
+            Check(!string.IsNullOrWhiteSpace(book.Title)&&!string.IsNullOrWhiteSpace(book.Authors)&&book.Level>=1&&book.Level<=5,"Invalid citation "+book.Id);
+            Check(new Uri(book.Link).Scheme=="https"&&(!book.Course||!string.IsNullOrEmpty(book.Source)),"Source link "+book.Id);
+        }
+        foreach(var m in subjects){
+            var local=books.Where(b=>b.Coverage(m).Any()).ToList();
+            Check(local.Any(b=>b.Course),"Missing university sources");
+            foreach(var topic in m.Topics){
+                var suggested=ReadingList.For(m,topic);
+                Check(suggested.Any(b=>b.TopicIds.Contains(topic.Id)),"No direct textbook for "+topic.Id);
+                Check(suggested.All(b=>b.Coverage(m).Contains(topic)),"Reverse map mismatch for "+topic.Id);
+            }
+            foreach(var d in Board(m))Check(ReadingList.For(m,d.Target).Any(),"Missing recommended textbook");
+            foreach(var b in local){
+                var e=b.NewEntry(m,2);
+                Check(e.IsTextbook&&e.State==2&&e.Topics.Count==b.Coverage(m).Count&&e.Topics.All(e.TopicDone),"Book scope or default archive "+b.Id);
+                Check(e.Topics.All(m.Index.ContainsKey),"Book leaks across subjects "+b.Id);
+            }
+        }
+        var manual=new Topic{Id="u-example",Name="Personal topic",Level=2,Branch="Personal",Area="Custom"};
+        var paper=new Topic{Id="a-example",Name="New paper",PaperId="2603.00001",Needs=new List<string>{"ds"}};
+        var background=ReadingList.For(cs,paper).First();
+        Check(ReadingList.Label(background,paper)=="背景读物"&&!background.NewEntry(cs,2).TopicDone(paper.Id),"New papers need independent evidence");
+        Check(ReadingList.For(cs,manual).Count>0,"Custom topic fallback");
+        var source=ReadingList.Find("cmusys");
+        Check(source.SearchText.Contains("卡内基梅隆")&&ReadingList.Find("mitcs").SearchText.Contains("麻省理工"),"Campus aliases");
+        Check(source.Course&&source.Url.Contains("cmu.edu")&&ReadingList.Find("mitcs").Url.Contains("mit.edu"),"Course references");
+        var linear=cs.Index["linear"];var matrix=physics.Index["p_matrix"];
+        var mathBook=ReadingList.Find("mitmath");
+        var plan=mathBook.NewEntry(cs,0);plan.Total=200;plan.RecordChange(null);
+        var data=cs.Data;data.Entries.Add(plan);
+        cs=new Model(data);
+        Check(!cs.Done(cs.Index["linear"])&&plan.ReadCount==0,"Plan grants progress");
+        var started=plan.WithProgress(100);
+        data.Entries[0]=started;cs=new Model(data);
+        double cold=cs.Planner.Get(cs.Index["ml"]).BaseFit;
+        Check(started.Progress==.5&&cs.LocalProgress(cs.Index["linear"])==0&&cs.EvidenceFor(cs.Index["linear"]).Reading==0,"Pages applied as topics");
+        var checkedBook=started.WithProgress(100,new[]{"linear","not-covered"});
+        Check(checkedBook.ReadTopics.SequenceEqual(new[]{"linear"})&&started.ReadCount==0&&checkedBook.History.Count==2,"Manual checks or history");
+        data.Entries[0]=checkedBook;cs=new Model(data);linear=cs.Index["linear"];
+        Check(cs.Done(linear)&&cs.EvidenceFor(linear).Reading==.28&&cs.Planner.Get(cs.Index["ml"]).BaseFit>cold,"Check must update reading and related readiness");
+        Check(!cs.Planner.Board().Any(d=>d.Target==linear),"Completed topic in recommendations");
+        var network=new Dictionary<string,Model>{{"library.xml",cs},{"physics.xml",physics},{"mathematics.xml",math}};
+        new SubjectSharing(network,new SharingSettings());
+        Check(physics.Done(matrix)&&!physics.LocalDone(matrix),"Checked book progress did not transfer");
+        network["library.xml"]=new Model(new Library{Entries=new List<Entry>{checkedBook.WithProgress(100,new string[0])}});
+        new SubjectSharing(network,new SharingSettings());
+        Check(!physics.Done(matrix),"Unchecking must revoke shared progress");
+        var algorithms=ReadingList.Find("mitcs");
+        var active=algorithms.NewEntry(cs,1);active.Total=800;active.Page=40;active.RecordChange(null);
+        var one=active.WithProgress(40,new[]{"ds"});var all=one.WithProgress(800);
+        Check(one.ReadCount==1&&!one.TopicDone("alg")&&one.TopicProgress("alg")==0,"Partial book over-credit");
+        Check(all.ReadCount==all.Topics.Count&&all.History.Last().ReadCount==all.Topics.Count,"Last page completion");
+        Check(all.WithProgress(40).State==1&&all.WithProgress(40).ReadCount==1,"Correction lost explicit checks");
+        var path=Path.Combine(Path.GetTempPath(),"scipower-books-"+Guid.NewGuid().ToString("N"),"study.xml");
+        data.Entries.Add(all);
+        try{
+            Repository.Save(data,path);var saved=new Model(Repository.Load(path));
+            var e=algorithms.Record(saved);
+            Check(e!=null&&e.ReadTopics.SequenceEqual(new[]{"ds"})&&e.ReadCount==all.ReadCount&&e.History.Count==3,"XML textbook round trip");
+            Check(ReadingList.For(saved,saved.Index["ds"]).First()==algorithms,"Owned textbook priority");
+        }finally{File.Delete(path);Directory.Delete(Path.GetDirectoryName(path));}
+        Console.WriteLine("PASS "+books.Count+" textbooks, "+books.Count(b=>b.Course)+" course references, "+catalog.Count+" direct topic matches, reading evidence, corrections, cross-subject updates and XML.");
+    }
     static void Run(){
+        VerifyTextbooks();
         var data=new Library();var empty=new Model(data);
         Check(empty.Areas.Length==8&&empty.Topics.Count==306,"Curriculum size");
         Check(empty.Topics.Sum(t=>t.Needs.Count)==599&&empty.Topics.Sum(t=>t.Helpful.Count)==178,"Edge coverage");

@@ -34,8 +34,8 @@ public partial class Model {
     // The transfer is a possible replacement for the reading prior, never extra test attempts.
     internal KnowledgeEvidence EstimateEvidence(Topic t,double shared){
         var e=new KnowledgeEvidence();
-        e.Reading=For(t).Select(entry=>entry.Progress*Weights[Math.Min(3,Math.Max(0,entry.Evidence))]*
-            (entry.State==2&&entry.Progress>=1?1:.65)).DefaultIfEmpty(0).Max();
+        e.Reading=For(t).Select(entry=>entry.TopicProgress(t.Id)*Weights[Math.Min(3,Math.Max(0,entry.Evidence))]*
+            (entry.TopicDone(t.Id)?1:.65)).DefaultIfEmpty(0).Max();
         e.Shared=shared>e.Reading;
         e.Reading=Math.Max(e.Reading,shared);
         // Shrink small samples toward the reading evidence. A burst on a single

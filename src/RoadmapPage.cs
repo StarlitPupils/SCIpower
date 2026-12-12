@@ -146,6 +146,7 @@ internal partial class MainWindow {
         else{
             var comparison=(normalized?"归一化百分比":"独立推荐度")+"    "+goal.Percent(normalized,false)+"  →  "+goal.Percent(normalized,true);
             head.Children.Add(U.Margin(U.T(comparison,13,normalized?U.Lilac:U.Mint,true),0,5,0,0));
+            head.Children.Add(BookSuggestion(goal.Target));
             string cross=SharingReason(goal.Target);
             if(cross.Length>0)head.Children.Add(U.Margin(U.T(cross+"    ·    在「目标依据」查看来源",12,U.Aqua),0,5,0,0));
             if(!goal.Ready)head.Children.Add(U.Margin(U.T("还缺 "+goal.Missing.Count+" 项先修，建议先学「"+goal.FirstStep.Name+"」。",12,U.Gold),0,4,0,0));
@@ -195,6 +196,7 @@ internal partial class MainWindow {
             if(t.Helpful.Count>0)block.Children.Add(U.Margin(U.T("辅助知识  ·  "+U.Join(t.Helpful.Select(id=>M.Index[id].Name)),12,U.Muted),0,5,0,0));
             var shared=SharingReason(t);
             if(shared.Length>0)block.Children.Add(U.Margin(U.T(shared,12,U.Aqua),0,6,0,0));
+            block.Children.Add(BookSuggestion(t));
             var choose=U.Button(selected?"当前目标":"设为下一步",()=>ChooseGoal(t),!selected);choose.IsEnabled=!selected;
             var more=U.Flat("查看各因素与先修路径",()=>Explain(d),U.Aqua);
             more.HorizontalAlignment=HorizontalAlignment.Left;more.Padding=new Thickness(0,5,7,5);
@@ -205,10 +207,17 @@ internal partial class MainWindow {
         body.Children.Add(tiles);
     }
     void ChooseAnyGoal(){
-        var d=new FormWindow(this,"选择下一步计划","可选择任一待学知识点。选择高级目标后，将优先推荐其尚缺的先修。",620,580,"采用目标");
+        var d=new FormWindow(this,"选择下一步计划","可选择任一待学知识点。选择高级目标后，将优先推荐其尚缺的先修。",665,700,"采用目标");
         var q=U.Input();var area=U.Select(new[]{"全部维度"}.Concat(M.Areas));
         var choices=new ListBox{Height=270,Background=U.B(U.Field),Foreground=U.B(U.Ink),BorderThickness=new Thickness(0)};
         d.Fields.Children.Add(U.Parts(U.Search(q,"搜索下一步目标"),area,2,1));d.Fields.Children.Add(U.Margin(choices,0,10,0,0));
+        var preview=U.Col();d.Fields.Children.Add(preview);
+        choices.SelectionChanged+=(s,e)=>{
+            preview.Children.Clear();var row=choices.SelectedItem as ListBoxItem;
+            if(row==null)return;
+            var topic=(Topic)row.Tag;
+            preview.Children.Add(BookSuggestion(topic,()=>d.DialogResult=false));
+        };
         Action filter=()=>{
             choices.Items.Clear();foreach(var t in M.Topics.Where(n=>!M.Done(n)&&Match(n,q.Text.Trim())&&(area.SelectedIndex==0||n.Area==Choice(area))).OrderBy(n=>n.Level)){
                 var row=new ListBoxItem{Content=U.T(t.Name+"    ·    "+Difficulty(t.Level),13,U.Soft),Tag=t,Padding=new Thickness(6)};choices.Items.Add(row);
@@ -277,6 +286,11 @@ internal partial class MainWindow {
             var text="加权合计 "+item.RawFit.ToString("0.0")+" 分"+(M.Planner.FocusId==null?"":"    ·    目标关联 "+Model.Percent(item.Affinity))+
                 (item.Ready?"":"    ·    先修系数 "+(.48+.27*item.Readiness).ToString("0.000"));
             d.Fields.Children.Add(U.T(text,12,U.Muted));
+            d.Fields.Children.Add(BookSuggestion(item.Target,()=>d.DialogResult=true,true));
+            if(!item.Ready){
+                d.Fields.Children.Add(U.Margin(U.T("建议先学   "+item.FirstStep.Name,13,U.Gold,true),0,9,0,2));
+                d.Fields.Children.Add(BookSuggestion(item.FirstStep,()=>d.DialogResult=true));
+            }
             d.Fields.Children.Add(U.Margin(U.T("独立推荐度  "+item.Percent(false,true)+"    ·    归一化百分比  "+item.After,14,U.Aqua,true),0,5,0,6));
             d.Fields.Children.Add(U.T("先修链共 "+item.RequiredCount+" 项"+(item.Ready?"，已就绪。":"，待补 "+item.Missing.Count+" 项。同层可并行。"),13,U.Soft));
             AddSubjectDetails(d.Fields,item.Target,()=>d.DialogResult=true);

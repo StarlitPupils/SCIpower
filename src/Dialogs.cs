@@ -54,8 +54,10 @@ internal partial class MainWindow {
         if(string.IsNullOrWhiteSpace(key))return true;
         return (t.Name+" "+t.Branch+" "+t.Area+" "+t.Outcome+" "+t.Id).IndexOf(key,StringComparison.OrdinalIgnoreCase)>=0;
     }
-    void EditEntry(int state,Entry existing=null,Topic preset=null){
-        var original=existing??new Entry{State=state,Kind=preset==null?"书籍":"专题",Title=preset==null?"":preset.Name,Plan=preset==null?"":preset.Outcome,Total=preset==null?0:1};
+    void EditEntry(int state,Entry existing=null,Topic preset=null,Textbook textbook=null){
+        if(textbook!=null)existing=textbook.Record(M);
+        var original=existing??(textbook!=null?textbook.NewEntry(M,state):new Entry{State=state,Kind=preset==null?"书籍":"专题",Title=preset==null?"":preset.Name,Plan=preset==null?"":preset.Outcome,Total=preset==null?0:1});
+        var learned=new HashSet<string>(original.ReadTopics);
         var selected=new HashSet<string>(original.Topics);if(preset!=null)selected.Add(preset.Id);
         var d=new FormWindow(this,existing==null?"添加学习记录":"编辑学习记录","学科  /  "+M.Data.Name,740,740);
         var name=U.Input(original.Title);var stateBox=U.Select(Model.States,state);var kinds=new[]{"书籍","课程","专题"};var kind=U.Select(kinds,Array.IndexOf(kinds,original.Kind));
@@ -74,23 +76,45 @@ internal partial class MainWindow {
             int n,at;
             string fraction=int.TryParse(total.Text,out n)&&n>0&&int.TryParse(current.Text,out at)&&at>=0&&at<=n ? "当前 "+Model.Percent((double)at/n)+"。":"";
             pageHint.Text=stateBox.SelectedIndex==1?fraction+"达到总量后自动归档，保存时记录日期和时间。":stateBox.SelectedIndex==2?fraction+"可以归档已学章节，填写实际页数。当前页留空表示读完。":"未学习记录的当前进度为零。";};
-        if(existing==null&&state==2)current.Clear();
+        if(state==2&&(existing==null||original.IsTextbook&&original.Total==0))current.Clear();
         kind.SelectionChanged+=(s,e)=>updateUnits();stateBox.SelectionChanged+=(s,e)=>{updateUnits();};
+        if(original.IsTextbook)stateBox.SelectionChanged+=(s,e)=>{
+            if(stateBox.SelectedIndex==2&&current.Text=="0")current.Clear();
+            if(stateBox.SelectedIndex==1&&current.Text.Length==0)current.Text="0";
+        };
         current.TextChanged+=(s,e)=>updateUnits();total.TextChanged+=(s,e)=>updateUnits();updateUnits();
+        if(original.IsTextbook){
+            kind.IsEnabled=false;name.IsReadOnly=true;
+            var source=ReadingList.Find(original.TextbookId);
+            if(source!=null)d.Fields.Children.Insert(1,U.Margin(U.T(source.Authors+"    ·    "+(source.Source??source.Subject),12,U.Aqua),0,-5,0,12));
+        }
         var topicLine=U.T("",12,U.Soft);var levelHint=U.T("",12,U.Muted);
         var suggestions=BookAdvisor.Suggest(M,name.Text);Button recommend=null;
         Func<List<Topic>> gradingTopics=()=>selected.Count>0?M.Topics.Where(t=>selected.Contains(t.Id)).ToList():suggestions;
+        Action refreshTopics=()=>{};
         Action tags=()=>{
+            refreshTopics();
             topicLine.Text=selected.Count==0?"尚未关联知识点":U.Short(U.Join(M.Topics.Where(t=>selected.Contains(t.Id)).Select(t=>t.Name)),135);
             var grading=gradingTopics();int suggested=grading.Select(t=>t.Level).DefaultIfEmpty(0).Max();
             levelHint.Text=suggested==0?"关联知识点或手动选择难度即可分类。":
                 (selected.Count>0?"按关联知识点":"按名称初评")+"  ·  "+BookAdvisor.Category(grading)+"  /  "+Difficulty(suggested)+(selected.Count==0?"。核对并关联后计入能力图。":"。难度取所含知识点的最高等级。");
-            if(recommend!=null)recommend.Visibility=suggestions.Count>0?Visibility.Visible:Visibility.Collapsed;};
+            if(recommend!=null)recommend.Visibility=!original.IsTextbook&&suggestions.Count>0?Visibility.Visible:Visibility.Collapsed;};
         var choose=U.Button("选择知识点",()=>{if(PickTopics(d,"关联知识点",selected))tags();},false,"\uE71D");
         recommend=U.Flat("核对名称建议",()=>{var proposed=new HashSet<string>(selected.Concat(suggestions.Select(t=>t.Id)));
             if(PickTopics(d,"核对内容实际覆盖的知识点",proposed,true)){selected.Clear();selected.UnionWith(proposed);tags();}},U.Aqua);
         name.TextChanged+=(s,e)=>{suggestions=BookAdvisor.Suggest(M,name.Text);tags();};
         d.Fields.Children.Add(U.FieldBox("关联知识点",U.Card(U.End(topicLine,U.Margin(U.Wrap(recommend,choose),10,0,0,0)),11,U.Field)));
+        if(original.IsTextbook){
+            refreshTopics=AddChecklist(d.Fields,selected,learned,()=>stateBox.SelectedIndex,()=>{
+                int n=0,at;
+                if(stateBox.SelectedIndex==0)return false;
+                if(stateBox.SelectedIndex==2&&string.IsNullOrWhiteSpace(current.Text))return true;
+                if(!string.IsNullOrWhiteSpace(total.Text)&&!int.TryParse(total.Text,out n))return false;
+                return (n>0||stateBox.SelectedIndex==2)&&int.TryParse(current.Text,out at)&&at==n;
+            });
+            current.TextChanged+=(s,e)=>refreshTopics();total.TextChanged+=(s,e)=>refreshTopics();
+            stateBox.SelectionChanged+=(s,e)=>refreshTopics();
+        }
         d.Fields.Children.Add(U.Parts(U.FieldBox("自定义分类（留空按知识维度归类）",cat),U.FieldBox("难度",level)));
         d.Fields.Children.Add(U.Margin(levelHint,0,-4,0,13));tags();
         d.Fields.Children.Add(U.FieldBox("学习计划",plan));d.Fields.Children.Add(U.FieldBox("内容总结",summary));
@@ -116,6 +140,11 @@ internal partial class MainWindow {
             var saved=new Entry{Id=original.Id,Title=name.Text.Trim(),State=st,Kind=Choice(kind),Total=n,Page=st==0?0:at,
                 Topics=ids,Category=cat.Text.Trim(),ManualCategory=cat.Text.Trim().Length>0,ManualLevel=level.SelectedIndex>0,Level=level.SelectedIndex==0?gradingTopics().Select(t=>t.Level).DefaultIfEmpty(0).Max():level.SelectedIndex,
                 Evidence=evidence.SelectedIndex,EvidenceNote=proof.Text.Trim(),Note=summary.Text.Trim(),Plan=plan.Text.Trim()};
+            if(original.IsTextbook){
+                if(ids.Count==0)return d.Fail("请确认教材覆盖范围，至少选择一个本学科的知识点。");
+                saved.TextbookId=original.TextbookId;
+                if(st!=0)saved.ReadTopics=ids.Where(learned.Contains).ToList();
+            }
             if(saved.Category.Length==0)saved.Category=BookAdvisor.Category(gradingTopics());
             saved.RecordChange(existing);
             return Commit(lib=>{int index=lib.Entries.FindIndex(b=>b.Id==saved.Id);if(index<0)lib.Entries.Add(saved);else lib.Entries[index]=saved;},"已保存至「"+Model.States[saved.State]+"」");
@@ -123,13 +152,18 @@ internal partial class MainWindow {
     }
     void ProgressDialog(Entry e){
         if(e.Total<=0){EditEntry(e.State,e);return;}
-        var d=new FormWindow(this,"更新进度",e.Title,470,360,"保存进度");
+        var d=new FormWindow(this,"更新进度",e.Title,e.IsTextbook?575:470,e.IsTextbook?655:360,"保存进度");
         var field=U.Input(e.Page.ToString(),9);d.Fields.Children.Add(U.FieldBox("当前"+e.Unit+"数  /  总共 "+e.Total+" "+e.Unit,field));
         var preview=U.T("",14,U.Mint,true);d.Fields.Children.Add(preview);
         Action refresh=()=>{int v;preview.Text=int.TryParse(field.Text,out v)&&v>=0&&v<=e.Total?"完成 "+Model.Percent((double)v/e.Total)+(v==e.Total?"  ·  将归入已学习":""):"请输入有效进度";};
         field.TextChanged+=(s,a)=>refresh();refresh();
+        var learned=new HashSet<string>(e.ReadTopics);
+        if(e.IsTextbook){
+            var refreshTopics=AddChecklist(d.Fields,e.Topics,learned,()=>1,()=>{int v;return int.TryParse(field.Text,out v)&&v==e.Total;});
+            field.TextChanged+=(s,a)=>refreshTopics();
+        }
         d.Submit=()=>{int at;if(!int.TryParse(field.Text,out at)||at<0||at>e.Total)return d.Fail("当前进度应为 0 到 "+e.Total+" 的整数。");
-            var copy=e.WithProgress(at);return Commit(lib=>lib.Entries[lib.Entries.FindIndex(x=>x.Id==e.Id)]=copy,at==e.Total?"已完成，记录已归入已学习。":"已保存阅读进度");};
+            var copy=e.WithProgress(at,learned);return Commit(lib=>lib.Entries[lib.Entries.FindIndex(x=>x.Id==e.Id)]=copy,at==e.Total?"已完成，记录已归入已学习。":"已保存阅读进度");};
         d.Loaded+=(s,a)=>{field.Focus();field.SelectAll();};field.KeyDown+=(s,a)=>{if(a.Key==Key.Enter){a.Handled=true;if(d.Submit())d.DialogResult=true;}};d.ShowDialog();
     }
     void ProgressHistory(Entry entry){
@@ -137,6 +171,7 @@ internal partial class MainWindow {
         if(entry.History.Count==0)d.Fields.Children.Add(U.T("尚无带时间的更新记录。下次修改页数时将自动记录。",13,U.Soft));
         foreach(var log in entry.History.AsEnumerable().Reverse()){
             string value=log.Total>0?log.Page+" / "+log.Total+" "+log.Unit+"    ·    "+Model.Percent((double)log.Page/log.Total):"未登记总量";
+            if(log.ReadCount.HasValue)value+="   ·   教材已学 "+log.ReadCount.Value+" 项";
             d.Fields.Children.Add(U.Margin(U.Card(U.Col(U.T(log.LocalTime,14,U.Aqua,true),U.Margin(U.T(Model.States[log.State]+"    ·    "+value),0,5,0,0)),11),0,0,0,8));
         }
         d.ShowDialog();

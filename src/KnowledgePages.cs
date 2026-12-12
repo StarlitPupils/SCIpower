@@ -8,7 +8,7 @@ using System.Windows.Input;
 
 namespace Orbit {
 internal partial class MainWindow {
-    const string ScoreMethod="每个知识点只取最强的一条学习记录。完成比例乘以证据系数（阅读 0.28、复述 0.43、解题 0.62、项目 0.78），未完成再乘 0.65。归档部分章节与同进度在读记录同权。跨学科同步采用来源记录与自测的估计值 × 0.8。组合取均值，反向概览再减半。与本学科的阅读证据取较高值作为起点，自测、复习和同题校准仍按本学科计算。\n\n自测按知识点和本地日期汇总，取最近 5 个自测日。每个自测日按实际题数计权，最多 10 题。将答对数按闭卷复述 0.55、独立解题 0.80、迁移应用 0.95 折算后，除以当天总题数。用学习记录作为 4 题的初始权重，与各日折算正确率加权平均。最近一天正确率低于 70% 时建议次日复习，最近两个自测日各有至少 5 题且正确率均达到 85% 时建议 21 天后复习，其他情况为 7 天。\n\n100 分参照 "+Orbit.Measure.Standard+"。旧模型的校准结果仅作为历史保存。当前题集覆盖的知识点优先使用手工同题校准值，取双方成绩之比，上限为 1。其余按记录与自测估算。分支和维度均按全部知识点难度 1–5 加权，未学无证据计 0，取平均后做 1.6 次幂压缩，再乘 100。综合分为各维度等权平均。\n\n自测由本人核对。权重、题数上限和复习间隔是便于解释的经验设定，尚未用真实学习成效校准。";
+    const string ScoreMethod="推荐教材按本书已勾选的知识点或读完后确认的范围计入学习。阅读页数不会自动摊给各知识点。每个知识点只取最强的一条学习记录。完成比例乘以证据系数（阅读 0.28、复述 0.43、解题 0.62、项目 0.78），未完成再乘 0.65。归档部分章节与同进度在读记录同权。跨学科同步采用来源记录与自测的估计值 × 0.8。组合取均值，反向概览再减半。与本学科的阅读证据取较高值作为起点，自测、复习和同题校准仍按本学科计算。\n\n自测按知识点和本地日期汇总，取最近 5 个自测日。每个自测日按实际题数计权，最多 10 题。将答对数按闭卷复述 0.55、独立解题 0.80、迁移应用 0.95 折算后，除以当天总题数。用学习记录作为 4 题的初始权重，与各日折算正确率加权平均。最近一天正确率低于 70% 时建议次日复习，最近两个自测日各有至少 5 题且正确率均达到 85% 时建议 21 天后复习，其他情况为 7 天。\n\n100 分参照 "+Orbit.Measure.Standard+"。旧模型的校准结果仅作为历史保存。当前题集覆盖的知识点优先使用手工同题校准值，取双方成绩之比，上限为 1。其余按记录与自测估算。分支和维度均按全部知识点难度 1–5 加权，未学无证据计 0，取平均后做 1.6 次幂压缩，再乘 100。综合分为各维度等权平均。\n\n自测由本人核对。权重、题数上限和复习间隔是便于解释的经验设定，尚未用真实学习成效校准。";
     void TopicDialog(Topic t){
         var d=new FormWindow(this,"知识点详情",t.Area+"  /  "+t.Branch,600,630,"关闭");
         d.Fields.Children.Add(TopicDetails(t,()=>d.DialogResult=true));d.ShowDialog();
@@ -28,6 +28,7 @@ internal partial class MainWindow {
         var later=M.Topics.Where(n=>n.Needs.Contains(t.Id)).ToList();
         if(t.Helpful.Count>0){p.Children.Add(U.Margin(U.T("有助于学习的知识",13,U.Ink,true),0,9,0,3));p.Children.Add(U.T(U.Join(t.Helpful.Select(id=>M.Index[id].Name)),12,U.Soft));}
         if(later.Count>0){p.Children.Add(U.Margin(U.T("后续知识点",13,U.Ink,true),0,9,0,3));p.Children.Add(U.T(U.Join(later.Select(x=>x.Name)),12,U.Muted));}
+        p.Children.Add(BookSuggestion(t,close,true));
         AddSubjectDetails(p,t,close);
         var linked=M.For(t).OrderByDescending(e=>e.State).ToList();
         if(linked.Count>0){p.Children.Add(U.Margin(U.T("关联学习记录",13,U.Ink,true),0,13,0,3));
