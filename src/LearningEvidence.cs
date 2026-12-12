@@ -17,7 +17,7 @@ public sealed class KnowledgeEvidence {
     public double Reading, Estimate, Value, LastAccuracy, EffectiveCount;
     public int Days;
     public DateTime LastDay, ReviewDay;
-    public bool Calibrated;
+    public bool Calibrated, Shared;
     public bool Due {get{return Days>0&&DateTime.Today>=ReviewDay;}}
 }
 public partial class Model {
@@ -28,10 +28,16 @@ public partial class Model {
     public IEnumerable<Practice> PracticesFor(Topic t){return practiceLog[t.Id].OrderByDescending(p=>p.Utc);}
     public KnowledgeEvidence EvidenceFor(Topic t){
         KnowledgeEvidence e;
-        if(evidenceCache.TryGetValue(t.Id,out e))return e;
-        e=new KnowledgeEvidence();
+        if(!evidenceCache.TryGetValue(t.Id,out e))evidenceCache[t.Id]=e=EstimateEvidence(t,Shared(t).Evidence);
+        return e;
+    }
+    // The transfer is a possible replacement for the reading prior, never extra test attempts.
+    internal KnowledgeEvidence EstimateEvidence(Topic t,double shared){
+        var e=new KnowledgeEvidence();
         e.Reading=For(t).Select(entry=>entry.Progress*Weights[Math.Min(3,Math.Max(0,entry.Evidence))]*
             (entry.State==2&&entry.Progress>=1?1:.65)).DefaultIfEmpty(0).Max();
+        e.Shared=shared>e.Reading;
+        e.Reading=Math.Max(e.Reading,shared);
         // Shrink small samples toward the reading evidence. A burst on a single
         // day cannot outweigh several days of independent retrieval practice.
         double credit=4*e.Reading;
@@ -55,7 +61,6 @@ public partial class Model {
         e.Value=e.Estimate=credit/(4+e.EffectiveCount);
         var test=Data.CurrentMeasure(t.Area);
         if(test!=null&&test.Topics.Contains(t.Id)&&test.Reference>0&&test.Reference<=100&&test.Own>=0&&test.Own<=100){e.Calibrated=true;e.Value=Math.Min(1,test.Own/test.Reference);}
-        evidenceCache.Add(t.Id,e);
         return e;
     }
     public List<Topic> Reviews(){

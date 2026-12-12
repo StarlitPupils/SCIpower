@@ -224,6 +224,85 @@ class Regression {
             Check(saved.Measures.Single().Test=="older"&&new Model(saved).Score("人工智能")==0,"Reset preserves legacy history");
         }finally{File.Delete(path);File.Delete(path+".bak");Directory.Delete(dir);}
     }
+    static void VerifySharing(){
+        var cs=new Model(new Library{FocusTopicId="ml"});var math=Library.Mathematics();
+        var settings=new SharingSettings();
+        var models=new Dictionary<string,Model>{{"library.xml",cs},{"mathematics.xml",new Model(math)}};
+        Func<SubjectSharing> connect=()=>new SubjectSharing(models,settings);
+        var ml=cs.Index["ml"];var linear=cs.Index["linear"];var proof=cs.Index["proof"];
+        double cold=cs.Planner.Get(ml).BaseFit;
+        var network=connect();
+        var stats=network.Connections.SelectMany(connection=>connection.Inputs.Select(t=>connection.Source==cs?t.Id+"|"+connection.Target.Id:connection.Target.Id+"|"+t.Id)).ToList();
+        Check(stats.Distinct().Count()==316&&stats.Count==stats.Distinct().Count()+network.Connections
+            .Where(connection=>connection.Source==cs&&connection.Kind!=TransferKind.Foundation).Count(),"Catalog links and reverse coverage");
+        var bundle=network.Connections.Single(connection=>connection.Target==linear);
+        Check(network.BuiltInPairs==316&&network.Connections.Select(row=>row.Rule).Distinct().Count()==network.Connections.Count,"Stable built-in rule IDs");
+        Check(bundle.Inputs.Length==6&&cs.Planner.Get(ml).BaseFit==cold,"Empty sources must not change independent scores");
+        var other=models["mathematics.xml"];
+        Check(other.Shared(other.Index["m_linear"]).Demand==1&&other.Shared(other.Index["m_matrix"]).Demand==.5
+            &&Board(other).Any(d=>other.Shared(d.Target).Demand>0&&d.Ready),"Cross-subject goals promote an actionable foundation");
+        var book=new Entry{State=1,Total=200,Page=100,Evidence=2,Topics=bundle.Inputs.Select(t=>t.Id).ToList()};
+        math.Entries.Add(book);models["mathematics.xml"]=new Model(math);
+        connect();
+        Check(cs.Active(linear)&&cs.Progress(linear)==.5&&!cs.Done(linear)&&!cs.Graph.Continuous.Contains("linear"),"Partial bundle credit");
+        Check(cs.Planner.Get(ml).BaseFit>cold&&!cs.Planner.Get(ml).Ready&&cs.Shared(ml).Foundation>0,"Learning mathematics affects the ML recommendation");
+        Check(cs.Score(linear.Area)>0&&cs.Score(ml.Area)==0&&cs.AbilityAxes(linear.Area).Sum(axis=>axis.Shared)==1,"Foundations do not award an application skill");
+        Check(cs.For(linear).Count()==0&&cs.Data.Entries.Count==0&&cs.PracticesFor(linear).Count()==0,"Never copy a book to a different subject");
+        book=book.WithProgress(200);math.Entries[0]=book;
+        math.Entries.Add(new Entry{State=2,Topics=new List<string>{"m_proof"}});
+        models["mathematics.xml"]=new Model(math);connect();
+        Check(cs.Done(linear)&&cs.Graph.Continuous.Contains("linear")&&cs.Planner.Get(linear)==null,"Full bundle removes a completed candidate");
+        Check(cs.Done(proof)&&!cs.Graph.Continuous.Contains("proof"),"Imported proof cannot bridge a gap in logic");
+        Check(!cs.Done(ml)&&!cs.Planner.Get(ml).Ready&&cs.Planner.Get(ml).Missing.All(t=>t.Id!="linear"),"Only satisfied prerequisites are removed");
+        settings.Disabled.Add(bundle.Rule);connect();
+        Check(!cs.Done(linear)&&cs.Progress(linear)==0&&cs.Shared(ml).Foundation>0&&cs.Done(proof),"Disable only one direction");
+        settings.Disabled.Clear();connect();
+        double estimate=cs.EvidenceFor(linear).Estimate;
+        Check(Math.Abs(estimate-.8*.62)<1e-10,"Discounted cross-subject estimate");
+        ValidateRoute(cs);Board(cs);Board(models["mathematics.xml"]);connect();
+        Check(Math.Abs(estimate-cs.EvidenceFor(linear).Estimate)<1e-10,"Repeated rebuilding is idempotent");
+        settings.Paused=true;connect();
+        Check(!cs.Done(linear)&&cs.Score(linear.Area)==0&&cs.Planner.Get(ml).BaseFit==cold&&cs.Graph.Continuous.Count==0,"Pausing invalidates all derived state");
+        settings.Paused=false;connect();Check(cs.Done(linear),"Resume");
+        math.Entries.Clear();models["mathematics.xml"]=new Model(math);connect();
+        Check(!cs.Active(linear)&&!cs.Done(proof)&&cs.EvidenceFor(linear).Value==0,"Source retraction removes credit");
+        cs.Data.Entries.Add(new Entry{State=2,Evidence=3,Topics=new List<string>{"linear","proof","code"}});
+        cs=models["library.xml"]=new Model(cs.Data);connect();other=models["mathematics.xml"];
+        var narrow=other.Index["m_linear"];var reverse=other.Index["m_proof"];
+        Check(other.Progress(narrow)==.5&&!other.Done(narrow)&&other.Done(reverse),"Reverse overview and comparable progress");
+        Check(other.Shared(other.Index["m_round"]).Foundation>0&&!other.Active(other.Index["m_round"]),"Coding supports mathematics without granting numerical analysis");
+        var local=other.Data.Copy();
+        local.Entries.Add(new Entry{State=2,Evidence=3,Topics=new List<string>{"m_proof"}});
+        local.Measures.Add(new Measure{Area=narrow.Area,Own=1,Reference=10,Topics=new List<string>{narrow.Id},ReferenceModel=Measure.Standard});
+        other=models["mathematics.xml"]=new Model(local);connect();
+        Check(!other.EvidenceFor(reverse).Shared&&other.EvidenceFor(reverse).Value==.78,"Same evidence never added twice");
+        Check(other.EvidenceFor(narrow).Value==.1&&other.EvidenceFor(narrow).Calibrated,"Local same-task measurement takes precedence");
+
+        Func<string,Library> custom=name=>new Library{Name=name,Custom=true,Dimensions=new List<string>{"A"},
+            Extra=new List<Topic>{new Topic{Id="one",Area="A",Branch="B",Name="Same",Level=1}}};
+        var x=custom("Left");var y=custom("Right");var z=custom("Third");
+        x.Practices.Add(new Practice{TopicId="one",Utc=DateTime.UtcNow,Mode=2,Correct=10,Total=10});
+        var a=models["a"]=new Model(x);var b=models["b"]=new Model(y);var c=models["c"]=new Model(z);
+        connect();Check(b.Score("A")==0,"Same names or IDs do not connect subjects");
+        settings.Links.Add(new SubjectLink{From="a",FromId="one",To="b",ToId="one",Equivalent=true});
+        settings.Links.Add(new SubjectLink{From="b",FromId="one",To="c",ToId="one",Equivalent=true});
+        settings.Links.Add(new SubjectLink{From="missing",FromId="one",To="b",ToId="one"});
+        settings.Links.Add(settings.Links.First());
+        network=connect();
+        Check(network.Unavailable.Count==2&&b.Score("A")>0&&b.Score("A")<a.Score("A")&&c.Score("A")==0,"Practice credit once, no relays, stale and duplicate rules ignored");
+        Check(!b.Active(b.Topics[0])&&!b.Done(b.Topics[0])&&!b.Data.Practices.Any()&&!b.Reviews().Any(),"Practice is not transferred as progress or review");
+        y.Practices.Add(new Practice{TopicId="one",Utc=DateTime.UtcNow,Mode=1,Correct=0,Total=10});
+        b=models["b"]=new Model(y);connect();
+        Check(Math.Abs(b.EvidenceFor(b.Topics[0]).Estimate-.8*a.EvidenceFor(a.Topics[0]).Estimate*4/14)<1e-10,"Weak local tests lower imported prior");
+        string dir=Path.Combine(Path.GetTempPath(),"scipower-sharing-"+Guid.NewGuid().ToString("N"));
+        string path=Path.Combine(dir,"cross-subject.xml");
+        try{
+            settings.Save(path);settings.Paused=true;settings.Disabled.Add(bundle.Rule);settings.Save(path);
+            var loaded=SharingSettings.Load(path);
+            Check(loaded.Paused&&loaded.Disabled.Single()==bundle.Rule&&loaded.Links.Count==4&&loaded.Links[0].Equivalent&&!SharingSettings.Load(path+".bak").Paused,"Local link settings and backup");
+            Check(!File.ReadAllText(path).Contains("Correct")&&!File.ReadAllText(path).Contains("Practice"),"No study records in sharing settings");
+        }finally{File.Delete(path);File.Delete(path+".bak");if(Directory.Exists(dir))Directory.Delete(dir);}
+    }
     static int Main(){
         try{Run();return 0;}
         catch(Exception error){Console.Error.WriteLine(error.GetBaseException().Message);return 1;}
@@ -235,7 +314,7 @@ class Regression {
         Check(empty.Topics.All(t=>t.Helpful.All(id=>empty.Index.ContainsKey(id)&&id!=t.Id&&!t.Needs.Contains(id))),"Support links");
         Check(empty.Areas.All(a=>Model.Stages.All(stage=>empty.Topics.Any(t=>t.Area==a&&t.Stage==stage))),"Four stages in each dimension");
         Check(empty.Topics.Select(t=>t.Area+"|"+t.Branch).Distinct().Count()==55,"Branch coverage");
-        VerifyLight();VerifyFeed(empty);VerifyAbilities(empty);VerifyMath(empty);VerifyPractice();VerifyIndependent();VerifyBenchmark();
+        VerifyLight();VerifyFeed(empty);VerifyAbilities(empty);VerifyMath(empty);VerifyPractice();VerifyIndependent();VerifyBenchmark();VerifySharing();
         ValidateRoute(empty);var baseline=Board(empty);
         Check(baseline.All(d=>d.BeforeTenths==d.AfterTenths),"Cold baseline");
         data.FocusTopicId=baseline[2].Target.Id;
@@ -269,6 +348,6 @@ class Regression {
             custom.Extra.Add(new Topic{Id="one",Name="One",Area="A",Branch="First",Level=1});
             Check(Board(new Model(custom)).Single().AfterTenths==1000,"Single remaining direction");
         }finally{if(File.Exists(path))File.Delete(path);if(Directory.Exists(dir))Directory.Delete(dir);}
-        Console.WriteLine("PASS GPT-6.3 calibration and legacy history, independent and normalized ratings, self-tests, spaced reviews, independent mathematics and computing curricula, isolated RSS and study records, hierarchical assessment, scoped calibration, four academic stages, continuous and broken paths, parallel joins, frontier revisions and offline cache, routes, recommendations, history and legacy XML.");
+        Console.WriteLine("PASS cross-subject transfer, foundation scoring, custom mappings, pause, rollback, GPT-6.3 calibration and legacy history, independent and normalized ratings, self-tests, spaced reviews, independent mathematics and computing curricula, isolated RSS and study records, hierarchical assessment, scoped calibration, four academic stages, continuous and broken paths, parallel joins, frontier revisions and offline cache, routes, recommendations, history and legacy XML.");
     }
 }

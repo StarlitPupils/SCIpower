@@ -3,6 +3,7 @@
 !/.gitignore
 !/README.md
 !/README.en.md
+!/cross-subject.png
 !/build.ps1
 !/test.ps1
 !/package.ps1
@@ -14,6 +15,7 @@
 !/src/curriculum.txt
 !/src/research.txt
 !/src/mathematics.txt
+!/src/bridges.txt
 !/tests/
 !/tests/Regression.cs
 !/releases/

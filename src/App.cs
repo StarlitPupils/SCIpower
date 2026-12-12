@@ -28,6 +28,7 @@ internal static class Program {
 }
 internal class Profile {
     public string Path;
+    public string Key {get{return System.IO.Path.GetFileName(Path);}}
     public Model M;
     public string DisplayName {get{return M.Data.Custom&&M.Data.Name=="数学"?"数学（自定义）":M.Data.Name;}}
     public string FeedPath,FeedProblem;
@@ -63,7 +64,7 @@ internal partial class MainWindow:Window {
             }
             catch(Exception ex){throw new InvalidDataException("读取 "+Path.GetFileName(path)+" 失败。可检查同目录的 .bak 备份。\n"+ex.Message,ex);}
         }
-        subject=profiles[0];InitializeFrontier(autoRefresh);Title="星序 · 科学学习工作台  "+ReleaseInfo.Tag;
+        subject=profiles[0];InitializeFrontier(autoRefresh);InitializeSharing();Title="星序 · 科学学习工作台  "+ReleaseInfo.Tag;
         U.SetWindow(this,1240,820,770,525);
         shell=new Grid{Background=U.B(U.Bg)};sideWidth=new ColumnDefinition{Width=new GridLength(203)};
         shell.ColumnDefinitions.Add(sideWidth);shell.ColumnDefinitions.Add(new ColumnDefinition());
@@ -125,7 +126,7 @@ internal partial class MainWindow:Window {
     bool Commit(Action<Library> change,string message){
         try {
             var next=M.Data.Copy();change(next);M.KeepReferencedPapers(next);var candidate=new Model(next,subject.Readings);
-            Repository.Save(next,subject.Path);subject.M=candidate;
+            Repository.Save(next,subject.Path);subject.M=candidate;RefreshSharing();
         } catch(Exception ex){MessageBox.Show(this,"无法保存本次修改。\n"+ex.Message,"本地存储",MessageBoxButton.OK,MessageBoxImage.Error);return false;}
         Render();Toast(message);return true;
     }
@@ -145,7 +146,8 @@ internal partial class MainWindow:Window {
         side.Children.Add(U.Margin(brand,19,25,8,27));var nav=U.Col();nav.Margin=new Thickness(12,0,12,0);side.Children.Add(nav);
         nav.Children.Add(U.Margin(U.T("工作空间",11,U.Muted,true),12,0,0,7));
         nav.Children.Add(Nav("模板库","\uE80A",()=>Navigate("模板库"),page=="模板库"));
-        if(page=="模板库"){
+        nav.Children.Add(Nav("跨学科同步","\uE895",()=>Navigate("跨学科同步"),page=="跨学科同步"));
+        if(page=="模板库"||page=="跨学科同步"){
             nav.Children.Add(U.Margin(U.T("我的学科",11,U.Muted,true),12,23,0,7));
             foreach(var item in profiles){var capture=item;nav.Children.Add(Nav(item.DisplayName,"\uE81E",()=>OpenSubject(capture)));}
         } else {
@@ -153,7 +155,7 @@ internal partial class MainWindow:Window {
             for(int i=0;i<pages.Length;i++){string name=pages[i];int state=Array.IndexOf(Model.States,name);
                 nav.Children.Add(Nav(name,symbols[i],()=>Navigate(name),page==name,state<0?null:M.Data.Entries.Count(b=>b.State==state).ToString()));}
         }
-        var crumbs=U.T(page=="模板库"?"个人工作空间    /    模板库":subject.DisplayName+"    /    "+page,12,U.Soft);
+        var crumbs=U.T(page=="模板库"||page=="跨学科同步"?"个人工作空间    /    "+page:subject.DisplayName+"    /    "+page,12,U.Soft);
         var back=U.Flat("← 返回",GoBack,U.Aqua);back.IsEnabled=backStack.Count>0;back.ToolTip="返回上一视图（Alt + ←）";
         var effects=U.Flat(Motion.Enabled?"动效开":"动效关",ToggleEffects,Motion.Enabled?U.Aqua:U.Muted);
         var lamp=U.Card(new Border{Width=9,Height=9,CornerRadius=new CornerRadius(5),Background=U.B(Motion.Enabled?U.Mint:U.Muted),
@@ -166,6 +168,7 @@ internal partial class MainWindow:Window {
         top.Children.Add(U.End(U.Margin(crumbs,74,0,5,0),indicators));
         back.HorizontalAlignment=HorizontalAlignment.Left;top.Children.Add(back);
         if(page=="模板库")Templates();
+        else if(page=="跨学科同步")SharingPage();
         else if(page=="路线图")Roadmap();
         else if(page=="能力评估")Assessment();
         else if(page=="知识点")CatalogPage();
@@ -178,7 +181,7 @@ internal partial class MainWindow:Window {
         body.Children.Add(U.Margin(action==null?(FrameworkElement)titleBlock:U.End(titleBlock,U.Margin(action,12,0,0,0)),0,0,0,22));
     }
     void Templates(){
-        var libraryTitle=U.Col(U.T("选择学科模板",29,U.Ink,true),U.Margin(U.T("每个学科独立保存书目、知识路线和能力记录。",13,U.Soft),0,7,0,0));
+        var libraryTitle=U.Col(U.T("选择学科模板",29,U.Ink,true),U.Margin(U.T("书目按学科保存。"+(sharingSettings.Paused?"已暂停跨学科同步。":"关联知识点在本机同步进度与学习证据。"),13,U.Soft),0,7,0,0));
         var atom=Motion.Atom(85);
         atom.Margin=new Thickness(0,-10,12,-8);
         body.Children.Add(U.Margin(U.End(libraryTitle,atom),0,0,0,20));

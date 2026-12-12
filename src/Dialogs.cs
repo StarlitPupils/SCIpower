@@ -172,7 +172,7 @@ internal partial class MainWindow {
             if(title==""||profiles.Any(p=>p.M.Data.Name==title))return d.Fail("请填写一个尚未使用的学科名称。");
             if(a.Count<3||a.Count>8||a.Any(s=>s.Length>12))return d.Fail("请设置 3 至 8 个不同维度，每个名称最多 12 个字符。");
             var lib=new Library{Name=title,Custom=true,Dimensions=a};var pnew=new Profile{M=new Model(lib),Path=Path.Combine(dataDir,"subject-"+Guid.NewGuid().ToString("N")+".xml")};
-            try{Repository.Save(lib,pnew.Path);}catch(Exception ex){return d.Fail(ex.Message);}profiles.Add(pnew);OpenSubject(pnew,"路线图");return true;};d.ShowDialog();
+            try{Repository.Save(lib,pnew.Path);}catch(Exception ex){return d.Fail(ex.Message);}profiles.Add(pnew);RefreshSharing();OpenSubject(pnew,"路线图");return true;};d.ShowDialog();
     }
     void CalibrationHistory(){
         var d=new FormWindow(this,"旧版同题校准","当前参照为 "+Orbit.Measure.Standard+"。以下历史记录不计入当前评分。",670,540,"关闭");

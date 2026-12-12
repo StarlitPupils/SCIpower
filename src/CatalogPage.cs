@@ -44,16 +44,17 @@ internal partial class MainWindow {
     }
     void ApplyPendingFrontier(){
         if(closed||OwnedWindows.OfType<Window>().Any(w=>w.IsVisible))return;
-        bool redraw=false;
+        bool redraw=false,reconnect=false;
         foreach(var p in profiles.Where(item=>item.Pending!=null)){
             var next=p.Pending;p.Pending=null;
             bool changed=!p.Bulletin.Items.Select(Fingerprint).SequenceEqual(next.Items.Select(Fingerprint));
             p.Bulletin=next;
             if(!changed)continue;
-            SetFrontierModel(p);
+            SetFrontierModel(p);reconnect=true;
             if(subject==p&&(page=="路线图"||page=="知识点"||page=="能力评估"||page=="未学习"&&poolMode))redraw=true;
         }
-        if(redraw)Render();
+        if(reconnect)RefreshSharing();
+        if(redraw||reconnect&&page=="跨学科同步")Render();
         if(refreshFeedLabel!=null)refreshFeedLabel();
     }
     static string Fingerprint(Paper p){return p.Number+"|"+p.Version+"|"+p.Title+"|"+p.Category+"|"+p.DateUtc.Ticks;}

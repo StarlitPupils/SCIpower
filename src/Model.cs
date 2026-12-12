@@ -92,12 +92,13 @@ public class Repository {
         using(var r=XmlReader.Create(path,new XmlReaderSettings{DtdProcessing=DtdProcessing.Prohibit,XmlResolver=null}))
             return (Library)Codec.Deserialize(r);
     }
-    public static void Save(Library data,string path) {
+    public static void Save(Library data,string path) { WriteXml(Codec,data,path); }
+    internal static void WriteXml(XmlSerializer serializer,object data,string path) {
         Directory.CreateDirectory(Path.GetDirectoryName(path));
         string temp=path+"."+Guid.NewGuid().ToString("N")+".tmp";
         try {
             using(var s=new FileStream(temp,FileMode.CreateNew,FileAccess.Write,FileShare.None)){
-                Codec.Serialize(s,data); s.Flush(true);
+                serializer.Serialize(s,data); s.Flush(true);
             }
             if(File.Exists(path)) File.Replace(temp,path,path+".bak"); else File.Move(temp,path);
         } finally { if(File.Exists(temp)) File.Delete(temp); }
@@ -106,7 +107,7 @@ public class Repository {
 public sealed class AbilityAxis {
     public string Name;
     public double Score, Estimate;
-    public int Completed, Total, Calibrated, Practiced, Repeated, Gaps, Due;
+    public int Completed, Total, Calibrated, Practiced, Repeated, Gaps, Due, Shared;
     public Topic Next;
 }
 public partial class Model {
@@ -175,14 +176,20 @@ public partial class Model {
         }
     }
     public IEnumerable<Entry> For(Topic t) {return links[t.Id];}
-    public double Progress(Topic t) { return For(t).Select(e=>e.Progress).DefaultIfEmpty(0).Max(); }
-    public bool Done(Topic t) {return For(t).Any(e=>e.State==2&&e.Progress>=1);}
-    public bool Active(Topic t) {return !Done(t)&&For(t).Any(e=>e.State==1||(e.State==2&&e.Progress>0));}
+    public double LocalProgress(Topic t) {return For(t).Select(e=>e.Progress).DefaultIfEmpty(0).Max();}
+    public bool LocalDone(Topic t) {return For(t).Any(e=>e.State==2&&e.Progress>=1);}
+    public double Progress(Topic t) {return Math.Max(LocalProgress(t),Shared(t).Progress);}
+    public bool Done(Topic t) {return LocalDone(t)||Shared(t).Completed;}
+    public bool Active(Topic t) {return !Done(t)&&(Shared(t).Progress>0||For(t).Any(e=>e.State==1||(e.State==2&&e.Progress>0)));}
     public List<Topic> Missing(Topic t) {return t.Needs.Select(id=>Index[id]).Where(n=>!Done(n)).ToList();}
     public static string Percent(double v) {return (Math.Floor(Math.Min(1,Math.Max(0,v))*1000+1e-9)/10).ToString("0.#")+"%";}
     public static double Compress(double value){return 100*Math.Pow(Math.Max(0,Math.Min(1,value)),1.6);}
     public static string Points(double v) {return v>0&&v<.1?"< 0.1":v>99.9&&v<100?"99.9":v.ToString("0.0");}
-    public string Status(Topic t) {return Done(t)?"已学习":Active(t)?"在学 "+Percent(Progress(t)):For(t).Any()?"已列计划":"待探索";}
+    public string Status(Topic t) {
+        if(Done(t))return LocalDone(t)?"已学习":"同步已学";
+        if(Active(t))return (Shared(t).Progress>LocalProgress(t)?"同步在学 ":"在学 ")+Percent(Progress(t));
+        return For(t).Any()?"已列计划":"待探索";
+    }
     public List<Topic> Route() {
         var left=Topics.Where(t=>!Done(t)).ToList();
         var urgency=left.ToDictionary(t=>t.Id,t=>0);
@@ -220,7 +227,7 @@ public partial class Model {
         var evidence=group.Select(EvidenceFor).ToList();
         double estimate=Estimate(group);
         return new AbilityAxis{Name=label,Estimate=estimate,Score=WeightedScore(group,true),
-            Completed=group.Count(Done),Total=group.Count,Calibrated=evidence.Count(v=>v.Calibrated),
+            Completed=group.Count(Done),Shared=evidence.Count(v=>v.Shared&&!v.Calibrated),Total=group.Count,Calibrated=evidence.Count(v=>v.Calibrated),
             Practiced=evidence.Count(v=>v.Days>0),Repeated=evidence.Count(v=>v.Days>=2),
             Gaps=group.Count(t=>Done(t)&&!Graph.Continuous.Contains(t.Id)),Due=evidence.Count(v=>v.Due),
             Next=group.FirstOrDefault(t=>!Done(t))??group.FirstOrDefault()};

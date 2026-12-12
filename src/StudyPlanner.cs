@@ -24,7 +24,7 @@ public class Direction {
     public string After { get { return (AfterTenths/10.0).ToString("0.0")+"%"; } }
 }
 
-// A deterministic graph heuristic. All scores use local evidence from one subject.
+// A deterministic graph heuristic. Cross-subject links never bypass required prerequisites.
 public sealed class StudyPlanner {
     readonly Model model;
     readonly Dictionary<string,double> progress, familiarity;
@@ -137,6 +137,10 @@ public sealed class StudyPlanner {
         double unlock=children[t.Id].Where(n=>!model.Done(n)).Sum(n=>
             1.0/(1+n.Needs.Count(id=>id!=t.Id&&!model.Graph.Continuous.Contains(id))));
         d.Unlock=unlock/(unlock+3);
+        // Transfer fills part of the unused factor range, leaving its weight unchanged.
+        var shared=model.Shared(t);
+        d.Support+=(1-d.Support)*.50*shared.Foundation;
+        d.Unlock+=(1-d.Unlock)*.35*shared.Demand;
         double raw=d.RawFit;
         d.BaseFit=Gated(raw,d);
         d.PlanFit=d.BaseFit;
@@ -161,6 +165,10 @@ public sealed class StudyPlanner {
             var focus=scores[FocusId];result.Add(focus);
             if(!focus.Ready&&focus.FirstStep!=null&&limit>1)result.Add(scores[focus.FirstStep.Id]);
         }
+        // Give an actionable bridge to another subject's goal a place on the board.
+        var bridge=pool.Where(d=>d.Ready&&model.Shared(d.Target).Demand>0)
+            .OrderByDescending(d=>model.Shared(d.Target).Demand).FirstOrDefault();
+        if(bridge!=null&&result.Count<limit&&!result.Contains(bridge))result.Add(bridge);
         // Fill with actionable topics first. Within each tier, spread options across fields and branches.
         foreach(var tier in new[]{true,false}){
             var eligible=pool.Where(d=>d.Ready==tier).ToList();

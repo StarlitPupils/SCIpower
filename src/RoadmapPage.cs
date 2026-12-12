@@ -146,6 +146,8 @@ internal partial class MainWindow {
         else{
             var comparison=(normalized?"归一化百分比":"独立推荐度")+"    "+goal.Percent(normalized,false)+"  →  "+goal.Percent(normalized,true);
             head.Children.Add(U.Margin(U.T(comparison,13,normalized?U.Lilac:U.Mint,true),0,5,0,0));
+            string cross=SharingReason(goal.Target);
+            if(cross.Length>0)head.Children.Add(U.Margin(U.T(cross+"    ·    在「目标依据」查看来源",12,U.Aqua),0,5,0,0));
             if(!goal.Ready)head.Children.Add(U.Margin(U.T("还缺 "+goal.Missing.Count+" 项先修，建议先学「"+goal.FirstStep.Name+"」。",12,U.Gold),0,4,0,0));
         }
         var buttons=U.Col(U.Button("从全部知识点选择",ChooseAnyGoal,false,"\uE8B3"));
@@ -190,6 +192,8 @@ internal partial class MainWindow {
             else if(d.Weakest!=null&&d.WeakestCredit<.8)
                 block.Children.Add(U.Margin(U.T("建议巩固  ·  "+d.Weakest.Name,12,U.Gold),0,5,0,0));
             if(t.Helpful.Count>0)block.Children.Add(U.Margin(U.T("辅助知识  ·  "+U.Join(t.Helpful.Select(id=>M.Index[id].Name)),12,U.Muted),0,5,0,0));
+            var shared=SharingReason(t);
+            if(shared.Length>0)block.Children.Add(U.Margin(U.T(shared,12,U.Aqua),0,6,0,0));
             var choose=U.Button(selected?"当前目标":"设为下一步",()=>ChooseGoal(t),!selected);choose.IsEnabled=!selected;
             var more=U.Flat("查看各因素与先修路径",()=>Explain(d),U.Aqua);
             more.HorizontalAlignment=HorizontalAlignment.Left;more.Padding=new Thickness(0,5,7,5);
@@ -221,8 +225,8 @@ internal partial class MainWindow {
             "依据同维度和相邻知识的难度与掌握证据估计，优先参考同分支。难度过高时折减更多。",
             "当前进度占 70%，近期进度或自测占 20%（30 天半衰期），已有记录占 10%。",
             "相邻知识占 70%，同分支占 30%。熟悉度综合进度 45% 与评估证据 55%。",
-            "距已接触知识的最短距离和去重后的待补先修数量。","按辅助知识的熟悉度计算，无辅助项取 50%。",
-            "每个未学后续按其余缺口数加 1 的倒数计权，合计 u，折算为 u / (u + 3)。"};
+            "距已接触知识的最短距离和去重后的待补先修数量。","按辅助知识的熟悉度计算，无辅助项取 50%。其他学科的基础按来源进度 45% 与记录估分证据 55% 求平均，按此比例补足剩余空间的一半。",
+            "每个未学后续按其余缺口数加 1 的倒数计权，合计 u，折算为 u / (u + 3)。若能支持其他学科的当前目标，最多补足剩余空间的 35%，随先修距离加 1 取倒数衰减，多个目标取最大值。"};
         var values=item==null?null:item.Factors;
         for(int i=0;i<labels.Length;i++){
             int w=Direction.Weights[i];
@@ -232,13 +236,14 @@ internal partial class MainWindow {
             if(values!=null)part.Children.Add(U.Margin(U.Bar(values[i],U.Mint,3),0,6,0,4));
             part.Children.Add(U.T(info[i],12,U.Muted));d.Fields.Children.Add(U.Margin(part,0,11,0,0));
         }
-        d.Fields.Children.Add(U.Margin(U.T("目标加权后，基础因素占 76%，目标关联度占 24%。缺少必要先修时，乘以 0.48 + 0.27 × 就绪度，最高 56%。这些权重是经验设定，用于学习排序，未做成功率校准。",12,U.Soft),0,15,0,8));
+        d.Fields.Children.Add(U.Margin(U.T("目标加权后，基础因素占 76%，目标关联度占 24%。缺少必要先修时，乘以 0.48 + 0.27 × 就绪度，最高 56%。有其他学科的关联目标时，候选中会优先保留一项能直接开始的基础。权重是经验设定，用于学习排序，未做成功率校准。",12,U.Soft),0,15,0,8));
         if(item!=null){
             var text="加权合计 "+item.RawFit.ToString("0.0")+" 分"+(M.Planner.FocusId==null?"":"    ·    目标关联 "+Model.Percent(item.Affinity))+
                 (item.Ready?"":"    ·    先修系数 "+(.48+.27*item.Readiness).ToString("0.000"));
             d.Fields.Children.Add(U.T(text,12,U.Muted));
             d.Fields.Children.Add(U.Margin(U.T("独立推荐度  "+item.Percent(false,true)+"    ·    归一化百分比  "+item.After,14,U.Aqua,true),0,5,0,6));
             d.Fields.Children.Add(U.T("先修链共 "+item.RequiredCount+" 项"+(item.Ready?"，已就绪。":"，待补 "+item.Missing.Count+" 项。同层可并行。"),13,U.Soft));
+            AddSubjectDetails(d.Fields,item.Target,()=>d.DialogResult=true);
             if(!item.Ready){
                 var start=U.Flat("从「"+item.FirstStep.Name+"」开始  →",()=>{d.DialogResult=true;FocusTopic(item.FirstStep);},U.Aqua);
                 start.HorizontalAlignment=HorizontalAlignment.Left;d.Fields.Children.Add(start);

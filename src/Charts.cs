@@ -108,7 +108,7 @@ internal static class Charts {
             p.Text(953+extra,y,a.Calibrated>0?"同题校准 "+a.Calibrated+" 项":"学习记录估算",13,U.Soft);y+=36;
         }
         string score=detail?"维度能力分 "+Model.Points(m.Score(area)):"综合分 "+Model.Points(axes.Average(a=>a.Score));
-        p.Text(30,y+3,score+" / 100    ·    100 分参照 "+Measure.Standard+"    ·    按知识点难度加权、证据折算和幂次压缩。",13,U.Muted);
+        p.Text(30,y+3,score+" / 100    ·    跨学科计分 "+axes.Sum(a=>a.Shared)+" 项    ·    100 分参照 "+Measure.Standard+"    ·    按知识点难度加权、证据折算和幂次压缩。",13,U.Muted);
         return p;
     }
     public static Plot Books(Model m,List<Entry> entries,int state) {
